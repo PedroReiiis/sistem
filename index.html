@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="index,follow">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
 <title>Cardápio</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -155,11 +157,128 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .dm .alt{display:block;margin:10px auto 0;background:none;border:0;color:#6b7280;font-size:13px;text-decoration:underline;cursor:pointer}
 .dm .err{margin:10px 0 0;text-align:center;color:#b91c1c;font-size:13px;font-weight:700}
 
+/* ===== MODERNIZAÇÃO UI/UX (somente transform/opacity nas animações) ===== */
+:root{--sk:#e6e6e6;--shim:rgba(255,255,255,.65);--gl:rgba(255,255,255,.72);--ease:cubic-bezier(.22,.9,.3,1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sk:#2b2b2b;--shim:rgba(255,255,255,.07);--gl:rgba(30,30,30,.72)}}
+:root[data-theme="dark"]{--sk:#2b2b2b;--shim:rgba(255,255,255,.07);--gl:rgba(30,30,30,.72)}
+
+/* 1. Header vidro fosco */
+header,body::before{background:var(--gl);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
+:root[data-c="1"] header,:root[data-c="1"] body::before{background:var(--hd);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Capa com degradê + perfil sobreposto */
+.cap{position:relative}
+.cap::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,rgba(0,0,0,.15) 60%,transparent 100%)}
+.lj{align-items:flex-start;margin:0 0 14px 12px;gap:14px}
+.lg{margin-top:-36px;position:relative;z-index:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.lj>div{padding-top:10px;min-width:0}
+.lj small{display:block;line-height:1.5}
+
+/* Selo "Aberta" com ponto pulsante */
+.tag.pg{position:relative;padding-left:21px}
+.tag.pg::before,.tag.pg::after{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#b9f6ca}
+.tag.pg::after{animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(3);opacity:0}}
+
+/* 2. Skeleton */
+.sk{position:relative;overflow:hidden;background:var(--sk);border-radius:8px}
+.sk::after,.shm{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--shim),transparent);animation:shim 1.3s ease-in-out infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+.skw .cap-sk{height:150px;margin:-22px -12px 0;border-radius:0 0 14px 14px}
+.sk-prof{display:flex;gap:14px;margin:0 0 14px 12px;align-items:flex-start}
+.sk-lg{width:72px;height:72px;border-radius:50%;margin-top:-36px;flex:none;border:3px solid var(--bg)}
+.sk-tx{flex:1;padding:12px 12px 0 0}
+.sk-l1{height:18px;width:60%;margin-bottom:10px}.sk-l2{height:12px;width:85%}.sk-l3{height:12px;width:40%;margin-bottom:10px}
+.sk-tabs{display:flex;gap:10px;margin:0 -12px 12px;padding:14px 12px;background:var(--card);border-bottom:1px solid var(--line);overflow:hidden}
+.sk-tab{height:18px;width:80px;flex:none}
+.sk-h{height:22px;width:140px;margin:6px 0 12px}
+.sk-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.sk-card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sk-img{width:90px;height:90px;flex:none;border-radius:8px}
+.sk-ct{flex:1}
+@media(min-width:768px){.sk-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+
+/* Imagens: shimmer até carregar + fade-in */
+.imw{position:relative;width:90px;height:90px;flex:none;border-radius:8px;overflow:hidden;background:var(--sk)}
+.imw .im{width:100%;height:100%;border-radius:0;opacity:0;transition:opacity .4s ease}
+.imw .im.loaded{opacity:1}
+.imw .shm{transition:opacity .3s}
+.imw .im.loaded+.shm,.imw.err .shm{opacity:0;animation:none}
+
+/* 3. Grid de produtos */
+#lista{display:grid;grid-template-columns:1fr;gap:10px}
+#lista>:not(.r){grid-column:1/-1}
+#lista>h3{margin:18px 0 0}
+@media(min-width:768px){#lista{grid-template-columns:repeat(2,1fr);gap:12px}}
+#lista .r{position:relative;margin:0;padding:12px;border-radius:14px;transition:transform .2s var(--ease)}
+#lista .r::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.14);opacity:0;transition:opacity .2s}
+@media(hover:hover){#lista .r:hover{transform:translateY(-2px)}#lista .r:hover::after{opacity:1}}
+#lista .st button{width:38px;height:38px;min-width:38px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;border-radius:50%;background:var(--pri);color:#fff;border-color:var(--pri)}
+.st button{border-radius:50%;transition:transform .12s ease}
+.st button:active{transform:scale(.92)}
+@media(hover:hover){#lista .st button:hover{transform:scale(1.08)}#lista .st button:hover:active{transform:scale(.92)}.sh .st button:hover{background:var(--pri);color:#fff}}
+.b:active,.seg button:active,.bar button:active,.tabs button:active,.dm .conf:active{transform:scale(.97)}
+
+/* Entrada em cascata */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.an .r{animation:rise .38s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
+
+/* 4. Modais */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(var(--sy,100%));opacity:.4}to{transform:none;opacity:1}}
+@keyframes popIn{from{transform:scale(.95) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.ov{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeIn .25s ease both}
+.sh,.dm{animation:slideUp .34s var(--ease) both}
+.dm{--sy:56px}
+@media(min-width:700px){.sh,.dm{animation-name:popIn;animation-duration:.26s}}
+.noan{animation:none!important}
+
+/* Barra do carrinho */
+@keyframes barUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.14)}}
+.bar{animation:barUp .38s var(--ease) both}
+.bar.pls>span{display:inline-block;transform-origin:left center;animation:pulse .38s ease}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.imw .im{opacity:1}.imw .shm,.sk::after{display:none}}
+
+/* ===== REFINAMENTOS (card clicável, skeleton de categoria, iOS Safari) ===== */
+
+/* Card inteiro clicável */
+#lista .r[data-k]{cursor:pointer}
+@media(hover:none){#lista .r[data-k]:active{transform:scale(.985)}}
+#lista .r:focus-visible{outline-offset:-3px;border-radius:14px}
+
+/* Skeleton ao trocar de categoria (cards dentro do grid #lista) */
+#lista>.sk-card{grid-column:auto}
+
+/* iOS Safari: não dar zoom automático ao focar campos (exige >=16px) */
+input,select,textarea,.dm input{font-size:16px}
+input[type="radio"],input[type="checkbox"]{font-size:inherit}
+
+/* iOS Safari: altura dinâmica (barra de endereço) com fallback para vh */
+@supports(height:1dvh){
+  .sh{max-height:92dvh}
+  .dm{max-height:92dvh}
+}
+
+/* iOS Safari: rolagem de modal sem "vazar" para a página, sem delay de toque/duplo-toque zoom */
+.sh,.dm{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button,.r[data-k],.tabs,.ib{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tabs{-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+
+/* iOS Safari: cantos arredondados + overflow hidden + transform (evita vazamento do clip) */
+.imw,.sk{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.sk-lg{-webkit-mask-image:none}
+
+/* iOS Safari: sem seleção/callout acidental ao tocar no card */
+#lista .r[data-k]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
 </style>
 </head>
 <body>
 <header><b id="sec" onclick="sc()" style="user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default">Cardápio</b><div class="acc"><button class="ib" onclick="zm(-1)" aria-label="Diminuir letra">A−</button><button class="ib" onclick="zm(1)" aria-label="Aumentar letra">A+</button><button class="ib" onclick="ct()" aria-label="Alto contraste">◑</button><button class="ib" onclick="th()" aria-label="Alternar modo claro e escuro">🌓</button></div></header>
-<main id="app"><p style="padding:20px">Carregando cardápio…</p></main>
+<main id="app"><div class="skw" role="status" aria-busy="true" aria-label="Carregando cardápio"><div class="sk cap-sk"></div><div class="sk-prof"><div class="sk sk-lg"></div><div class="sk-tx"><div class="sk sk-l1"></div><div class="sk sk-l2"></div></div></div><div class="sk-tabs"><div class="sk sk-tab"></div><div class="sk sk-tab"></div><div class="sk sk-tab"></div><div class="sk sk-tab"></div></div><div class="sk sk-h"></div><div class="sk-grid"><div class="sk-card"><div class="sk sk-img"></div><div class="sk-ct"><div class="sk sk-l1"></div><div class="sk sk-l3"></div><div class="sk sk-l2"></div></div></div><div class="sk-card"><div class="sk sk-img"></div><div class="sk-ct"><div class="sk sk-l1"></div><div class="sk sk-l3"></div><div class="sk sk-l2"></div></div></div><div class="sk-card"><div class="sk sk-img"></div><div class="sk-ct"><div class="sk sk-l1"></div><div class="sk sk-l3"></div><div class="sk sk-l2"></div></div></div><div class="sk-card"><div class="sk sk-img"></div><div class="sk-ct"><div class="sk sk-l1"></div><div class="sk sk-l3"></div><div class="sk sk-l2"></div></div></div></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const SB_URL="https://rawoxuhvluluvxyyqwud.supabase.co",SB_KEY="sb_publishable_WBNR6zdxRl7b2BjhFUwDbw_345oI6pa";
@@ -167,7 +286,7 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",","),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),dg=t=>(t||"").replace(/\D/g,""),nz=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const EM={Lanches:"🍔",Salgados:"🥟",Doces:"🍫",Batatas:"🍟",Bebidas:"🥤"},emj=c=>EM[c]||({"Indica":"⭐","As Fam":"🍽️","Strogo":"🍛","Estaçã":"🍝","Massas":"🍝"})[c.slice(0,6)]||"🍽️";
 let CFG={},C={},ORD=[],all=[];
-const S={cat:"",lines:[],f:{pay:"Pix",tipo:"delivery"},sh:null,ck:0,q:"",msg:"",lm:"",last:null,open:true,cg:[],cb:{on:false,pct:0},gc:{},fee:{def:5,txt:"",lat:"",lng:"",teste:""},min:0,tempo:{delivery:"",retirada:""},cli:null,trk:{},busy:0};
+const S={cat:"",lines:[],f:{pay:"Pix",tipo:"delivery"},sh:null,ck:0,q:"",msg:"",lm:"",last:null,open:true,cg:[],cb:{on:false,pct:0},gc:{},fee:{def:5,txt:"",lat:"",lng:"",teste:""},min:0,tempo:{delivery:"",retirada:""},cli:null,trk:{},busy:0,an:1};
 const gs=x=>S.cg.filter(g=>g.cats[x.c]&&g.ops.some(o=>o.a));
 const need=g=>g.req?Math.max(1,g.min):g.min;
 const okSel=(x,s)=>gs(x).every(g=>(s.sel[g.id]||[]).length>=need(g));
@@ -186,18 +305,41 @@ const dist=()=>{if(S.fee.teste!=="")return +S.fee.teste;if(!S.f.loc)return null;
 const fx=()=>{if(!(S.fee.lat&&S.fee.lng))return{v:S.fee.def};const d=dist();return d==null?null:(fl().find(x=>x.km>=d)||false)};
 const feeSt=()=>S.f.tipo=="retirada"?"ok":fx()===null?"sem":fx()===false?"fora":"ok";
 const fee=()=>{if(S.f.tipo=="retirada")return 0;const f=fx();return f?f.v:0};
-const im=x=>x.img?`<img class="im" src="${E(x.img)}" alt="${E(x.n)}" loading="lazy">`:`<span class="im" aria-hidden="true">${emj(x.c)}</span>`;
-const row=x=>`<div class="r">${im(x)}<span class="tx">${E(x.n)}${x.dest?` <small class="tag">🔥 Mais pedido</small>`:""}${x.d?`<br><small style="color:var(--mut)">${E(x.d)}</small>`:""}<br><b class="pc">${x.v&&Object.keys(x.v).length>1?"a partir de ":""}${R(x.p)}</b></span><span class="st"><button onclick="op(${x.k})" aria-label="Adicionar ${E(x.n)}">+</button></span></div>`;
+// Miniaturas via transformação do Supabase Storage (exige plano Pro). Deixe false se não usar.
+const THUMB=false;
+const tbu=u=>THUMB&&u.includes("/storage/v1/object/public/")?u.replace("/object/public/","/render/image/public/")+(u.includes("?")?"&":"?")+"width=180&height=180&resize=cover&quality=75":u;
+// As 4 primeiras fotos carregam com prioridade; o resto fica lazy. width/height evitam salto de layout.
+const im=(x,i)=>x.img?`<div class="imw"><img class="im" src="${E(tbu(x.img))}" alt="${E(x.n)}" width="90" height="90" ${(i||0)<4?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" onload="this.classList.add('loaded')" onerror="this.parentNode.classList.add('err')"><i class="shm"></i></div>`:`<span class="im" aria-hidden="true">${emj(x.c)}</span>`;
+// Card inteiro clicável: abre op(k). O botão "+" usa stopPropagation para não abrir duas vezes.
+const row=(x,i)=>`<div class="r" data-k="${x.k}" role="button" tabindex="0" aria-label="Adicionar ${E(x.n)}" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" style="--i:${Math.min(i||0,10)}">${im(x,i)}<span class="tx">${E(x.n)}${x.dest?` <small class="tag">🔥 Mais pedido</small>`:""}${x.d?`<br><small style="color:var(--mut)">${E(x.d)}</small>`:""}<br><b class="pc">${x.v&&Object.keys(x.v).length>1?"a partir de ":""}${R(x.p)}</b></span><span class="st"><button onclick="event.stopPropagation();op(${x.k})" aria-label="Adicionar ${E(x.n)}">+</button></span></div>`;
 const lista=()=>{const q=nz(S.q.trim());if(q){const r=ORD.flatMap(c=>C[c].filter(x=>nz(x.n).includes(q)||nz(x.d).includes(q)));return r.length?r.map(row).join(""):`<p style="color:var(--mut)">Nenhum item encontrado.</p>`}
 const c=S.cat;return`<h3>${E(c)}</h3>${C[c]&&C[c][0]&&C[c][0].v?`<small style="color:var(--mut)">Escolha pastel ou tapioca ao adicionar</small>`:""}`+(C[c]||[]).map(row).join("")};
-function rq(){document.getElementById("lista").innerHTML=lista()}
-const tabs=()=>`<div class="tabs">${ORD.map(c=>{const n=(C[c]||[]).reduce((s,x)=>s+S.lines.filter(l=>l.k==x.k).reduce((a,l)=>a+l.q,0),0);return`<button class="${S.cat==c?"on":""}" onclick="S.cat='${c.replace(/'/g,"")}';render()">${E(c)}${n?` <i>${n}</i>`:""}</button>`}).join("")}</div>`;
-const hdr=()=>`<div class="cap"${CFG.capa_url?` style="background-image:url(${E(CFG.capa_url)})"`:""}></div><div class="lj">${CFG.logo_url?`<img class="lg" src="${E(CFG.logo_url)}" alt="Logo">`:`<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open?" pg":""}">${S.open?"Aberta":"Fechada"}</span></h1><small style="color:var(--mut)">Delivery ${E(S.tempo.delivery)} · Retirada ${E(S.tempo.retirada)} · Mínimo ${R(S.min)}</small></div></div>${me()?`<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome||"")}! Seu cashback: <b>${R(me().saldo)}</b></div>`:""}`;
+function rq(){const l=document.getElementById("lista");l.innerHTML=lista();l.classList.add("an")}
+// Skeleton da lista (troca de categoria)
+const skc=`<div class="sk-card"><div class="sk sk-img"></div><div class="sk-ct"><div class="sk sk-l1"></div><div class="sk sk-l3"></div><div class="sk sk-l2"></div></div></div>`;
+const skl=()=>`<div class="sk sk-h" role="status" aria-busy="true" aria-label="Carregando categoria"></div>`+skc.repeat(4);
+function cs(c){if(S.cat===c)return;S.cat=c;S.an=1;render();
+const l=document.getElementById("lista");if(!l||matchMedia("(prefers-reduced-motion: reduce)").matches||S.q.trim())return;
+l.classList.remove("an");l.innerHTML=skl();const k=S._cs=(S._cs||0)+1;
+setTimeout(()=>{if(k===S._cs&&S.cat===c&&document.getElementById("lista")&&document.querySelector("#lista .sk-h"))rq()},260)}
+const tabs=()=>`<div class="tabs">${ORD.map(c=>{const n=(C[c]||[]).reduce((s,x)=>s+S.lines.filter(l=>l.k==x.k).reduce((a,l)=>a+l.q,0),0);return`<button class="${S.cat==c?"on":""}" onclick="cs('${c.replace(/'/g,"")}')">${E(c)}${n?` <i>${n}</i>`:""}</button>`}).join("")}</div>`;
+const hdr=()=>`<div class="cap"${CFG.capa_url?` style="background-image:url(${E(CFG.capa_url)})"`:""}></div><div class="lj">${CFG.logo_url?`<img class="lg" src="${E(CFG.logo_url)}" alt="Logo" width="72" height="72" decoding="async">`:`<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open?" pg":""}">${S.open?"Aberta":"Fechada"}</span></h1><small style="color:var(--mut)">Delivery ${E(S.tempo.delivery)} · Retirada ${E(S.tempo.retirada)} · Mínimo ${R(S.min)}</small></div></div>${me()?`<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome||"")}! Seu cashback: <b>${R(me().saldo)}</b></div>`:""}`;
 const ST={recebido:"Recebido",preparo:"Em preparo",saiu:"Saiu para entrega",concluido:"Concluído"};
 const TK=()=>{try{return JSON.parse(localStorage.getItem("dfm_t")||"[]")}catch(e){return[]}};
 const trkH=()=>TK().slice(-2).reverse().map(t=>{
   const o=S.trk[t.t];
   if(!o || o.status==="concluido")return"";"";const r=o.tipo=="retirada",L=["recebido","preparo","saiu","concluido"],i=L.indexOf(o.status),c=o.status=="cancelado";return`<div class="box" style="margin:0 0 10px"><b>Pedido #${o.numero}</b> · ${c?`<span style="color:var(--pri)">Cancelado${o.motivo?": "+E(o.motivo):""}</span>`:(o.status=="saiu"&&r?"Pronto para retirada":ST[o.status])}${c?"":`<div class="tl">${L.map((s,j)=>`<span class="${j<=i?"on":""}">${s=="saiu"&&r?"Pronto":ST[s].replace("Saiu para entrega","Saiu")}</span>`).join("")}</div>`}</div>`}).join("");
+// ===== Sacola salva (24h). Guarda ids (produto/opção/complemento), não índices, para sobreviver a mudanças no cardápio =====
+const BK="dfm_bag",BTTL=864e5;
+const bagSave=()=>{try{if(!S.lines.length){localStorage.removeItem(BK);return}
+localStorage.setItem(BK,JSON.stringify({t:Date.now(),l:S.lines.map(l=>{const x=all[l.k],sel={};gs(x).forEach(g=>{const a=(l.sel[g.id]||[]).map(i=>g.ops[i]&&g.ops[i].id).filter(v=>v!=null);if(a.length)sel[g.id]=a});return{i:x.id,v:l.v,sel,obs:l.obs,q:l.q}})}))}catch(e){}};
+function bagLoad(){try{const d=JSON.parse(localStorage.getItem(BK)||"null");
+if(!d||!Array.isArray(d.l)||Date.now()-d.t>BTTL){localStorage.removeItem(BK);return}
+d.l.forEach(s=>{const k=all.findIndex(x=>x.id===s.i);if(k<0)return;const x=all[k];
+if(x.v&&!(s.v&&x.v[s.v]!=null))return;
+const sel={};gs(x).forEach(g=>{const a=((s.sel&&s.sel[g.id])||[]).map(id=>g.ops.findIndex(o=>o.id===id&&o.a)).filter(i=>i>=0);if(a.length)sel[g.id]=a});
+if(!okSel(x,{sel}))return;
+S.lines.push({k,v:x.v?s.v:null,sel,obs:String(s.obs||""),q:Math.max(1,Math.min(99,+s.q||1))})})}catch(e){}}
 async function trkPoll(){for(const t of TK().slice(-3)){const r=await sb.rpc("acompanhar_pedido",{p_token:t.t});if(r.data)S.trk[t.t]=r.data}const e=document.getElementById("trk");if(e)e.innerHTML=trkH()}
 const bag=()=>S.lines.map((l,i)=>`<div class="r"><span class="tx">${l.q}x ${E(ln(l))}</span><b>${R(lp(l)*l.q)}</b><button class="x" onclick="S.lines.splice(${i},1);render()" aria-label="Remover">✕</button></div>`).join("");
 const sheet=()=>{const s=S.sh,x=all[s.k],ov=`<div class="ov" onclick="if(event.target==this){S.sh=null;render()}"><div class="sh">`;
@@ -259,15 +401,17 @@ const o=r.data;try{const a=TK();a.push({t:o.token,n:o.numero});localStorage.setI
 S.last={numero:o.numero,total:o.total,payload:{...payload,pagto:f.pay},itens:resumo};
 if(CFG.loja_whatsapp)wa(CFG.loja_whatsapp,msgL(S.last));
 S.msg="Pedido #"+o.numero+" confirmado! Acompanhe o andamento logo abaixo."+(CFG.loja_whatsapp?" Se o WhatsApp abriu, toque em enviar para a loja receber o resumo também.":"");
-S.lines=[];S.f={pay:"Pix",tipo:"delivery",tel:S.cli?S.cli.tel:"",nome:S.cli?S.cli.nome||"":""};S.lm="";S.ck=0;
+S.lines=[];bagSave();S.f={pay:"Pix",tipo:"delivery",tel:S.cli?S.cli.tel:"",nome:S.cli?S.cli.nome||"":""};S.lm="";S.ck=0;
 if(S.cli){const r2=await sb.rpc("meu_cashback",{p_token:S.cli.token});if(r2.data)S.cli.saldo=+r2.data.saldo}
 await trkPoll();render();scrollTo(0,0)}
 function vC(){let h=hdr()+(S.open?"":`<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`)+`<div id="trk">${trkH()}</div>`+(S.msg?`<div class="ok">${E(S.msg)}${S.last&&CFG.loja_whatsapp?`<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>`:""}</div>`:"")+"<h2>Faça seu pedido</h2>"+`<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">`+tabs()+`<div id="lista">${lista()}</div>`;
 const mn=S.min-tot();
 if(cnt())h+=`<div class="bar"><span>🛒 ${cnt()} ${cnt()==1?"item":"itens"} · <b>${R(tot())}</b></span>${mn>0?`<small>Faltam ${R(mn)} para o valor mínimo</small>`:`<button ${S.open?"":"disabled"} onclick="S.ck=1;render()">${S.open?"Finalizar pedido":"Loja fechada"}</button>`}</div>`;
 return h+(S.sh?sheet():"")+(S.ck?ck():"")}
-function render(){const y=scrollY,m0=document.querySelector(".sh"),st0=m0?m0.scrollTop:0;document.getElementById("app").innerHTML=vC();
-document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");scrollTo(0,y);const m1=document.querySelector(".sh");if(m1)m1.scrollTop=st0}
+function render(){const y=scrollY,m0=document.querySelector(".sh"),st0=m0?m0.scrollTop:0,hb=!!document.querySelector(".bar"),ho=!!document.querySelector(".ov");document.getElementById("app").innerHTML=vC();
+const k1=cnt()+"|"+tot(),bar=document.querySelector(".bar"),ls=document.getElementById("lista");if(S.an){if(ls)ls.classList.add("an");S.an=0}
+if(ho)document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e=>e.classList.add("noan"));if(bar&&hb){bar.classList.add("noan");if(S._k!==k1)bar.classList.add("pls")}S._k=k1;
+document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");scrollTo(0,y);const m1=document.querySelector(".sh");if(m1)m1.scrollTop=st0;bagSave()}
 // passagem secreta: 3 cliques seguidos em "Cardápio" no cabeçalho abrem o painel
 let SCn=0,SCt;function sc(){SCn++;clearTimeout(SCt);SCt=setTimeout(()=>{SCn=0},1000);if(SCn>=3){SCn=0;location.href="painel.html"}}
 let Z=1;function zm(d){Z=Math.min(1.4,Math.max(.9,Z+d*.1));document.documentElement.style.setProperty("--z",Z)}
@@ -285,10 +429,16 @@ S.min=+CFG.pedido_minimo;S.tempo={delivery:CFG.tempo_delivery,retirada:CFG.tempo
 if(!S.cat||!C[S.cat])S.cat=ORD[0]||"";document.title=CFG.nome_loja||"Cardápio"}
 async function loadCli(){let t=null;const m=(location.hash||"").match(/^#c-([0-9a-fA-F-]{36})$/);try{if(m){t=m[1];localStorage.setItem("dfm_c",t)}else t=localStorage.getItem("dfm_c")}catch(e){if(m)t=m[1]}
 if(!t)return;const r=await sb.rpc("meu_cashback",{p_token:t});if(r.data){S.cli={token:t,nome:r.data.nome,tel:r.data.telefone,saldo:+r.data.saldo};if(!S.f.tel){S.f.tel=S.cli.tel;S.f.nome=S.cli.nome||""}}}
-(async()=>{try{await load();await loadCli()}catch(e){document.getElementById("app").innerHTML='<p style="padding:20px">Não foi possível carregar o cardápio agora. Atualize a página em instantes.</p>';return}
-render();trkPoll();setInterval(trkPoll,15000);
-setInterval(async()=>{const r=await sb.rpc("loja_aberta");if(r.data!==null&&r.data!==S.open){S.open=r.data;if(!S.sh&&!S.ck)render()}
-if(!S.lines.length&&!S.sh&&!S.ck&&!S.q){try{const sg=()=>JSON.stringify([ORD,all.map(x=>[x.id,x.n,x.p,x.img,x.d])]),a=sg();await load();if(sg()!==a)render()}catch(e){}}},60000)})();
+(async()=>{try{await load();await loadCli();bagLoad()}catch(e){document.getElementById("app").innerHTML='<p style="padding:20px">Não foi possível carregar o cardápio agora. Atualize a página em instantes.</p>';return}
+render();trkPoll();
+// Atualizações periódicas só rodam com a aba visível; ao voltar, checa na hora.
+let T1=null,T2=null,busyM=0,hid=Date.now();
+const tickMenu=async()=>{if(busyM)return;busyM=1;try{const r=await sb.rpc("loja_aberta");if(r.data!==null&&r.data!==S.open){S.open=r.data;if(!S.sh&&!S.ck)render()}
+if(!S.lines.length&&!S.sh&&!S.ck&&!S.q){const sg=()=>JSON.stringify([ORD,all.map(x=>[x.id,x.n,x.p,x.img,x.d])]),a=sg();await load();if(sg()!==a)render()}}catch(e){}busyM=0};
+const stopPoll=()=>{clearInterval(T1);clearInterval(T2);T1=T2=null};
+const startPoll=()=>{stopPoll();T1=setInterval(trkPoll,15000);T2=setInterval(tickMenu,60000)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();stopPoll()}else{startPoll();trkPoll();if(Date.now()-hid>30000)tickMenu()}});
+if(!document.hidden)startPoll()})();
 
 </script>
 </body>
