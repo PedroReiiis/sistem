@@ -1051,9 +1051,14 @@
         const tst = m => {const e = $("toast"); if (e) {e.textContent = m; e.style.display = "block"; clearTimeout(tst.t); tst.t = setTimeout(() => e.style.display = "none", 6000)} };
         async function ok(p) {const r = await p; if (r.error) {tst("Erro: " + r.error.message); throw r.error} return r.data}
         const waUrl = (t, m) => {let d = dg(t); if (d.length <= 11) d = "55" + d; return "https://wa.me/" + d + "?text=" + encodeURIComponent(m)};
-        const wa = (t, m) => {
-    const url = waUrl(t, m);
-    window.open(url, "WhatsApp_DeuFome");
+       const wa = (t, m) => {
+    let d = dg(t);
+
+    if (d.length <= 11) d = "55" + d;
+
+    const url = `whatsapp://send?phone=${d}&text=${encodeURIComponent(m)}`;
+
+    window.location.href = url;
 };
         // ---------- fallback seguro para colunas opcionais (pronto / arquivado)
         const lsGet = k => {try {return JSON.parse(localStorage.getItem(k) || "[]")} catch (e) {return []} };
