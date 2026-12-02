@@ -1,0 +1,171 @@
+/* =========================================================
+   Painel da loja - Camada de refinamento visual (somente CSS)
+   Não altera HTML nem JS. Carregue DEPOIS do <style> existente.
+   ========================================================= */
+
+:root {
+  --r: 14px;
+  --sh1: 0 1px 2px rgba(0, 0, 0, .25);
+  --sh2: 0 8px 24px rgba(0, 0, 0, .28);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-theme="light"] { --sh1: 0 1px 2px rgba(0, 0, 0, .06); --sh2: 0 8px 24px rgba(0, 0, 0, .1); }
+
+/* ---------- Base ---------- */
+body { -webkit-font-smoothing: antialiased; letter-spacing: .005em; }
+::selection { background: rgba(220, 38, 38, .35); }
+* { scrollbar-width: thin; scrollbar-color: var(--off) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--off); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+button { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Cabeçalho (vidro) ---------- */
+#hd {
+  background: color-mix(in srgb, var(--col) 80%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+}
+#hd .brand { background: linear-gradient(90deg, #fff, #fca5a5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="light"] #hd .brand { background: none; color: var(--tx); }
+#nav button, #nav a.nl { border-radius: 10px !important; border-bottom: 0 !important; transition: background-color .2s, color .2s; }
+#nav button:hover, #nav a.nl:hover { background: rgba(255, 255, 255, .06); }
+:root[data-theme="light"] #nav button:hover, :root[data-theme="light"] #nav a.nl:hover { background: rgba(0, 0, 0, .05); }
+#nav button.on { background: var(--pri); color: #fff; box-shadow: 0 4px 14px rgba(220, 38, 38, .4); }
+#nav em { box-shadow: 0 0 0 3px rgba(220, 38, 38, .25); }
+
+/* ---------- Título e pílulas de controle ---------- */
+#ttl { letter-spacing: -.01em; }
+.pill {
+  box-shadow: var(--sh1); transition: transform .2s var(--ease), box-shadow .2s, filter .2s;
+}
+.pill:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, .3); filter: brightness(1.08); }
+.pill:active { transform: scale(.96); }
+.pill.on { background: linear-gradient(180deg, #1fb457, var(--ok)); }
+.pill.off { background: linear-gradient(180deg, #ea3a3a, var(--pri)); }
+.hp { transition: background-color .2s, color .2s; }
+.hp:hover { background: var(--card); color: var(--tx); }
+
+/* ---------- Botões ---------- */
+.b {
+  border-radius: 12px; transition: transform .18s var(--ease), box-shadow .2s, filter .2s, background-color .2s, border-color .2s;
+}
+.b:hover { filter: brightness(1.1); border-color: var(--mut); }
+.b:active { transform: scale(.97); }
+.b.p, .b.g, .b.bl { box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .5); }
+.b.p:hover { border-color: var(--pri); }
+.b.g:hover { border-color: var(--ok); }
+.b.bl:hover { border-color: var(--blue); }
+.x { border-radius: 8px; transition: background-color .2s, color .2s; }
+.x:hover { background: rgba(220, 38, 38, .15); color: #f87171; }
+.seg button { transition: background-color .2s, border-color .2s, color .2s, transform .15s; }
+.seg button:hover { border-color: var(--mut); }
+.seg button:active { transform: scale(.97); }
+.chip { transition: background-color .2s, border-color .2s, color .2s, transform .15s; }
+.chip:hover { border-color: var(--mut); color: var(--tx); }
+.chip:active { transform: scale(.95); }
+
+/* ---------- Campos ---------- */
+input:not([type=checkbox]), select, textarea { border-radius: 12px; transition: border-color .2s, box-shadow .2s; }
+input:not([type=checkbox]):hover, select:hover, textarea:hover { border-color: var(--off); }
+input:not([type=checkbox]):focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--pri); box-shadow: 0 0 0 3px rgba(220, 38, 38, .22);
+}
+input[type=checkbox]:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+input[type=checkbox]:checked { box-shadow: 0 0 10px rgba(22, 163, 74, .45); }
+.pfx { transition: border-color .2s, box-shadow .2s; }
+.pfx:focus-within { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(220, 38, 38, .22); }
+
+/* ---------- Blocos ---------- */
+.box { border-radius: var(--r); box-shadow: var(--sh1); }
+.box > h3.ct, .gh2 h4 { letter-spacing: .01em; }
+
+/* ---------- Kanban de pedidos ---------- */
+.col {
+  border-radius: var(--r); border-top-width: 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--col) 92%, #fff 8%), var(--col) 140px);
+}
+.col > h4 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); align-items: center; }
+.col > h4 span {
+  min-width: 26px; height: 26px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1px solid var(--line); color: var(--tx); font-size: 13px; letter-spacing: 0;
+}
+.col.k3 > h4 span { background: var(--warn); border-color: var(--warn); color: #1a1100; }
+.col.k0 > h4 span { background: var(--blue); border-color: var(--blue); color: #fff; }
+.col.k2 > h4 span { background: var(--purple); border-color: var(--purple); color: #fff; }
+.col.k1 > h4 span { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+.card {
+  border-radius: var(--r); box-shadow: var(--sh1); border-left: 4px solid var(--line);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--sh2); }
+.col.k3 .card { border-left-color: var(--warn); }
+.col.k0 .card { border-left-color: var(--blue); }
+.col.k2 .card { border-left-color: var(--purple); }
+.col.k1 .card { border-left-color: var(--ok); }
+.ch1 .nm { font-size: 17px; letter-spacing: -.01em; }
+.tag { letter-spacing: .04em; }
+.tag[onclick] { transition: transform .15s, filter .2s; user-select: none; }
+.tag[onclick]:hover { filter: brightness(1.2); transform: scale(1.05); }
+.cn { font-size: 15px; }
+.map { transition: background-color .2s, border-color .2s, transform .15s; }
+.map:hover { border-color: var(--blue); background: rgba(59, 130, 246, .12); transform: translateY(-1px); }
+.its { border-color: var(--line); }
+.its li { line-height: 1.35; }
+.cf b { font-size: 18px; letter-spacing: -.01em; }
+.lk { transition: color .2s, transform .2s var(--ease); }
+.lk:hover { color: #fca5a5; transform: translateX(3px); text-decoration: underline; }
+.ac .b { min-height: 40px; }
+
+/* ---------- Cardápio ---------- */
+.ch { padding-top: 6px; border-top: 1px solid var(--line); }
+.ch:first-of-type { border-top: 0; }
+.pr { border-radius: var(--r); box-shadow: var(--sh1); transition: border-color .2s, box-shadow .25s var(--ease), transform .25s var(--ease); }
+.pr:hover { border-color: var(--off); box-shadow: var(--sh2); transform: translateY(-1px); }
+.ph { border-radius: 12px; box-shadow: var(--sh1); }
+.ph .im { transition: transform .4s var(--ease); }
+.ph:hover .im { transform: scale(1.05); }
+.hv { backdrop-filter: blur(2px); }
+.mv button { transition: background-color .2s, border-color .2s, transform .15s; }
+.mv button:hover { border-color: var(--mut); background: var(--col); }
+.mv button:active { transform: scale(.9); }
+.r { transition: background-color .2s; }
+
+/* ---------- Relatórios ---------- */
+.kpi { border-radius: var(--r); box-shadow: var(--sh1); overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.kpi:hover { transform: translateY(-2px); box-shadow: var(--sh2); }
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--blue); }
+.kpi.ok::before { background: var(--ok); }
+.kpi:nth-child(4)::before { background: var(--pri); }
+.kpi b { letter-spacing: -.02em; }
+
+/* ---------- Ajustes ---------- */
+.lg { box-shadow: var(--sh2); }
+.cap { box-shadow: var(--sh1); }
+
+/* ---------- Modal ---------- */
+.ov { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); background: rgba(0, 0, 0, .55); }
+.sh { box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+
+/* ---------- Aviso (toast) ---------- */
+#toast {
+  background: color-mix(in srgb, var(--col) 92%, #fff 8%) !important; color: var(--tx) !important;
+  border: 1px solid var(--line); border-left: 4px solid var(--pri); border-radius: 12px !important;
+  box-shadow: var(--sh2); font-weight: 600; font-size: 14px;
+}
+
+/* ---------- Login ---------- */
+body:not(.in) .box { border-radius: 20px; box-shadow: var(--sh2); padding: 24px; }
+
+/* ---------- Toque (tablet/celular): alvos maiores ---------- */
+@media (pointer: coarse), (max-width: 640px) {
+  .b, .ac .b { min-height: 46px; }
+  .b.sm { min-height: 40px; }
+  #nav button, #nav a.nl { padding: 10px 14px; }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
