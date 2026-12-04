@@ -1044,66 +1044,66 @@
     <script>
         const SB_URL = "https://rawoxuhvluluvxyyqwud.supabase.co", SB_KEY = "sb_publishable_WBNR6zdxRl7b2BjhFUwDbw_345oI6pa";
         const sb = supabase.createClient(SB_URL, SB_KEY);
-        const R = v => "R$ " + Number(v || 0).toFixed(2).replace(".", ","), E = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])), dg = t => (t || "").replace(/\D/g, "");
+        const R = v => "R$ " + Number(v || 0).toFixed(2).replace(".", ","), E = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), dg = t => (t || "").replace(/\D/g, "");
         const $ = id => document.getElementById(id), DIA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-        let U = null, D = {cfg: {}, cat: [], pro: [], op: [], gr: [], oc: [], gc: [], fx: [], en: [], ped: []}, TAB = "p", REL = "hoje", REP = null, SOM = false, MODAL = null, CF = "", LMSG = "";
+        let U = null, D = { cfg: {}, cat: [], pro: [], op: [], gr: [], oc: [], gc: [], fx: [], en: [], ped: [] }, TAB = "p", REL = "hoje", REP = null, SOM = false, MODAL = null, CF = "", LMSG = "";
         let AA = localStorage.getItem("dfm_aa") == "1", AP = localStorage.getItem("dfm_ap") == "1";
-        const tst = m => {const e = $("toast"); if (e) {e.textContent = m; e.style.display = "block"; clearTimeout(tst.t); tst.t = setTimeout(() => e.style.display = "none", 6000)} };
-        async function ok(p) {const r = await p; if (r.error) {tst("Erro: " + r.error.message); throw r.error} return r.data}
-        const waUrl = (t, m) => {let d = dg(t); if (d.length <= 11) d = "55" + d; return "https://wa.me/" + d + "?text=" + encodeURIComponent(m)};
-       const wa = (t, m) => {
-    let d = dg(t);
+        const tst = m => { const e = $("toast"); if (e) { e.textContent = m; e.style.display = "block"; clearTimeout(tst.t); tst.t = setTimeout(() => e.style.display = "none", 6000) } };
+        async function ok(p) { const r = await p; if (r.error) { tst("Erro: " + r.error.message); throw r.error } return r.data }
+        const waUrl = (t, m) => { let d = dg(t); if (d.length <= 11) d = "55" + d; return "https://wa.me/" + d + "?text=" + encodeURIComponent(m) };
+        const wa = (t, m) => {
+            let d = dg(t);
 
-    if (d.length <= 11) d = "55" + d;
+            if (d.length <= 11) d = "55" + d;
 
-    const url = `whatsapp://send?phone=${d}&text=${encodeURIComponent(m)}`;
+            const url = `whatsapp://send?phone=${d}&text=${encodeURIComponent(m)}`;
 
-    window.location.href = url;
-};
+            window.location.href = url;
+        };
         // ---------- fallback seguro para colunas opcionais (pronto / arquivado)
-        const lsGet = k => {try {return JSON.parse(localStorage.getItem(k) || "[]")} catch (e) {return []} };
-        const lsAdd = (k, id) => {const a = lsGet(k); if (!a.includes(id)) {a.push(id); localStorage.setItem(k, JSON.stringify(a.slice(-500)))} };
+        const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "[]") } catch (e) { return [] } };
+        const lsAdd = (k, id) => { const a = lsGet(k); if (!a.includes(id)) { a.push(id); localStorage.setItem(k, JSON.stringify(a.slice(-500))) } };
         const isPronto = o => o.pronto === true || (o.pronto === undefined && o.status == "concluido") || lsGet("dfm_pronto").includes(o.id);
         const isArq = o => o.arquivado === true || o.status == "finalizado" || lsGet("dfm_arq").includes(o.id);
         async function upd(id, patch) {
             const r = await sb.from("pedidos").update(patch).eq("id", id); if (!r.error) return;
             const ex = ["pronto", "arquivado"].filter(k => k in patch);
-            if (ex.length && /column|schema|pronto|arquivado/i.test(r.error.message || "")) {const p2 = {...patch}; ex.forEach(k => {delete p2[k]; lsAdd(k == "pronto" ? "dfm_pronto" : "dfm_arq", id)}); if (Object.keys(p2).length) {const r2 = await sb.from("pedidos").update(p2).eq("id", id); if (r2.error) {tst("Erro: " + r2.error.message); throw r2.error} } return }
+            if (ex.length && /column|schema|pronto|arquivado/i.test(r.error.message || "")) { const p2 = { ...patch }; ex.forEach(k => { delete p2[k]; lsAdd(k == "pronto" ? "dfm_pronto" : "dfm_arq", id) }); if (Object.keys(p2).length) { const r2 = await sb.from("pedidos").update(p2).eq("id", id); if (r2.error) { tst("Erro: " + r2.error.message); throw r2.error } } return }
             tst("Erro: " + r.error.message); throw r.error
         }
         // ---------- login
-        function loginH() {return `<div class="box" style="max-width:380px;margin:40px auto"><h2 style="margin-top:0">Painel da loja</h2><p style="color:var(--mut)">Acesso restrito ao proprietário.</p><form onsubmit="return login(event)"><label>E-mail</label><input id="em" type="email" autocomplete="username" required><label>Senha</label><input id="pw" type="password" autocomplete="current-password" required><button class="b p" style="height:46px" type="submit">Entrar</button></form><p style="color:#f87171">${E(LMSG)}</p></div>`}
-        async function login(ev) {ev.preventDefault(); const em = $("em").value.trim(), pw = $("pw").value; LMSG = "Entrando…"; render(); const r = await sb.auth.signInWithPassword({email: em, password: pw}); if (r.error) {LMSG = "E-mail ou senha incorretos."; render(); return false} await start(r.data.user); return false}
-        async function start(u) {const s = await sb.from("staff").select("user_id,papel").eq("user_id", u.id).maybeSingle(); if (!s.data) {await sb.auth.signOut(); U = null; LMSG = "Esta conta não tem acesso ao painel."; render(); return } U = {id: u.id, email: u.email, papel: s.data.papel}; LMSG = ""; await loadCfg(); await loadPed(); render(); subRT(); autoAcc()}
-        async function sair() {await sb.auth.signOut(); U = null; LMSG = ""; render()}
+        function loginH() { return `<div class="box" style="max-width:380px;margin:40px auto"><h2 style="margin-top:0">Painel da loja</h2><p style="color:var(--mut)">Acesso restrito ao proprietário.</p><form onsubmit="return login(event)"><label>E-mail</label><input id="em" type="email" autocomplete="username" required><label>Senha</label><input id="pw" type="password" autocomplete="current-password" required><button class="b p" style="height:46px" type="submit">Entrar</button></form><p style="color:#f87171">${E(LMSG)}</p></div>` }
+        async function login(ev) { ev.preventDefault(); const em = $("em").value.trim(), pw = $("pw").value; LMSG = "Entrando…"; render(); const r = await sb.auth.signInWithPassword({ email: em, password: pw }); if (r.error) { LMSG = "E-mail ou senha incorretos."; render(); return false } await start(r.data.user); return false }
+        async function start(u) { const s = await sb.from("staff").select("user_id,papel").eq("user_id", u.id).maybeSingle(); if (!s.data) { await sb.auth.signOut(); U = null; LMSG = "Esta conta não tem acesso ao painel."; render(); return } U = { id: u.id, email: u.email, papel: s.data.papel }; LMSG = ""; await loadCfg(); await loadPed(); render(); subRT(); autoAcc() }
+        async function sair() { await sb.auth.signOut(); U = null; LMSG = ""; render() }
         // ---------- dados
         async function loadCfg() {
             const g = t => sb.from(t).select("*"); const rs = await Promise.all([g("config").eq("id", 1).single(), g("categorias").order("ordem"), g("produtos").order("ordem"), g("produto_opcoes").order("id"), g("grupos_complemento").order("ordem"), g("opcoes_complemento").order("ordem"), g("grupo_categorias"), g("faixas_entrega").order("km_ate"), g("entregadores").order("nome")]);
-            for (const r of rs) if (r.error) {tst("Erro ao carregar: " + r.error.message); throw r.error}
-            const [cf, ct, pr, op, gr, oc, gc, fx, en] = rs.map(r => r.data); D = {...D, cfg: cf, cat: ct, pro: pr, op, gr, oc, gc, fx, en}
+            for (const r of rs) if (r.error) { tst("Erro ao carregar: " + r.error.message); throw r.error }
+            const [cf, ct, pr, op, gr, oc, gc, fx, en] = rs.map(r => r.data); D = { ...D, cfg: cf, cat: ct, pro: pr, op, gr, oc, gc, fx, en }
         }
-        async function loadPed() {const ini = new Date(Date.now() - 864e5).toISOString(); const r = await sb.from("pedidos").select("*, pedido_itens(*), clientes(token)").or(`criado_em.gte.${ini},status.in.(recebido,preparo,saiu)`).order("criado_em", {ascending: false}).limit(300); if (r.error) {tst("Erro nos pedidos: " + r.error.message); return } D.ped = r.data}
-        async function rf() {await loadCfg(); render()}
+        async function loadPed() { const ini = new Date(Date.now() - 864e5).toISOString(); const r = await sb.from("pedidos").select("*, pedido_itens(*), clientes(token)").or(`criado_em.gte.${ini},status.in.(recebido,preparo,saiu)`).order("criado_em", { ascending: false }).limit(300); if (r.error) { tst("Erro nos pedidos: " + r.error.message); return } D.ped = r.data }
+        async function rf() { await loadCfg(); render() }
         // ---------- aceite automatico
         const TRIED = new Set(); let AAB = false;
         async function autoAcc() {
             if (!AA || AAB || !U) return; const l = D.ped.filter(o => o.status == "recebido" && !TRIED.has(o.id)); if (!l.length) return; AAB = true;
             try {
-                for (const o of l) {TRIED.add(o.id); try {await upd(o.id, {status: "preparo"})} catch (e) { } }
+                for (const o of l) { TRIED.add(o.id); try { await upd(o.id, { status: "preparo" }) } catch (e) { } }
                 await loadPed(); if (!MODAL) render();
-                if (AP) for (const o of l) {const p = P(o.id); if (p && p.status == "preparo") {prt(o.id); await new Promise(r => setTimeout(r, 900))} }
+                if (AP) for (const o of l) { const p = P(o.id); if (p && p.status == "preparo") { prt(o.id); await new Promise(r => setTimeout(r, 900)) } }
             }
-            finally {AAB = false}
+            finally { AAB = false }
         }
-        function togAA() {AA = !AA; localStorage.setItem("dfm_aa", AA ? "1" : "0"); if (AA) D.ped.filter(o => o.status == "recebido").forEach(o => TRIED.add(o.id)); render()}
-        function togAP() {AP = !AP; localStorage.setItem("dfm_ap", AP ? "1" : "0"); render()}
-        function togSom() {SOM = !SOM; if (SOM) tocarSomMarioPipe(); render()}
+        function togAA() { AA = !AA; localStorage.setItem("dfm_aa", AA ? "1" : "0"); if (AA) D.ped.filter(o => o.status == "recebido").forEach(o => TRIED.add(o.id)); render() }
+        function togAP() { AP = !AP; localStorage.setItem("dfm_ap", AP ? "1" : "0"); render() }
+        function togSom() { SOM = !SOM; if (SOM) tocarSomMarioPipe(); render() }
         // ---------- tempo real
         let RT = null, TM = null;
-        async function refreshPed() {await loadPed(); await autoAcc(); if (TAB == "p" && !MODAL) render()}
+        async function refreshPed() { await loadPed(); await autoAcc(); if (TAB == "p" && !MODAL) render() }
         function subRT() {
-            if (RT) return; RT = sb.channel("ped").on("postgres_changes", {event: "*", schema: "public", table: "pedidos"}, p => {if (p.eventType == "INSERT" && SOM) tocarSomMarioPipe(); clearTimeout(TM); TM = setTimeout(refreshPed, 500)}).subscribe();
-            setInterval(() => {if (U) refreshPed()}, 20000); setInterval(() => {if (SOM && D.ped.some(o => o.status == "recebido")) tocarSomMarioPipe()}, 7000)
+            if (RT) return; RT = sb.channel("ped").on("postgres_changes", { event: "*", schema: "public", table: "pedidos" }, p => { if (p.eventType == "INSERT" && SOM) tocarSomMarioPipe(); clearTimeout(TM); TM = setTimeout(refreshPed, 500) }).subscribe();
+            setInterval(() => { if (U) refreshPed() }, 20000); setInterval(() => { if (SOM && D.ped.some(o => o.status == "recebido")) tocarSomMarioPipe() }, 7000)
         }
         // ---------- som: Super Mario (cano / warp pipe) sintetizado com Web Audio
         let ac;
@@ -1111,12 +1111,12 @@
             try {
                 const A = window.AudioContext || window.webkitAudioContext; ac = ac || new A(); if (ac.state == "suspended") ac.resume(); const t0 = ac.currentTime + .02;
                 // som do cano verde (warp pipe) do Super Mario: 3 pulsos descendentes
-                [[740, 330], [587, 262], [440, 196]].forEach(([f1, f2], i) => {const t = t0 + i * .17, o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + .14); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.setValueAtTime(.12, t + .11); g.gain.exponentialRampToValueAtTime(.0001, t + .15); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .16)})
+                [[740, 330], [587, 262], [440, 196]].forEach(([f1, f2], i) => { const t = t0 + i * .17, o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + .14); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.setValueAtTime(.12, t + .11); g.gain.exponentialRampToValueAtTime(.0001, t + .15); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .16) })
             } catch (e) { }
         }
-        function beep() {tocarSomMarioPipe()}
+        function beep() { tocarSomMarioPipe() }
         // ---------- pedidos
-        const STS = [["recebido", "Recebido", "k3"], ["preparo", "Em preparo", "k0"], ["saiu", "Pronto p/ entrega", "k2"], ["concluido", "Concluído", "k1"]], PAG = {pix: "Pix", cartao: "Cartão na entrega", dinheiro: "Dinheiro"};
+        const STS = [["recebido", "Recebido", "k3"], ["preparo", "Em preparo", "k0"], ["saiu", "Pronto p/ entrega", "k2"], ["concluido", "Concluído", "k1"]], PAG = { pix: "Pix", cartao: "Cartão na entrega", dinheiro: "Dinheiro" };
         // o cardápio grava "Localização compartilhada" / "Informado apenas o bairro" quando o cliente não digita rua
         const semEnd = o => !o.endereco || /^(Localiza[cç][aã]o|Informado apenas)/i.test(o.endereco);
         const temNum = o => !!o.numero_casa && !/^s\/?n$/i.test(String(o.numero_casa).trim());
@@ -1124,7 +1124,7 @@
         const addr = o => o.tipo == "retirada" ? "Retirada no balcão" : (rua(o) ? rua(o) + " - " : "") + "Bairro " + (o.bairro || "-");
         const mapQ = o => (rua(o) ? rua(o) + ", " : "") + (o.bairro || "") + ", Cuiabá - MT";
         const itTxt = i => `${i.qtd}x ${i.nome}${(i.complementos || []).length ? " + " + i.complementos.map(c => c.nome).join(", ") : ""}${i.observacao ? " (" + i.observacao + ")" : ""}`;
-        const isBeb = i => {const p = D.pro.find(x => x.id == i.produto_id), c = p && D.cat.find(c => c.id == p.categoria_id); return !!c && /bebida/i.test(c.nome)};
+        const isBeb = i => { const p = D.pro.find(x => x.id == i.produto_id), c = p && D.cat.find(c => c.id == p.categoria_id); return !!c && /bebida/i.test(c.nome) };
         const P = id => D.ped.find(o => o.id == id);
         const hhmm = o => new Date(o.criado_em).toTimeString().slice(0, 5);
         const mapUrl = o => o.localizacao ? `https://maps.google.com/?q=${encodeURIComponent(o.localizacao)}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQ(o))}`;
@@ -1148,44 +1148,90 @@
                 b = r ? `<button class="b bl" onclick="adv('${id}','saiu')">Pronto p/ retirada</button>` : `<button class="b bl" onclick="sendMoto('${id}')">🛵 Enviar p/ Motoboy${en.length ? " (WhatsApp)" : ""}</button>`;
                 b += `<button class="b g" onclick="darPronto('${id}')">Dar Pronto</button>`;
                 // só aparece a escolha do entregador quando há mais de um ativo; lembra a escolha do pedido e o último usado
-                if (!r && en.length > 1) {const ult = ENS[id] || localStorage.getItem("dfm_ent_ult"); sel = `<select id="s${o.numero}" aria-label="Escolher entregador" onchange="ENS['${id}']=this.value">${en.map(e => `<option value="${e.id}"${String(e.id) == String(ult) ? " selected" : ""}>🛵 ${E(e.nome)}</option>`).join("")}</select>`}
+                if (!r && en.length > 1) { const ult = ENS[id] || localStorage.getItem("dfm_ent_ult"); sel = `<select id="s${o.numero}" aria-label="Escolher entregador" onchange="ENS['${id}']=this.value">${en.map(e => `<option value="${e.id}"${String(e.id) == String(ult) ? " selected" : ""}>🛵 ${E(e.nome)}</option>`).join("")}</select>` }
             }
             if (st == "saiu") b = `<button class="b" onclick="avisa('${id}')">Avisar cliente</button><button class="b g" onclick="darPronto('${id}')">Dar Pronto</button>`;
             if (st == "concluido") b = `<button class="b p full" onclick="finalizar('${id}')">✔ Dar baixa (sair da tela)</button>`;
+            if (st == "cancelado") b = `<button class="b p full" onclick="finalizar('${id}')">✔ Dar baixa (sair da tela)</button>`;
             return `<div class="card"><div class="ch1"><span class="nm">#${o.numero} · ${hhmm(o)}</span><span class="bdg"><span class="tag dl">${r ? "Retirada" : "Delivery"}</span><span class="tag${o.pago ? " pg" : ""}" style="cursor:pointer" onclick="pago('${id}',${!o.pago})">${o.pago ? "Pago" : "Cobrar"}</span></span></div>
 <div class="cn">${E(o.nome)}</div><small>${E(o.telefone)}</small>${r ? "" : `<br><small>${E(addr(o))}${o.referencia ? " (" + E(o.referencia) + ")" : ""}${o.localizacao ? " · 📍 localização enviada" : ""}</small><br><a class="map" href="${mp}" target="_blank" rel="noopener">📍 Ver mapa</a>`}
 <ul class="its">${(o.pedido_itens || []).map(itLi).join("")}</ul>${o.observacao ? `<small>Obs.: ${E(o.observacao)}</small><br>` : ""}${o.nota_interna ? `<small>Nota interna: ${E(o.nota_interna)}</small><br>` : ""}
 <div class="cf"><b>${R(o.total)}</b><small>${PAG[o.pagamento] || ""}${o.pagamento == "dinheiro" && +o.troco ? " · troco p/ " + R(o.troco) : ""}</small></div>${+o.taxa_entrega ? `<small>entrega ${R(o.taxa_entrega)}</small> ` : ""}${+o.cashback_usado ? `<small>cashback usado ${R(o.cashback_usado)}</small> ` : ""}${+o.desconto_extra ? `<small>desconto ${R(o.desconto_extra)}</small>` : ""}${ent ? `<br><small>Entregador: ${E(ent.nome)}</small>` : ""}${st == "cancelado" ? `<br><small style="color:#f87171">Cancelado: ${E(o.motivo_cancelamento || "")}</small>` : ""}
 ${tk && st != "cancelado" ? `<button class="lk" onclick="link('${id}')">Enviar link pessoal ao cliente</button>` : ""}
-<div class="ac">${sel}<button class="b" onclick="prt('${id}')">🖨️ Imprimir</button>${b}${ab ? `<button class="b" onclick="MODAL={t:'aj',id:'${id}'};render()">Ajustar</button><button class="b" onclick="MODAL={t:'cx',id:'${id}',m:''};render()">Cancelar</button>` : ""}</div></div>`
+<div class="ac">${sel}<button class="b" onclick="prt('${id}')">🖨️ Imprimir</button>${b}${ab ? `<button class="b" onclick="edOpen('${id}')">✏️ Editar itens</button><button class="b" onclick="MODAL={t:'aj',id:'${id}'};render()">Ajustar</button><button class="b" onclick="MODAL={t:'cx',id:'${id}',m:''};render()">Cancelar</button>` : ""}</div></div>`
         }
-        async function adv(id, st) {await upd(id, {status: st}); await loadPed(); render(); if (st == "preparo" && AP) prt(id)}
+        async function adv(id, st) { await upd(id, { status: st }); await loadPed(); render(); if (st == "preparo" && AP) prt(id) }
         const ENS = {}; // entregador escolhido por pedido (sobrevive aos redesenhos da tela)
         // Enviar p/ Motoboy: coloca o pedido na tela do motoboy e abre o WhatsApp do entregador (cadastrado em Ajustes) com os dados do pedido
         async function sendMoto(id) {
             const o = P(id); if (!o) return; const en = D.en.filter(x => x.ativo), el = $("s" + o.numero), eid = el ? +el.value : (en[0] && en[0].id), e = en.find(x => x.id == eid),
                 w = (e && e.whatsapp) ? window.open("about:blank", "_blank") : null; // abre a aba ANTES do await, senão o navegador bloqueia o pop-up
-            try {await upd(id, e ? {status: "saiu", entregador_id: e.id} : {status: "saiu"})} catch (err) {if (w) w.close(); return }
-            if (e) {try {localStorage.setItem("dfm_ent_ult", String(e.id))} catch (x) { } }
+            try { await upd(id, e ? { status: "saiu", entregador_id: e.id } : { status: "saiu" }) } catch (err) { if (w) w.close(); return }
+            if (e) { try { localStorage.setItem("dfm_ent_ult", String(e.id)) } catch (x) { } }
             if (w) w.location.href = waUrl(e.whatsapp, msgE(o));
             tst(!e ? "Pedido enviado para a tela do motoboy. Cadastre um entregador em Ajustes para também enviar por WhatsApp." : !e.whatsapp ? "Pedido enviado para a tela do motoboy, mas " + e.nome + " está sem WhatsApp cadastrado." : !w ? "Pedido enviado, mas o navegador bloqueou o WhatsApp. Permita pop-ups neste site." : "Pedido enviado para " + e.nome + " pelo WhatsApp");
             await loadPed(); render()
         }
-        async function darPronto(id) {await upd(id, {status: "concluido", pronto: true}); await loadPed(); render()}
-        async function finalizar(id) {const o = P(id); if (!o) return; await upd(id, {arquivado: true}); await loadPed(); render()}
-        function avisa(id) {const o = P(id); wa(o.telefone, o.tipo == "retirada" ? `Seu pedido #${o.numero} está pronto para retirada ✔` : `Seu pedido #${o.numero} saiu para entrega 🛵`)}
-        function link(id) {const o = P(id); wa(o.telefone, "Seu link pessoal para pedir e usar seu cashback: " + new URL("./", location.href).href + "#c-" + o.clientes.token)}
-        async function pago(id, v) {await upd(id, {pago: v}); await loadPed(); render()}
-        async function doCx() {const m = MODAL; if (!m.m.trim()) return; await upd(m.id, {status: "cancelado", motivo_cancelamento: m.m.trim()}); MODAL = null; await loadPed(); render()}
-        async function doAj() {const m = MODAL, o = P(m.id), taxa = m.taxa ?? +o.taxa_entrega, dx = m.dx ?? +o.desconto_extra, nota = m.nota ?? (o.nota_interna || ""), total = Math.max(0, +o.subtotal + taxa - +o.cashback_usado - dx); await upd(m.id, {taxa_entrega: taxa, desconto_extra: dx, nota_interna: nota, total}); MODAL = null; await loadPed(); render()}
+        async function darPronto(id) { await upd(id, { status: "concluido", pronto: true }); await loadPed(); render() }
+        async function finalizar(id) { const o = P(id); if (!o) return; await upd(id, { arquivado: true }); await loadPed(); render() }
+        function avisa(id) { const o = P(id); wa(o.telefone, o.tipo == "retirada" ? `Seu pedido #${o.numero} está pronto para retirada ✔` : `Seu pedido #${o.numero} saiu para entrega 🛵`) }
+        function link(id) { const o = P(id); wa(o.telefone, "Seu link pessoal para pedir e usar seu cashback: " + new URL("./", location.href).href + "#c-" + o.clientes.token) }
+        async function pago(id, v) { await upd(id, { pago: v }); await loadPed(); render() }
+
+        // ---------- editar itens do pedido (incluir / remover / mudar quantidade)
+        const edNz = t => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const edSub = m => m.its.reduce((t, i) => t + i.qtd * i.preco_unit, 0);
+        function edOpen(id) { const o = P(id); if (!o) return; MODAL = { t: "ed", id, its: (o.pedido_itens || []).map(i => ({ ...i, q0: i.qtd })), q: "" }; render() }
+        const edL = () => {
+            const m = MODAL, o = P(m.id), sub = edSub(m), tot = Math.max(0, sub + (+o.taxa_entrega || 0) - (+o.cashback_usado || 0) - (+o.desconto_extra || 0)), bs = 'style="width:auto;min-width:36px;padding:0 8px"';
+            return (m.its.map((i, k) => `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0">${E(i.nome)}${(i.complementos || []).length ? ` <small>+ ${E(i.complementos.map(c => c.nome).join(", "))}</small>` : ""}<br><small>${R(i.preco_unit)} un.</small></span><button class="b" ${bs} onclick="edQ(${k},-1)" aria-label="Diminuir">−</button><b>${i.qtd}</b><button class="b" ${bs} onclick="edQ(${k},1)" aria-label="Aumentar">+</button><button class="b" ${bs} onclick="edQ(${k},-999)" aria-label="Remover item">✕</button></div>`).join("") || "<small>Sem itens. Adicione pelo menos um.</small>")
+                + `<div style="display:flex;justify-content:space-between;margin-top:10px"><span>Subtotal dos itens</span><b>${R(sub)}</b></div><div style="display:flex;justify-content:space-between;margin:4px 0 10px"><span>Total do pedido (com taxa/descontos)</span><b>${R(tot)}</b></div>`
+        };
+        const edRes = () => {
+            const q = edNz(MODAL.q.trim()); if (!q) return `<small style="color:var(--mut)">Digite o nome do produto para buscar.</small>`;
+            const rows = []; D.pro.filter(p => p.ativo !== false && edNz(p.nome).includes(q)).slice(0, 8).forEach(p => { const ops = D.op.filter(y => y.produto_id == p.id); (ops.length ? ops : [null]).forEach(y => rows.push(`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0">${E(y ? y.nome + " de " + p.nome : p.nome)}<br><small>${R(y ? y.preco : p.preco)}</small></span><button class="b p" style="width:auto;min-width:36px;padding:0 10px" onclick="edAdd('${p.id}','${y ? y.id : ""}')" aria-label="Adicionar">+</button></div>`)) });
+            return rows.join("") || `<small style="color:var(--mut)">Nenhum produto encontrado.</small>`
+        };
+        const edH = () => { const m = MODAL, o = P(m.id); if (!o) return ""; return `<div class="ov" onclick="if(event.target==this){MODAL=null;render()}"><div class="sh"><h3 style="margin-top:0">Editar itens · #${o.numero}</h3><div id="edl">${edL()}</div><label>Adicionar item</label><input id="edq" placeholder="Buscar produto…" value="${E(m.q)}" oninput="MODAL.q=this.value;$('edr').innerHTML=edRes()"><div id="edr" style="max-height:30vh;overflow:auto;margin-bottom:10px">${edRes()}</div><button class="b p" onclick="doEd()">Salvar alterações</button></div></div>` };
+        function edQ(k, d) { const m = MODAL, i = m.its[k]; if (!i) return; i.qtd += d; if (i.qtd <= 0) m.its.splice(k, 1); $("edl").innerHTML = edL() }
+        function edAdd(pid, oid) {
+            const m = MODAL, p = D.pro.find(x => x.id == pid), y = oid ? D.op.find(x => x.id == oid) : null; if (!p) return;
+            const nome = y ? y.nome + " de " + p.nome : p.nome, preco = +(y ? y.preco : p.preco), ex = m.its.find(i => i.produto_id == p.id && i.nome == nome && !(i.complementos || []).length && !i.observacao);
+            if (ex) ex.qtd++; else m.its.push({ produto_id: p.id, nome, qtd: 1, preco_unit: preco, complementos: [], observacao: null });
+            $("edl").innerHTML = edL()
+        }
+        async function doEd() {
+            const m = MODAL, o = P(m.id); if (!o) return;
+            if (!m.its.length) { tst("O pedido precisa ter pelo menos 1 item. Para remover tudo, use Cancelar."); return }
+            const chk = r => { if (r.error) throw r.error; if (!r.data || !r.data.length) throw new Error("sem permissão para alterar os itens (rode o SQL painel-editar-itens.sql)") };
+            try {
+                const keep = new Set(m.its.filter(i => i.id != null).map(i => i.id));
+                for (const i of (o.pedido_itens || [])) if (!keep.has(i.id)) chk(await sb.from("pedido_itens").delete().eq("id", i.id).select());
+                for (const i of m.its) {
+                    if (i.id != null) { if (i.qtd !== i.q0) chk(await sb.from("pedido_itens").update({ qtd: i.qtd }).eq("id", i.id).select()) }
+                    else {
+                        const row = { pedido_id: o.id, produto_id: i.produto_id, nome: i.nome, qtd: i.qtd, preco_unit: i.preco_unit, complementos: [], observacao: null };
+                        let r = await sb.from("pedido_itens").insert(row).select();
+                        if (r.error && /column|schema/i.test(r.error.message || "")) { delete row.produto_id; r = await sb.from("pedido_itens").insert(row).select() }
+                        chk(r)
+                    }
+                }
+                const sub = edSub(m), total = Math.max(0, sub + (+o.taxa_entrega || 0) - (+o.cashback_usado || 0) - (+o.desconto_extra || 0));
+                await upd(m.id, { subtotal: sub, total });
+                MODAL = null; await loadPed(); render(); tst("Itens atualizados ✔")
+            } catch (e) { tst("Erro ao salvar itens: " + (e.message || e)); await loadPed() }
+        }
+        async function doCx() { const m = MODAL; if (!m.m.trim()) return; await upd(m.id, { status: "cancelado", motivo_cancelamento: m.m.trim() }); MODAL = null; await loadPed(); render() }
+        async function doAj() { const m = MODAL, o = P(m.id), taxa = m.taxa ?? +o.taxa_entrega, dx = m.dx ?? +o.desconto_extra, nota = m.nota ?? (o.nota_interna || ""), total = Math.max(0, +o.subtotal + taxa - +o.cashback_usado - dx); await upd(m.id, { taxa_entrega: taxa, desconto_extra: dx, nota_interna: nota, total }); MODAL = null; await loadPed(); render() }
         const mod = () => {
+            if (MODAL && MODAL.t == "ed") return edH();
             if (!MODAL) return ""; const m = MODAL; if (m.t == "cx") return `<div class="ov" onclick="if(event.target==this){MODAL=null;render()}"><div class="sh"><h3 style="margin-top:0">Cancelar pedido</h3><div class="seg">${["Cliente desistiu", "Sem estoque", "Fora da área", "Outro"].map(x => `<button class="${m.m == x ? "on" : ""}" onclick="MODAL.m='${x}';render()">${x}</button>`).join("")}</div><label>Motivo (o cliente vê)</label><input value="${E(m.m)}" oninput="MODAL.m=this.value"><button class="b p" onclick="doCx()">Confirmar cancelamento</button></div></div>`;
             const o = P(m.id); return `<div class="ov" onclick="if(event.target==this){MODAL=null;render()}"><div class="sh"><h3 style="margin-top:0">Ajustar pedido #${o.numero}</h3><label>Taxa de entrega (R$)</label><input type="number" step="0.5" value="${m.taxa ?? o.taxa_entrega}" oninput="MODAL.taxa=+this.value||0"><label>Desconto extra (R$)</label><input type="number" step="0.5" value="${m.dx ?? o.desconto_extra}" oninput="MODAL.dx=+this.value||0"><label>Nota interna (o cliente não vê)</label><input value="${E(m.nota ?? o.nota_interna ?? "")}" oninput="MODAL.nota=this.value"><button class="b p" onclick="doAj()">Salvar ajuste</button></div></div>`
         };
         // ---------- impressao termica silenciosa (iframe oculto) — comanda 58/80 mm
         function comanda(o) {
             const mm = localStorage.getItem("dfm_mm") == "58" ? 58 : 80, pad = mm == 58 ? 5 : 4, r = o.tipo == "retirada", d = new Date(o.criado_em),
-                hr = d.toTimeString().slice(0, 5), dt = d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}),
+                hr = d.toTimeString().slice(0, 5), dt = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
                 loja = (D.cfg.nome_loja || "Deufome Lanches").toUpperCase(),
                 its = (o.pedido_itens || []).map(i => `<div class="it"><span class="q">${i.qtd}x</span><span class="n">${E(i.nome)}</span></div>${(i.complementos || []).map(c => `<div class="cp">+ ${E(c.nome)}</div>`).join("")}${i.observacao ? `<div class="ob">OBS: ${E(i.observacao)}</div>` : ""}<div class="vl">${R(i.qtd * i.preco_unit)}</div>`).join(""),
                 ln = (t, v) => `<div class="ln"><span>${t}</span><span>${v}</span></div>`,
@@ -1238,62 +1284,62 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
 <div class="fim">Obrigado pela preferencia!</div>
 <\/body><\/html>`}
         function prt(id) {
-            const o = P(id); if (!o) return; let f = $("pf"); if (!f) {f = document.createElement("iframe"); f.id = "pf"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden"; document.body.appendChild(f)}
+            const o = P(id); if (!o) return; let f = $("pf"); if (!f) { f = document.createElement("iframe"); f.id = "pf"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden"; document.body.appendChild(f) }
             const d = f.contentWindow.document; d.open(); d.write(comanda(o)); d.close();
-            setTimeout(() => {try {f.contentWindow.focus(); f.contentWindow.print()} catch (e) {tst("Não foi possível imprimir")} }, 350)
+            setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print() } catch (e) { tst("Não foi possível imprimir") } }, 350)
         }
         const HELP = "Impressão direta: clique com o botão direito no atalho do Chrome/Edge › Propriedades › no campo Destino, no final, adicione um espaço e --kiosk-printing; feche e reabra o navegador.";
         // ---------- topo
         const pl = (on, txt, fn) => `<button class="pill ${on ? "on" : "off"}" onclick="${fn}">${txt}</button>`;
-        function ctlH() {const f = !!D.cfg.fechada_manual; return pl(SOM, `🔔 Som: ${SOM ? "Ligado" : "Desligado"}`, "togSom()") + pl(AA, `⚡ Aceite Auto: ${AA ? "ON" : "OFF"}`, "togAA()") + `<span class="pw">${pl(AP, `🖨️ Auto-Imprimir: ${AP ? "ON" : "OFF"}`, "togAP()")}<button class="hp" title="${E(HELP)}" aria-label="Ajuda sobre impressão direta" onclick="tst(HELP)">?</button></span>` + pl(!f, f ? "🔴 Loja Fechada" : "🟢 Loja Aberta", `svb('config',1,'fechada_manual',${!f})`)}
-        function vP() {const cx = D.ped.filter(o => o.status == "cancelado"); return `<div class="cols">${STS.map(([s, t, k]) => {const l = D.ped.filter(o => o.status == s && !isArq(o)); return `<div class="col ${k}"><h4>${t}<span>${l.length}</span></h4>${l.map(card).join("") || "<small>Nenhum pedido.</small>"}</div>`}).join("")}</div>${cx.length ? `<h3>Cancelados (${cx.length})</h3><div class="cols">${cx.map(card).join("")}</div>` : ""}`}
+        function ctlH() { const f = !!D.cfg.fechada_manual; return pl(SOM, `🔔 Som: ${SOM ? "Ligado" : "Desligado"}`, "togSom()") + pl(AA, `⚡ Aceite Auto: ${AA ? "ON" : "OFF"}`, "togAA()") + `<span class="pw">${pl(AP, `🖨️ Auto-Imprimir: ${AP ? "ON" : "OFF"}`, "togAP()")}<button class="hp" title="${E(HELP)}" aria-label="Ajuda sobre impressão direta" onclick="tst(HELP)">?</button></span>` + pl(!f, f ? "🔴 Loja Fechada" : "🟢 Loja Aberta", `svb('config',1,'fechada_manual',${!f})`) }
+        function vP() { const cx = D.ped.filter(o => o.status == "cancelado" && !isArq(o)); return `<div class="cols">${STS.map(([s, t, k]) => { const l = D.ped.filter(o => o.status == s && !isArq(o)); return `<div class="col ${k}"><h4>${t}<span>${l.length}</span></h4>${l.map(card).join("") || "<small>Nenhum pedido.</small>"}</div>` }).join("")}</div>${cx.length ? `<h3>Cancelados (${cx.length})</h3><div class="cols">${cx.map(card).join("")}</div>` : ""}` }
         // ---------- edicao generica
-        async function sv(t, id, col, el, ty) {let v = el.value; if (ty == "n") v = +v || 0; else if (ty == "f") {v = parseFloat(String(v).replace(",", ".")); if (isNaN(v)) v = null} else v = v.trim(); await ok(sb.from(t).update({[col]: v}).eq("id", id)); await rf()}
-        async function svb(t, id, col, v) {await ok(sb.from(t).update({[col]: v}).eq("id", id)); await rf()}
+        async function sv(t, id, col, el, ty) { let v = el.value; if (ty == "n") v = +v || 0; else if (ty == "f") { v = parseFloat(String(v).replace(",", ".")); if (isNaN(v)) v = null } else v = v.trim(); await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf() }
+        async function svb(t, id, col, v) { await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf() }
         const fi = (t, id, col, val, ty) => `<input ${ty == "n" || ty == "f" ? 'type="number" step="any"' : ""} value="${E(val ?? "")}" style="margin:0" onchange="sv('${t}',${id},'${col}',this,'${ty || "t"}')">`;
-        async function del(t, id, k) {const key = t + id; if (CF !== key) {CF = key; render(); return } CF = ""; await ok(sb.from(t).delete().eq(k || "id", id)); await rf()}
+        async function del(t, id, k) { const key = t + id; if (CF !== key) { CF = key; render(); return } CF = ""; await ok(sb.from(t).delete().eq(k || "id", id)); await rf() }
         const dl = (t, id) => CF == t + id ? "Confirmar?" : "🗑";
-        async function swap(t, a, b) {if (!a || !b) return; await Promise.all([ok(sb.from(t).update({ordem: b.ordem}).eq("id", a.id)), ok(sb.from(t).update({ordem: a.ordem}).eq("id", b.id))]); await rf()}
-        const mvC = (i, d) => swap("categorias", D.cat[i], D.cat[i + d]), mvP = (cid, i, d) => {const l = D.pro.filter(p => p.categoria_id == cid); return swap("produtos", l[i], l[i + d])};
+        async function swap(t, a, b) { if (!a || !b) return; await Promise.all([ok(sb.from(t).update({ ordem: b.ordem }).eq("id", a.id)), ok(sb.from(t).update({ ordem: a.ordem }).eq("id", b.id))]); await rf() }
+        const mvC = (i, d) => swap("categorias", D.cat[i], D.cat[i + d]), mvP = (cid, i, d) => { const l = D.pro.filter(p => p.categoria_id == cid); return swap("produtos", l[i], l[i + d]) };
         const mx = l => Math.max(0, ...l.map(x => x.ordem || 0));
-        async function addP(cid) {await ok(sb.from("produtos").insert({categoria_id: cid, nome: "Novo item", preco: 0, ativo: false, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1})); await rf()}
-        async function addC() {const n = $("nc").value.replace(/["'`<>\\]/g, "").trim(); if (!n) return; await ok(sb.from("categorias").insert({nome: n, ordem: mx(D.cat) + 1})); await rf()}
-        async function mvTo(id, cid) {await ok(sb.from("produtos").update({categoria_id: +cid, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1}).eq("id", id)); await rf()}
-        async function svo(id, pid, el) {await ok(sb.from("produto_opcoes").update({preco: +el.value || 0}).eq("id", id)); await loadCfg(); const m = Math.min(...D.op.filter(o => o.produto_id == pid).map(o => +o.preco)); await svb("produtos", pid, "preco", m)}
-        function resize(file, max, type) {return new Promise((res, rej) => {const r = new FileReader(); r.onload = () => {const g = new Image(); g.onload = () => {const k = Math.min(1, max / Math.max(g.width, g.height)), c = document.createElement("canvas"); c.width = Math.round(g.width * k); c.height = Math.round(g.height * k); c.getContext("2d").drawImage(g, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error("imagem")), type, .85)}; g.onerror = () => rej(new Error("imagem inválida")); g.src = r.result}; r.readAsDataURL(file)})}
-        async function up(path, file, max, type) {const b = await resize(file, max, type); const r = await sb.storage.from("deufome").upload(path, b, {upsert: true, contentType: type, cacheControl: "3600"}); if (r.error) {tst("Erro no envio da foto: " + r.error.message); throw r.error} return sb.storage.from("deufome").getPublicUrl(path).data.publicUrl + "?v=" + Date.now()}
-        async function foto(id, el) {const f = el.files[0]; if (!f) return; await svb("produtos", id, "foto_url", await up("produtos/" + id + ".jpg", f, 800, "image/jpeg"))}
-        async function img(col, el, max, type) {const f = el.files[0]; if (!f) return; await svb("config", 1, col, await up("loja/" + col + (type == "image/png" ? ".png" : ".jpg"), f, max, type))}
+        async function addP(cid) { await ok(sb.from("produtos").insert({ categoria_id: cid, nome: "Novo item", preco: 0, ativo: false, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 })); await rf() }
+        async function addC() { const n = $("nc").value.replace(/["'`<>\\]/g, "").trim(); if (!n) return; await ok(sb.from("categorias").insert({ nome: n, ordem: mx(D.cat) + 1 })); await rf() }
+        async function mvTo(id, cid) { await ok(sb.from("produtos").update({ categoria_id: +cid, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 }).eq("id", id)); await rf() }
+        async function svo(id, pid, el) { await ok(sb.from("produto_opcoes").update({ preco: +el.value || 0 }).eq("id", id)); await loadCfg(); const m = Math.min(...D.op.filter(o => o.produto_id == pid).map(o => +o.preco)); await svb("produtos", pid, "preco", m) }
+        function resize(file, max, type) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const g = new Image(); g.onload = () => { const k = Math.min(1, max / Math.max(g.width, g.height)), c = document.createElement("canvas"); c.width = Math.round(g.width * k); c.height = Math.round(g.height * k); c.getContext("2d").drawImage(g, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error("imagem")), type, .85) }; g.onerror = () => rej(new Error("imagem inválida")); g.src = r.result }; r.readAsDataURL(file) }) }
+        async function up(path, file, max, type) { const b = await resize(file, max, type); const r = await sb.storage.from("deufome").upload(path, b, { upsert: true, contentType: type, cacheControl: "3600" }); if (r.error) { tst("Erro no envio da foto: " + r.error.message); throw r.error } return sb.storage.from("deufome").getPublicUrl(path).data.publicUrl + "?v=" + Date.now() }
+        async function foto(id, el) { const f = el.files[0]; if (!f) return; await svb("produtos", id, "foto_url", await up("produtos/" + id + ".jpg", f, 800, "image/jpeg")) }
+        async function img(col, el, max, type) { const f = el.files[0]; if (!f) return; await svb("config", 1, col, await up("loja/" + col + (type == "image/png" ? ".png" : ".jpg"), f, max, type)) }
         const thumb = p => p.foto_url ? `<img class="im" src="${E(p.foto_url)}" alt="">` : `<span class="im">📷</span>`;
         function vM() {
             let h = "<p><small>Edite nomes, descrições e preços, envie fotos, reordene, pause categorias e itens. A alteração vale na hora para os clientes.</small></p>";
             D.cat.forEach((c, ci) => {
                 const ps = D.pro.filter(p => p.categoria_id == c.id);
                 h += `<div class="ch">${fi("categorias", c.id, "nome", c.nome)}<span class="mv"><button onclick="mvC(${ci},-1)" aria-label="Subir">↑</button><button onclick="mvC(${ci},1)" aria-label="Descer">↓</button></span><label><input type="checkbox" ${c.ativa ? "" : "checked"} onchange="svb('categorias',${c.id},'ativa',!this.checked)">Pausada</label><label><input type="checkbox" ${c.gera_cashback ? "checked" : ""} onchange="svb('categorias',${c.id},'gera_cashback',this.checked)">Cashback</label>${ps.length ? "" : `<button class="x" onclick="del('categorias',${c.id})">${dl("categorias", c.id)}</button>`}</div>`;
-                ps.forEach((p, pi) => {const os = D.op.filter(o => o.produto_id == p.id); h += `<div class="r pr${c.ativa ? "" : " off"}"><label class="ph up" title="Alterar foto">${thumb(p)}<span class="hv">Alterar foto</span><input type="file" accept="image/*" hidden onchange="foto(${p.id},this)"></label><div class="pb"><div class="tx">${fi("produtos", p.id, "nome", p.nome)}<input value="${E(p.descricao || "")}" placeholder="Descrição" onchange="sv('produtos',${p.id},'descricao',this,'t')"></div><div class="pp">${os.length ? os.map(o => `<span class="pfx"><small>${E(o.nome[0])} R$</small><input type="number" step="0.5" value="${o.preco}" onchange="svo(${o.id},${p.id},this)"></span>`).join("") : `<span class="pfx"><small>R$</small><input type="number" step="0.5" value="${p.preco}" onchange="sv('produtos',${p.id},'preco',this,'n')"></span>`}</div><div class="pf"><label><input type="checkbox" ${p.ativo ? "checked" : ""} onchange="svb('produtos',${p.id},'ativo',this.checked)">Ativo</label><label><input type="checkbox" ${p.destaque ? "checked" : ""} onchange="svb('produtos',${p.id},'destaque',this.checked)">Destaque</label><select onchange="mvTo(${p.id},this.value)" aria-label="Mover para outra categoria">${D.cat.map(c2 => `<option value="${c2.id}"${c2.id == c.id ? " selected" : ""}>${E(c2.nome)}</option>`).join("")}</select><span class="mv"><button onclick="mvP(${c.id},${pi},-1)" aria-label="Subir">↑</button><button onclick="mvP(${c.id},${pi},1)" aria-label="Descer">↓</button></span><button class="x" onclick="del('produtos',${p.id})">${dl("produtos", p.id)}</button></div></div></div>`});
+                ps.forEach((p, pi) => { const os = D.op.filter(o => o.produto_id == p.id); h += `<div class="r pr${c.ativa ? "" : " off"}"><label class="ph up" title="Alterar foto">${thumb(p)}<span class="hv">Alterar foto</span><input type="file" accept="image/*" hidden onchange="foto(${p.id},this)"></label><div class="pb"><div class="tx">${fi("produtos", p.id, "nome", p.nome)}<input value="${E(p.descricao || "")}" placeholder="Descrição" onchange="sv('produtos',${p.id},'descricao',this,'t')"></div><div class="pp">${os.length ? os.map(o => `<span class="pfx"><small>${E(o.nome[0])} R$</small><input type="number" step="0.5" value="${o.preco}" onchange="svo(${o.id},${p.id},this)"></span>`).join("") : `<span class="pfx"><small>R$</small><input type="number" step="0.5" value="${p.preco}" onchange="sv('produtos',${p.id},'preco',this,'n')"></span>`}</div><div class="pf"><label><input type="checkbox" ${p.ativo ? "checked" : ""} onchange="svb('produtos',${p.id},'ativo',this.checked)">Ativo</label><label><input type="checkbox" ${p.destaque ? "checked" : ""} onchange="svb('produtos',${p.id},'destaque',this.checked)">Destaque</label><select onchange="mvTo(${p.id},this.value)" aria-label="Mover para outra categoria">${D.cat.map(c2 => `<option value="${c2.id}"${c2.id == c.id ? " selected" : ""}>${E(c2.nome)}</option>`).join("")}</select><span class="mv"><button onclick="mvP(${c.id},${pi},-1)" aria-label="Subir">↑</button><button onclick="mvP(${c.id},${pi},1)" aria-label="Descer">↓</button></span><button class="x" onclick="del('produtos',${p.id})">${dl("produtos", p.id)}</button></div></div></div>` });
                 h += `<button class="b" onclick="addP(${c.id})">+ Novo item (começa desativado)</button>`
             });
             return h + `<div class="box"><h3 class="ct">Nova categoria</h3><input id="nc" placeholder="Nome da categoria"><button class="b p" onclick="addC()">Criar categoria</button></div>`
         }
         // ---------- complementos
-        async function gcat(g, c, on) {await ok(on ? sb.from("grupo_categorias").insert({grupo_id: g, categoria_id: c}) : sb.from("grupo_categorias").delete().eq("grupo_id", g).eq("categoria_id", c)); await rf()}
-        async function gall(g) {const have = D.gc.filter(x => x.grupo_id == g).map(x => x.categoria_id), rows = D.cat.filter(c => !have.includes(c.id)).map(c => ({grupo_id: g, categoria_id: c.id})); if (!rows.length) return; await ok(sb.from("grupo_categorias").insert(rows)); await rf()}
-        async function addG() {await ok(sb.from("grupos_complemento").insert({nome: "Novo grupo", obrigatorio: false, min_escolhas: 0, max_escolhas: 1, ordem: mx(D.gr) + 1})); await rf()}
-        async function addO(g) {await ok(sb.from("opcoes_complemento").insert({grupo_id: g, nome: "Nova opção", preco: 0, ordem: mx(D.oc.filter(o => o.grupo_id == g)) + 1})); await rf()}
-        function vG() {return `<p><small>Crie grupos de escolhas (adicionais, molho, ponto da carne...), marque se são obrigatórios ou opcionais, e escolha em quais categorias aparecem.</small></p>${D.gr.map(g => {const os = D.oc.filter(o => o.grupo_id == g.id); return `<div class="box gbox"><div class="gl"><label>Nome do grupo</label>${fi("grupos_complemento", g.id, "nome", g.nome)}<div class="seg" style="margin-top:8px"><button class="${g.obrigatorio ? "on" : ""}" onclick="svb('grupos_complemento',${g.id},'obrigatorio',true)">Obrigatório</button><button class="${g.obrigatorio ? "" : "on"}" onclick="svb('grupos_complemento',${g.id},'obrigatorio',false)">Opcional</button></div><div class="mm"><div><label>Mínimo</label>${fi("grupos_complemento", g.id, "min_escolhas", g.min_escolhas, "n")}</div><div><label>Máximo</label>${fi("grupos_complemento", g.id, "max_escolhas", g.max_escolhas, "n")}</div></div><label style="display:inline-flex;margin-top:10px"><input type="checkbox" ${g.ativo ? "checked" : ""} onchange="svb('grupos_complemento',${g.id},'ativo',this.checked)">Grupo ativo</label><label style="display:block;margin-top:10px">Aparece nas categorias</label><div class="chips"><button class="chip all" onclick="gall(${g.id})">Marcar todas</button>${D.cat.map(c => {const on = D.gc.some(x => x.grupo_id == g.id && x.categoria_id == c.id); return `<button class="chip ${on ? "on" : ""}" onclick="gcat(${g.id},${c.id},${!on})">${E(c.nome)}</button>`}).join("")}</div></div><div class="gr"><div class="gh2"><h4>Opções</h4><button class="b p sm" onclick="addO(${g.id})">+ Adicionar opção</button></div>${os.map(o => `<div class="r ra"><span class="tx">${fi("opcoes_complemento", o.id, "nome", o.nome)}</span><span class="pfx"><small>R$</small><input type="number" step="0.5" value="${o.preco}" onchange="sv('opcoes_complemento',${o.id},'preco',this,'n')"></span><label><input type="checkbox" ${o.ativo ? "checked" : ""} onchange="svb('opcoes_complemento',${o.id},'ativo',this.checked)">Ativa</label><button class="x" onclick="del('opcoes_complemento',${o.id})">${dl("opcoes_complemento", o.id)}</button></div>`).join("") || "<small>Nenhuma opção ainda.</small>"}<button class="b" style="color:#f87171;margin-top:12px" onclick="del('grupos_complemento',${g.id})">${CF == "grupos_complemento" + g.id ? "Confirmar exclusão?" : "Excluir grupo"}</button></div></div>`}).join("")}<button class="b p" style="margin-top:12px" onclick="addG()">+ Novo grupo de complemento</button>`}
+        async function gcat(g, c, on) { await ok(on ? sb.from("grupo_categorias").insert({ grupo_id: g, categoria_id: c }) : sb.from("grupo_categorias").delete().eq("grupo_id", g).eq("categoria_id", c)); await rf() }
+        async function gall(g) { const have = D.gc.filter(x => x.grupo_id == g).map(x => x.categoria_id), rows = D.cat.filter(c => !have.includes(c.id)).map(c => ({ grupo_id: g, categoria_id: c.id })); if (!rows.length) return; await ok(sb.from("grupo_categorias").insert(rows)); await rf() }
+        async function addG() { await ok(sb.from("grupos_complemento").insert({ nome: "Novo grupo", obrigatorio: false, min_escolhas: 0, max_escolhas: 1, ordem: mx(D.gr) + 1 })); await rf() }
+        async function addO(g) { await ok(sb.from("opcoes_complemento").insert({ grupo_id: g, nome: "Nova opção", preco: 0, ordem: mx(D.oc.filter(o => o.grupo_id == g)) + 1 })); await rf() }
+        function vG() { return `<p><small>Crie grupos de escolhas (adicionais, molho, ponto da carne...), marque se são obrigatórios ou opcionais, e escolha em quais categorias aparecem.</small></p>${D.gr.map(g => { const os = D.oc.filter(o => o.grupo_id == g.id); return `<div class="box gbox"><div class="gl"><label>Nome do grupo</label>${fi("grupos_complemento", g.id, "nome", g.nome)}<div class="seg" style="margin-top:8px"><button class="${g.obrigatorio ? "on" : ""}" onclick="svb('grupos_complemento',${g.id},'obrigatorio',true)">Obrigatório</button><button class="${g.obrigatorio ? "" : "on"}" onclick="svb('grupos_complemento',${g.id},'obrigatorio',false)">Opcional</button></div><div class="mm"><div><label>Mínimo</label>${fi("grupos_complemento", g.id, "min_escolhas", g.min_escolhas, "n")}</div><div><label>Máximo</label>${fi("grupos_complemento", g.id, "max_escolhas", g.max_escolhas, "n")}</div></div><label style="display:inline-flex;margin-top:10px"><input type="checkbox" ${g.ativo ? "checked" : ""} onchange="svb('grupos_complemento',${g.id},'ativo',this.checked)">Grupo ativo</label><label style="display:block;margin-top:10px">Aparece nas categorias</label><div class="chips"><button class="chip all" onclick="gall(${g.id})">Marcar todas</button>${D.cat.map(c => { const on = D.gc.some(x => x.grupo_id == g.id && x.categoria_id == c.id); return `<button class="chip ${on ? "on" : ""}" onclick="gcat(${g.id},${c.id},${!on})">${E(c.nome)}</button>` }).join("")}</div></div><div class="gr"><div class="gh2"><h4>Opções</h4><button class="b p sm" onclick="addO(${g.id})">+ Adicionar opção</button></div>${os.map(o => `<div class="r ra"><span class="tx">${fi("opcoes_complemento", o.id, "nome", o.nome)}</span><span class="pfx"><small>R$</small><input type="number" step="0.5" value="${o.preco}" onchange="sv('opcoes_complemento',${o.id},'preco',this,'n')"></span><label><input type="checkbox" ${o.ativo ? "checked" : ""} onchange="svb('opcoes_complemento',${o.id},'ativo',this.checked)">Ativa</label><button class="x" onclick="del('opcoes_complemento',${o.id})">${dl("opcoes_complemento", o.id)}</button></div>`).join("") || "<small>Nenhuma opção ainda.</small>"}<button class="b" style="color:#f87171;margin-top:12px" onclick="del('grupos_complemento',${g.id})">${CF == "grupos_complemento" + g.id ? "Confirmar exclusão?" : "Excluir grupo"}</button></div></div>` }).join("")}<button class="b p" style="margin-top:12px" onclick="addG()">+ Novo grupo de complemento</button>` }
         // ---------- relatorios
-        async function loadRel() {const n = new Date(), ini = REL == "hoje" ? new Date(n.getFullYear(), n.getMonth(), n.getDate()) : REL == "7d" ? new Date(n - 6048e5) : REL == "30d" ? new Date(n - 2592e6) : new Date(2000, 0, 1); const r = await sb.rpc("relatorio", {p_ini: ini.toISOString(), p_fim: new Date(Date.now() + 864e5).toISOString()}); if (r.error) tst("Erro: " + r.error.message); REP = r.data; render()}
-        function vR() {const x = REP || {pedidos: 0, total: 0, ticket_medio: 0, cancelados: 0, por_pagamento: [], mais_vendidos: []}; return `<div class="seg">${[["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "Tudo"]].map(([k, t]) => `<button class="${REL == k ? "on" : ""}" onclick="REL='${k}';loadRel()">${t}</button>`).join("")}</div><div class="kpis"><div class="kpi"><i>🧾</i><small>Pedidos</small><b>${x.pedidos}</b></div><div class="kpi ok"><i>💰</i><small>Vendas</small><b>${R(x.total)}</b></div><div class="kpi"><i>📈</i><small>Ticket médio</small><b>${R(x.ticket_medio)}</b></div><div class="kpi"><i>✖️</i><small>Cancelados</small><b>${x.cancelados}</b></div></div><div class="two"><div class="box"><h3 class="ct">Por forma de pagamento</h3>${x.por_pagamento.map(p => `<div class="r"><span class="tx">${E(PAG[p.forma] || p.forma)} (${p.qtd})</span><b>${R(p.total)}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div><div class="box"><h3 class="ct">Mais vendidos</h3>${x.mais_vendidos.map((p, i) => `<div class="r"><span class="tx">${i + 1}. ${E(p.nome)}</span><b>${p.qtd}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div></div>`}
+        async function loadRel() { const n = new Date(), ini = REL == "hoje" ? new Date(n.getFullYear(), n.getMonth(), n.getDate()) : REL == "7d" ? new Date(n - 6048e5) : REL == "30d" ? new Date(n - 2592e6) : new Date(2000, 0, 1); const r = await sb.rpc("relatorio", { p_ini: ini.toISOString(), p_fim: new Date(Date.now() + 864e5).toISOString() }); if (r.error) tst("Erro: " + r.error.message); REP = r.data; render() }
+        function vR() { const x = REP || { pedidos: 0, total: 0, ticket_medio: 0, cancelados: 0, por_pagamento: [], mais_vendidos: [] }; return `<div class="seg">${[["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "Tudo"]].map(([k, t]) => `<button class="${REL == k ? "on" : ""}" onclick="REL='${k}';loadRel()">${t}</button>`).join("")}</div><div class="kpis"><div class="kpi"><i>🧾</i><small>Pedidos</small><b>${x.pedidos}</b></div><div class="kpi ok"><i>💰</i><small>Vendas</small><b>${R(x.total)}</b></div><div class="kpi"><i>📈</i><small>Ticket médio</small><b>${R(x.ticket_medio)}</b></div><div class="kpi"><i>✖️</i><small>Cancelados</small><b>${x.cancelados}</b></div></div><div class="two"><div class="box"><h3 class="ct">Por forma de pagamento</h3>${x.por_pagamento.map(p => `<div class="r"><span class="tx">${E(PAG[p.forma] || p.forma)} (${p.qtd})</span><b>${R(p.total)}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div><div class="box"><h3 class="ct">Mais vendidos</h3>${x.mais_vendidos.map((p, i) => `<div class="r"><span class="tx">${i + 1}. ${E(p.nome)}</span><b>${p.qtd}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div></div>` }
         // ---------- ajustes
-        const hs = () => Array.isArray(D.cfg.horarios) && D.cfg.horarios.length == 7 ? D.cfg.horarios : DIA.map(() => ({on: true, ini: "18:00", fim: "23:00"}));
-        async function sh(i, k, v) {const a = hs().map(x => ({...x})); a[i][k] = v; await svb("config", 1, "horarios", a)}
+        const hs = () => Array.isArray(D.cfg.horarios) && D.cfg.horarios.length == 7 ? D.cfg.horarios : DIA.map(() => ({ on: true, ini: "18:00", fim: "23:00" }));
+        async function sh(i, k, v) { const a = hs().map(x => ({ ...x })); a[i][k] = v; await svb("config", 1, "horarios", a) }
         const fc = (col, label, ty) => `<label>${label}</label>${fi("config", 1, col, D.cfg[col], ty)}`;
         const cb = (col, label) => `<label style="display:block;margin-top:6px"><input type="checkbox" ${D.cfg[col] ? "checked" : ""} onchange="svb('config',1,'${col}',this.checked)">${label}</label>`;
-        async function fxu(km, col, el) {await ok(sb.from("faixas_entrega").update({[col]: +el.value}).eq("km_ate", km)); await rf()}
-        async function fxa() {const m = Math.max(0, ...D.fx.map(f => +f.km_ate)); if (m >= 50) {tst("O máximo é 50 km"); return } await ok(sb.from("faixas_entrega").insert({km_ate: Math.min(50, m + 1), taxa: 0})); await rf()}
-        async function addE() {const n = $("ne").value.trim(), t = $("nt").value.trim(); if (!n || !t) return; await ok(sb.from("entregadores").insert({nome: n, whatsapp: t})); await rf()}
-        function locLoja() {if (!navigator.geolocation) {tst("Este navegador não permite localização"); return } navigator.geolocation.getCurrentPosition(async p => {await ok(sb.from("config").update({loja_lat: +p.coords.latitude.toFixed(6), loja_lng: +p.coords.longitude.toFixed(6)}).eq("id", 1)); await rf()}, () => tst("Não foi possível obter a localização"), {enableHighAccuracy: true, timeout: 10000})}
-        async function trocaSenha() {const p = $("np").value; if (p.length < 8) {tst("Use pelo menos 8 caracteres"); return } const r = await sb.auth.updateUser({password: p}); if (r.error) {tst("Erro: " + r.error.message); return } $("np").value = ""; tst("Senha alterada com sucesso")}
+        async function fxu(km, col, el) { await ok(sb.from("faixas_entrega").update({ [col]: +el.value }).eq("km_ate", km)); await rf() }
+        async function fxa() { const m = Math.max(0, ...D.fx.map(f => +f.km_ate)); if (m >= 50) { tst("O máximo é 50 km"); return } await ok(sb.from("faixas_entrega").insert({ km_ate: Math.min(50, m + 1), taxa: 0 })); await rf() }
+        async function addE() { const n = $("ne").value.trim(), t = $("nt").value.trim(); if (!n || !t) return; await ok(sb.from("entregadores").insert({ nome: n, whatsapp: t })); await rf() }
+        function locLoja() { if (!navigator.geolocation) { tst("Este navegador não permite localização"); return } navigator.geolocation.getCurrentPosition(async p => { await ok(sb.from("config").update({ loja_lat: +p.coords.latitude.toFixed(6), loja_lng: +p.coords.longitude.toFixed(6) }).eq("id", 1)); await rf() }, () => tst("Não foi possível obter a localização"), { enableHighAccuracy: true, timeout: 10000 }) }
+        async function trocaSenha() { const p = $("np").value; if (p.length < 8) { tst("Use pelo menos 8 caracteres"); return } const r = await sb.auth.updateUser({ password: p }); if (r.error) { tst("Erro: " + r.error.message); return } $("np").value = ""; tst("Senha alterada com sucesso") }
         function vE() {
             const c = D.cfg; return `<div class="g2">
 <div class="box"><h3 class="ct">Loja</h3>${fc("nome_loja", "Nome da loja")}${fc("loja_whatsapp", "WhatsApp da lanchonete (com DDD)")}${fc("pix_chave", "Chave PIX")}<label>Logo (quadrada)</label><label class="b" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Escolher logo<input type="file" accept="image/*" hidden onchange="img('logo_url',this,400,'image/png')"></label>${c.logo_url ? `<img class="lg" src="${E(c.logo_url)}" alt="Logo" style="margin-top:8px">` : ""}<label style="display:block;margin-top:8px">Capa (imagem larga)</label><label class="b" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Escolher capa<input type="file" accept="image/*" hidden onchange="img('capa_url',this,1600,'image/jpeg')"></label>${c.capa_url ? `<div class="cap" style="background-image:url(${E(c.capa_url)});margin:8px 0 0"></div>` : ""}</div>
@@ -1306,21 +1352,21 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
 <div class="box"><h3 class="ct">Segurança</h3><p>Conectado como <b>${E(U.email)}</b> (${E(U.papel)})</p><label>Nova senha (mínimo 8 caracteres)</label><input id="np" type="password" autocomplete="new-password"><button class="b p" onclick="trocaSenha()">Trocar senha</button></div>
 </div>`}
         // ---------- tela
-        const NV = [["p", "Pedidos"], ["m", "Cardápio"], ["g", "Complementos"], ["r", "Relatórios"]], TT = {p: "Pedidos", m: "Cardápio", g: "Complementos", r: "Relatórios", e: "Ajustes"};
-        function tab(k) {TAB = k; CF = ""; if (k == "r") return loadRel(); render(); scrollTo(0, 0)}
+        const NV = [["p", "Pedidos"], ["m", "Cardápio"], ["g", "Complementos"], ["r", "Relatórios"]], TT = { p: "Pedidos", m: "Cardápio", g: "Complementos", r: "Relatórios", e: "Ajustes" };
+        function tab(k) { TAB = k; CF = ""; if (k == "r") return loadRel(); render(); scrollTo(0, 0) }
         function render() {
             const y = scrollY, m0 = document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, n = D.ped.filter(o => o.status == "recebido").length;
             document.body.classList.toggle("in", !!U);
             $("nav").innerHTML = U ? NV.map(([k, t]) => `<button class="${TAB == k ? "on" : ""}" onclick="tab('${k}')">${t}${k == "p" && n ? ` <em>${n}</em>` : ""}</button>`).join("") + `<div class="sp"></div><a class="nl" href="motoboy.html" target="_blank" rel="noopener">🛵 Tela Motoboy</a><button class="${TAB == "e" ? "on" : ""}" onclick="tab('e')">Ajustes</button><button onclick="sair()">Sair</button>` : "";
             $("ttl").textContent = TT[TAB] || "";
             $("ctl").innerHTML = U ? ctlH() : "";
-            $("app").innerHTML = U ? ({p: vP, m: vM, g: vG, r: vR, e: vE})[TAB]() + mod() : loginH();
+            $("app").innerHTML = U ? ({ p: vP, m: vM, g: vG, r: vR, e: vE })[TAB]() + mod() : loginH();
             scrollTo(0, y); const m1 = document.querySelector(".sh"); if (m1) m1.scrollTop = st0; document.title = (U && n ? "(" + n + ") " : "") + "Painel da loja"
         }
-        let Z = 1; function zm(d) {Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z)}
-        function ct() {const r = document.documentElement; r.dataset.c = r.dataset.c == "1" ? "0" : "1"}
-        function th() {const r = document.documentElement; r.dataset.theme = r.dataset.theme == "light" ? "dark" : "light"}
-        (async () => {try {const s = await sb.auth.getSession(); if (s.data && s.data.session) {await start(s.data.session.user); return } } catch (e) { } render()})();
+        let Z = 1; function zm(d) { Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z) }
+        function ct() { const r = document.documentElement; r.dataset.c = r.dataset.c == "1" ? "0" : "1" }
+        function th() { const r = document.documentElement; r.dataset.theme = r.dataset.theme == "light" ? "dark" : "light" }
+        (async () => { try { const s = await sb.auth.getSession(); if (s.data && s.data.session) { await start(s.data.session.user); return } } catch (e) { } render() })();
     </script>
 </body>
 
