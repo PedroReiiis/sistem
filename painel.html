@@ -1046,7 +1046,7 @@
         const sb = supabase.createClient(SB_URL, SB_KEY);
         const R = v => "R$ " + Number(v || 0).toFixed(2).replace(".", ","), E = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), dg = t => (t || "").replace(/\D/g, "");
         const $ = id => document.getElementById(id), DIA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-        let U = null, D = { cfg: {}, cat: [], pro: [], op: [], gr: [], oc: [], gc: [], fx: [], en: [], ped: [] }, TAB = "p", REL = "hoje", REP = null, SOM = false, MODAL = null, CF = "", LMSG = "";
+        let U = null, D = { cfg: {}, cat: [], pro: [], op: [], gr: [], oc: [], gc: [], fx: [], en: [], ped: [] }, TAB = "p", REL = "hoje", REP = null, SOM = localStorage.getItem("dfm_som") !== "0", MODAL = null, CF = "", LMSG = "";
         let AA = localStorage.getItem("dfm_aa") == "1", AP = localStorage.getItem("dfm_ap") == "1";
         const tst = m => { const e = $("toast"); if (e) { e.textContent = m; e.style.display = "block"; clearTimeout(tst.t); tst.t = setTimeout(() => e.style.display = "none", 6000) } };
         async function ok(p) { const r = await p; if (r.error) { tst("Erro: " + r.error.message); throw r.error } return r.data }
@@ -1097,7 +1097,7 @@
         }
         function togAA() { AA = !AA; localStorage.setItem("dfm_aa", AA ? "1" : "0"); if (AA) D.ped.filter(o => o.status == "recebido").forEach(o => TRIED.add(o.id)); render() }
         function togAP() { AP = !AP; localStorage.setItem("dfm_ap", AP ? "1" : "0"); render() }
-        function togSom() { SOM = !SOM; if (SOM) tocarSomMarioPipe(); render() }
+        function togSom() { SOM = !SOM; localStorage.setItem("dfm_som", SOM ? "1" : "0"); if (SOM) tocarSomMarioPipe(); render() }
         // ---------- tempo real
         let RT = null, TM = null;
         async function refreshPed() { await loadPed(); await autoAcc(); if (TAB == "p" && !MODAL) render() }
@@ -1114,7 +1114,8 @@
                 [[740, 330], [587, 262], [440, 196]].forEach(([f1, f2], i) => { const t = t0 + i * .17, o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + .14); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.setValueAtTime(.12, t + .11); g.gain.exponentialRampToValueAtTime(.0001, t + .15); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .16) })
             } catch (e) { }
         }
-        function beep() { tocarSomMarioPipe() }
+        const unlockAudio = () => { try { const A = window.AudioContext || window.webkitAudioContext; ac = ac || new A(); if (ac.state == "suspended") ac.resume() } catch (e) { } };
+["click", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { once: true }));
         // ---------- pedidos
         const STS = [["recebido", "Recebido", "k3"], ["preparo", "Em preparo", "k0"], ["saiu", "Pronto p/ entrega", "k2"], ["concluido", "Concluído", "k1"]], PAG = { pix: "Pix", cartao: "Cartão na entrega", dinheiro: "Dinheiro" };
         // o cardápio grava "Localização compartilhada" / "Informado apenas o bairro" quando o cliente não digita rua
