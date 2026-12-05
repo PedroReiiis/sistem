@@ -292,6 +292,30 @@
         .vz h3{margin:0 0 6px}
         .bk{display:none;margin-bottom:10px}
         @media(max-width:900px){.mg{grid-template-columns:1fr}.mgl{position:static;max-height:none}.mg.has .mgl{display:none}.mg:not(.has) .mgr{display:none}.bk{display:inline-flex;align-items:center}}
+        /* ---------- Card: acao principal + menu de mais acoes ---------- */
+        .ac{grid-template-columns:1fr auto}
+        .ac .more{width:48px;padding:0;font-size:20px;line-height:1}
+        .menu{grid-column:1/-1;display:grid;gap:6px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--col)}
+        .menu .b{text-align:left}
+        .menu .b.dg{color:#f87171}
+        /* ---------- Tempo na coluna ---------- */
+        .tm{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--mut)}
+        .col .card.am{background:color-mix(in srgb,var(--warn) 16%,var(--card));border-color:var(--warn)}
+        .col .card.vm{background:color-mix(in srgb,var(--pri) 20%,var(--card));border-color:var(--pri)}
+        .card.am .tm{background:var(--warn);border-color:var(--warn);color:#1a1100}
+        .card.vm .tm{background:var(--pri);border-color:var(--pri);color:#fff}
+        /* ---------- Abas por status (celular) ---------- */
+        .stabs{display:none}
+        @media(max-width:640px){
+            .stabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:sticky;top:calc(var(--hh,60px)/var(--z,1));z-index:8;padding:8px 0;background:var(--bg)}
+            .stabs button{min-width:0;min-height:52px;padding:4px 2px;border:1px solid var(--line);border-radius:12px;background:var(--col);color:var(--mut);font-size:12px;font-weight:800;cursor:pointer}
+            .stabs button b{display:block;font-size:16px;color:var(--tx)}
+            .stabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+            .stabs button.on b{color:#fff}
+            .stabs button.late:not(.on){border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+            .cols.kb>.col:not(.sel){display:none}
+        }
+        #toast[data-t=ok]{border-left-color:var(--ok) !important}
     </style>
 </head>
 
@@ -317,7 +341,8 @@
         const $ = id => document.getElementById(id), DIA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
         let U = null, D = { cfg: {}, cat: [], pro: [], op: [], gr: [], oc: [], gc: [], fx: [], en: [], ped: [] }, TAB = "p", REL = "hoje", REP = null, SOM = localStorage.getItem("dfm_som") !== "0", MODAL = null, CF = "", LMSG = "";
         let AA = localStorage.getItem("dfm_aa") == "1", AP = localStorage.getItem("dfm_ap") == "1";
-        const tst = m => { const e = $("toast"); if (e) { e.textContent = m; e.style.display = "block"; clearTimeout(tst.t); tst.t = setTimeout(() => e.style.display = "none", 6000) } };
+        const tst = (m, t) => { const e = $("toast"); if (e) { e.textContent = m; e.dataset.t = t || ""; e.style.display = "block"; clearTimeout(tst.t); tst.t = setTimeout(() => e.style.display = "none", t == "ok" ? 1800 : 6000) } };
+        const salvo = () => tst("Salvo ✔", "ok");
         async function ok(p) { const r = await p; if (r.error) { tst("Erro: " + r.error.message); throw r.error } return r.data }
         const waUrl = (t, m) => { let d = dg(t); if (d.length <= 11) d = "55" + d; return "https://wa.me/" + d + "?text=" + encodeURIComponent(m) };
         const wa = (t, m) => {
@@ -351,7 +376,7 @@
             for (const r of rs) if (r.error) { tst("Erro ao carregar: " + r.error.message); throw r.error }
             const [cf, ct, pr, op, gr, oc, gc, fx, en] = rs.map(r => r.data); D = { ...D, cfg: cf, cat: ct, pro: pr, op, gr, oc, gc, fx, en }
         }
-        async function loadPed() { const ini = new Date(Date.now() - 864e5).toISOString(); const r = await sb.from("pedidos").select("*, pedido_itens(*), clientes(token)").or(`criado_em.gte.${ini},status.in.(recebido,preparo,saiu)`).order("criado_em", { ascending: false }).limit(300); if (r.error) { tst("Erro nos pedidos: " + r.error.message); return } D.ped = r.data }
+        async function loadPed() { const ini = new Date(Date.now() - 864e5).toISOString(); const r = await sb.from("pedidos").select("*, pedido_itens(*), clientes(token)").or(`criado_em.gte.${ini},status.in.(recebido,preparo,saiu)`).order("criado_em", { ascending: false }).limit(300); if (r.error) { tst("Erro nos pedidos: " + r.error.message); return } D.ped = r.data; marcarStatus(D.ped) }
         async function rf() { await loadCfg(); render() }
         // ---------- aceite automatico
         const TRIED = new Set(); let AAB = false;
@@ -410,25 +435,52 @@
                 + (o.pagamento == "dinheiro" && +o.troco && !o.pago ? `\nTroco para: ${R(o.troco)}` : "")
         }
         const itLi = i => `<li><b>${i.qtd}x</b> ${E(i.nome)}${(i.complementos || []).length ? ` <small>+ ${E(i.complementos.map(c => c.nome).join(", "))}</small>` : ""}${i.observacao ? `<em>⚠ ${E(i.observacao)}</em>` : ""}</li>`;
+        // ---------- tempo na coluna
+        const LIM_AMARELO = 15, LIM_VERMELHO = 20; // minutos
+        // Usa pedidos.status_desde quando a coluna existe (ver painel-tempo-na-coluna.sql). Sem ela, este aparelho
+        // anota quando viu o status mudar; se não viu, conta desde a criação do pedido e avisa isso no texto.
+        function marcarStatus(lista) {
+            let m = {}; try { m = JSON.parse(localStorage.getItem("dfm_desde") || "{}") || {} } catch (e) { }
+            const n = {};
+            lista.forEach(o => { const a = m[o.id]; n[o.id] = !a ? { s: o.status, t: null } : a.s == o.status ? a : { s: o.status, t: Date.now() } });
+            DESDE = n; try { localStorage.setItem("dfm_desde", JSON.stringify(n)) } catch (e) { }
+        }
+        let DESDE = {};
+        function tempo(o) {
+            if (!["recebido", "preparo", "saiu"].includes(o.status)) return null;
+            const local = DESDE[o.id] && DESDE[o.id].s == o.status ? DESDE[o.id].t : null, t = o.status_desde || local, exato = !!t || o.status == "recebido";
+            const min = Math.max(0, Math.floor((Date.now() - new Date(t || o.criado_em)) / 60000));
+            return { min, exato, nivel: min >= LIM_VERMELHO ? "vm" : min >= LIM_AMARELO ? "am" : "" };
+        }
+        const durTxt = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min";
+        // ---------- menu de mais acoes do card
+        let MENU = null, COL = "recebido";
+        function menu(id) { MENU = MENU == id ? null : id; render() }
+        function verCol(s) { COL = s; MENU = null; render() }
+        document.addEventListener("click", e => { if (MENU && !e.target.closest("[data-mn],.menu small,select")) { MENU = null; render() } });
+        document.addEventListener("keydown", e => { if (e.key == "Escape" && MENU) { MENU = null; render() } });
         function card(o) {
             const r = o.tipo == "retirada", st = o.status, ab = ["recebido", "preparo", "saiu"].includes(st), en = D.en.filter(e => e.ativo), tk = o.clientes && o.clientes.token, ent = D.en.find(e => e.id == o.entregador_id), id = o.id; let b = "", sel = "";
-            const mp = mapUrl(o);
-            if (st == "recebido") b = `<button class="b p full" onclick="adv('${id}','preparo')">Iniciar preparo →</button>`;
+            const mp = mapUrl(o), mi = (txt, fn, cls) => `<button class="b${cls ? " " + cls : ""}" onclick="${fn}">${txt}</button>`; let mais = mi("🖨️ Imprimir", `prt('${id}')`);
+            if (st == "recebido") b = `<button class="b p" onclick="adv('${id}','preparo')">Iniciar preparo →</button>`;
             if (st == "preparo") {
                 b = r ? `<button class="b bl" onclick="adv('${id}','saiu')">Pronto p/ retirada</button>` : `<button class="b bl" onclick="sendMoto('${id}')">🛵 Enviar p/ Motoboy${en.length ? " (WhatsApp)" : ""}</button>`;
-                b += `<button class="b g" onclick="darPronto('${id}')">Dar Pronto</button>`;
+                mais += mi("✔ Dar pronto", `darPronto('${id}')`);
                 // só aparece a escolha do entregador quando há mais de um ativo; lembra a escolha do pedido e o último usado
                 if (!r && en.length > 1) { const ult = ENS[id] || localStorage.getItem("dfm_ent_ult"); sel = `<select id="s${o.numero}" aria-label="Escolher entregador" onchange="ENS['${id}']=this.value">${en.map(e => `<option value="${e.id}"${String(e.id) == String(ult) ? " selected" : ""}>🛵 ${E(e.nome)}</option>`).join("")}</select>` }
             }
-            if (st == "saiu") b = `<button class="b" onclick="avisa('${id}')">Avisar cliente</button><button class="b g" onclick="darPronto('${id}')">Dar Pronto</button>`;
-            if (st == "concluido") b = `<button class="b p full" onclick="finalizar('${id}')">✔ Dar baixa (sair da tela)</button>`;
-            if (st == "cancelado") b = `<button class="b p full" onclick="finalizar('${id}')">✔ Dar baixa (sair da tela)</button>`;
-            return `<div class="card"><div class="ch1"><span class="nm">#${o.numero} · ${hhmm(o)}</span><span class="bdg"><span class="tag dl">${r ? "Retirada" : "Delivery"}</span><span class="tag${o.pago ? " pg" : ""}" style="cursor:pointer" onclick="pago('${id}',${!o.pago})">${o.pago ? "Pago" : "Cobrar"}</span></span></div>
+            if (st == "saiu") { b = `<button class="b g" onclick="darPronto('${id}')">Dar Pronto</button>`; mais += mi("💬 Avisar cliente", `avisa('${id}')`) }
+            if (st == "concluido" || st == "cancelado") b = `<button class="b p" onclick="finalizar('${id}')">✔ Dar baixa (sair da tela)</button>`;
+            if (ab) mais += mi("✏️ Editar itens", `edOpen('${id}')`) + mi("Ajustar", `MODAL={t:'aj',id:'${id}'};render()`);
+            if (tk && st != "cancelado") mais += mi("🔗 Enviar link pessoal ao cliente", `link('${id}')`);
+            if (ab) mais += mi("Cancelar pedido", `MODAL={t:'cx',id:'${id}',m:''};render()`, "dg");
+            const aberto = MENU == id, tp = tempo(o);
+            return `<div class="card${tp && tp.nivel ? " " + tp.nivel : ""}"><div class="ch1"><span class="nm">#${o.numero} · ${hhmm(o)}</span><span class="bdg"><span class="tag dl">${r ? "Retirada" : "Delivery"}</span><span class="tag${o.pago ? " pg" : ""}" style="cursor:pointer" onclick="pago('${id}',${!o.pago})">${o.pago ? "Pago" : "Cobrar"}</span></span></div>
+${tp ? `<span class="tm">⏱ ${tp.exato ? "há " + durTxt(tp.min) + " nesta etapa" : "pedido feito há " + durTxt(tp.min)}${tp.nivel == "vm" ? " · atrasado" : tp.nivel == "am" ? " · atenção" : ""}</span>` : ""}
 <div class="cn">${E(o.nome)}</div><small>${E(o.telefone)}</small>${r ? "" : `<br><small>${E(addr(o))}${o.referencia ? " (" + E(o.referencia) + ")" : ""}${o.localizacao ? " · 📍 localização enviada" : ""}</small><br><a class="map" href="${mp}" target="_blank" rel="noopener">📍 Ver mapa</a>`}
 <ul class="its">${(o.pedido_itens || []).map(itLi).join("")}</ul>${o.observacao ? `<small>Obs.: ${E(o.observacao)}</small><br>` : ""}${o.nota_interna ? `<small>Nota interna: ${E(o.nota_interna)}</small><br>` : ""}
 <div class="cf"><b>${R(o.total)}</b><small>${PAG[o.pagamento] || ""}${o.pagamento == "dinheiro" && +o.troco ? " · troco p/ " + R(o.troco) : ""}</small></div>${+o.taxa_entrega ? `<small>entrega ${R(o.taxa_entrega)}</small> ` : ""}${+o.cashback_usado ? `<small>cashback usado ${R(o.cashback_usado)}</small> ` : ""}${+o.desconto_extra ? `<small>desconto ${R(o.desconto_extra)}</small>` : ""}${ent ? `<br><small>Entregador: ${E(ent.nome)}</small>` : ""}${st == "cancelado" ? `<br><small style="color:#f87171">Cancelado: ${E(o.motivo_cancelamento || "")}</small>` : ""}
-${tk && st != "cancelado" ? `<button class="lk" onclick="link('${id}')">Enviar link pessoal ao cliente</button>` : ""}
-<div class="ac">${sel}<button class="b" onclick="prt('${id}')">🖨️ Imprimir</button>${b}${ab ? `<button class="b" onclick="edOpen('${id}')">✏️ Editar itens</button><button class="b" onclick="MODAL={t:'aj',id:'${id}'};render()">Ajustar</button><button class="b" onclick="MODAL={t:'cx',id:'${id}',m:''};render()">Cancelar</button>` : ""}</div></div>`
+<div class="ac">${sel}${b}<button class="b more" data-mn onclick="menu('${id}')" aria-label="Mais ações do pedido #${o.numero}" aria-expanded="${aberto}">⋯</button>${aberto ? `<div class="menu">${mais}</div>` : ""}</div></div>`
         }
         async function adv(id, st) { await upd(id, { status: st }); await loadPed(); render(); if (st == "preparo" && AP) prt(id) }
         const ENS = {}; // entregador escolhido por pedido (sobrevive aos redesenhos da tela)
@@ -562,10 +614,17 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         // ---------- topo
         const pl = (on, txt, fn) => `<button class="pill ${on ? "on" : "off"}" onclick="${fn}">${txt}</button>`;
         function ctlH() { const f = !!D.cfg.fechada_manual; return pl(SOM, `🔔 Som: ${SOM ? "Ligado" : "Desligado"}`, "togSom()") + pl(AA, `⚡ Aceite Auto: ${AA ? "ON" : "OFF"}`, "togAA()") + `<span class="pw">${pl(AP, `🖨️ Auto-Imprimir: ${AP ? "ON" : "OFF"}`, "togAP()")}<button class="hp" title="${E(HELP)}" aria-label="Ajuda sobre impressão direta" onclick="tst(HELP)">?</button></span>` + pl(!f, f ? "🔴 Loja Fechada" : "🟢 Loja Aberta", `svb('config',1,'fechada_manual',${!f})`) }
-        function vP() { const cx = D.ped.filter(o => o.status == "cancelado" && !isArq(o)); return `<div class="cols">${STS.map(([s, t, k]) => { const l = D.ped.filter(o => o.status == s && !isArq(o)); return `<div class="col ${k}"><h4>${t}<span>${l.length}</span></h4>${l.map(card).join("") || "<small>Nenhum pedido.</small>"}</div>` }).join("")}</div>${cx.length ? `<h3>Cancelados (${cx.length})</h3><div class="cols">${cx.map(card).join("")}</div>` : ""}` }
+        const ABA = { recebido: "Recebido", preparo: "Preparo", saiu: "Pronto", concluido: "Concluído" };
+        function vP() {
+            const cx = D.ped.filter(o => o.status == "cancelado" && !isArq(o)), cols = STS.map(([s, t, k]) => ({ s, t, k, l: D.ped.filter(o => o.status == s && !isArq(o)) }));
+            const abas = `<div class="stabs" role="group" aria-label="Status dos pedidos">${cols.map(({ s, l }) => { const at = l.some(o => { const t = tempo(o); return t && t.nivel == "vm" }); return `<button class="${COL == s ? "on" : ""}${at ? " late" : ""}" aria-pressed="${COL == s}" onclick="verCol('${s}')"><b>${l.length}${at ? " ⏱" : ""}</b>${ABA[s]}</button>` }).join("")}</div>`;
+            return abas + `<div class="cols kb">${cols.map(({ s, t, k, l }) => `<div class="col ${k}${COL == s ? " sel" : ""}"><h4>${t}<span>${l.length}</span></h4>${l.map(card).join("") || "<small>Nenhum pedido.</small>"}</div>`).join("")}</div>${cx.length ? `<h3>Cancelados (${cx.length})</h3><div class="cols">${cx.map(card).join("")}</div>` : ""}`
+        }
         // ---------- edicao generica
-        async function sv(t, id, col, el, ty) { let v = el.value; if (ty == "n") v = +v || 0; else if (ty == "f") { v = parseFloat(String(v).replace(",", ".")); if (isNaN(v)) v = null } else v = v.trim(); await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf() }
-        async function svb(t, id, col, v) { await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf() }
+        async function sv(t, id, col, el, ty) { let v = el.value; if (ty == "n") v = +v || 0; else if (ty == "f") { v = parseFloat(String(v).replace(",", ".")); if (isNaN(v)) v = null } else v = v.trim(); await gravar(t, id, { [col]: v }); await rf(); salvo() }
+        async function svb(t, id, col, v) { await gravar(t, id, { [col]: v }); await rf(); salvo() }
+        // o Supabase não devolve erro quando a permissão bloqueia a alteração: por isso confere se alguma linha voltou
+        async function gravar(t, id, patch) { const d = await ok(sb.from(t).update(patch).eq("id", id).select()); if (!d || !d.length) { await rf(); tst("Não foi salvo. Confira a permissão desta conta."); throw new Error("nada alterado") } }
         const fi = (t, id, col, val, ty) => `<input ${ty == "n" || ty == "f" ? 'type="number" step="any"' : ""} value="${E(val ?? "")}" style="margin:0" onchange="sv('${t}',${id},'${col}',this,'${ty || "t"}')">`;
         async function del(t, id, k) { const key = t + id; if (CF !== key) { CF = key; render(); return } CF = ""; await ok(sb.from(t).delete().eq(k || "id", id)); await rf() }
         const dl = (t, id) => CF == t + id ? "Confirmar?" : "🗑";
@@ -574,8 +633,8 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         const mx = l => Math.max(0, ...l.map(x => x.ordem || 0));
         async function addP(cid) { await ok(sb.from("produtos").insert({ categoria_id: cid, nome: "Novo item", preco: 0, ativo: false, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 })); await rf() }
         async function addC() { const n = $("nc").value.replace(/["'`<>\\]/g, "").trim(); if (!n) return; await ok(sb.from("categorias").insert({ nome: n, ordem: mx(D.cat) + 1 })); await rf() }
-        async function mvTo(id, cid) { await ok(sb.from("produtos").update({ categoria_id: +cid, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 }).eq("id", id)); await rf() }
-        async function svo(id, pid, el) { await ok(sb.from("produto_opcoes").update({ preco: +el.value || 0 }).eq("id", id)); await loadCfg(); const m = Math.min(...D.op.filter(o => o.produto_id == pid).map(o => +o.preco)); await svb("produtos", pid, "preco", m) }
+        async function mvTo(id, cid) { await gravar("produtos", id, { categoria_id: +cid, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 }); await rf(); salvo() }
+        async function svo(id, pid, el) { await gravar("produto_opcoes", id, { preco: +el.value || 0 }); await loadCfg(); const m = Math.min(...D.op.filter(o => o.produto_id == pid).map(o => +o.preco)); await svb("produtos", pid, "preco", m) }
         function resize(file, max, type) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const g = new Image(); g.onload = () => { const k = Math.min(1, max / Math.max(g.width, g.height)), c = document.createElement("canvas"); c.width = Math.round(g.width * k); c.height = Math.round(g.height * k); c.getContext("2d").drawImage(g, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error("imagem")), type, .85) }; g.onerror = () => rej(new Error("imagem inválida")); g.src = r.result }; r.readAsDataURL(file) }) }
         async function up(path, file, max, type) { const b = await resize(file, max, type); const r = await sb.storage.from("deufome").upload(path, b, { upsert: true, contentType: type, cacheControl: "3600" }); if (r.error) { tst("Erro no envio da foto: " + r.error.message); throw r.error } return sb.storage.from("deufome").getPublicUrl(path).data.publicUrl + "?v=" + Date.now() }
         async function foto(id, el) { const f = el.files[0]; if (!f) return; await svb("produtos", id, "foto_url", await up("produtos/" + id + ".jpg", f, 800, "image/jpeg")) }
@@ -644,7 +703,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
 </div>`}
         // ---------- tela
         const NV = [["p", "Pedidos"], ["m", "Cardápio"], ["g", "Complementos"], ["r", "Relatórios"]], TT = { p: "Pedidos", m: "Cardápio", g: "Complementos", r: "Relatórios", e: "Ajustes" };
-        function tab(k) { TAB = k; CF = ""; if (k == "r") return loadRel(); render(); scrollTo(0, 0) }
+        function tab(k) { TAB = k; CF = ""; MENU = null; if (k == "r") return loadRel(); render(); scrollTo(0, 0) }
         function render() {
             const y = scrollY, m0 = document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, n = D.ped.filter(o => o.status == "recebido").length;
             document.body.classList.toggle("in", !!U);
@@ -652,6 +711,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             $("ttl").textContent = TT[TAB] || "";
             $("ctl").innerHTML = U ? ctlH() : "";
             $("app").innerHTML = U ? ({ p: vP, m: vM, g: vG, r: vR, e: vE })[TAB]() + mod() : loginH();
+            document.documentElement.style.setProperty("--hh", $("hd").offsetHeight + "px");
             scrollTo(0, y); const m1 = document.querySelector(".sh"); if (m1) m1.scrollTop = st0; document.title = (U && n ? "(" + n + ") " : "") + "Painel da loja"
         }
         let Z = 1; function zm(d) { Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z) }
