@@ -485,13 +485,14 @@ ${tp ? `<span class="tm">⏱ ${tp.exato ? "há " + durTxt(tp.min) + " nesta etap
         async function adv(id, st) { await upd(id, { status: st }); await loadPed(); render(); if (st == "preparo" && AP) prt(id) }
         const ENS = {}; // entregador escolhido por pedido (sobrevive aos redesenhos da tela)
         // Enviar p/ Motoboy: coloca o pedido na tela do motoboy e abre o WhatsApp do entregador (cadastrado em Ajustes) com os dados do pedido
+                // Enviar p/ Motoboy: coloca o pedido na tela do motoboy e abre o app do WhatsApp com os dados do pedido
         async function sendMoto(id) {
-            const o = P(id); if (!o) return; const en = D.en.filter(x => x.ativo), el = $("s" + o.numero), eid = el ? +el.value : (en[0] && en[0].id), e = en.find(x => x.id == eid),
-                w = (e && e.whatsapp) ? window.open("about:blank", "_blank") : null; // abre a aba ANTES do await, senão o navegador bloqueia o pop-up
-            try { await upd(id, e ? { status: "saiu", entregador_id: e.id } : { status: "saiu" }) } catch (err) { if (w) w.close(); return }
+            const o = P(id); if (!o) return;
+            const en = D.en.filter(x => x.ativo), el = $("s" + o.numero), eid = el ? +el.value : (en[0] && en[0].id), e = en.find(x => x.id == eid);
+            try { await upd(id, e ? { status: "saiu", entregador_id: e.id } : { status: "saiu" }) } catch (err) { return }
             if (e) { try { localStorage.setItem("dfm_ent_ult", String(e.id)) } catch (x) { } }
-            if (w) w.location.href = waUrl(e.whatsapp, msgE(o));
-            tst(!e ? "Pedido enviado para a tela do motoboy. Cadastre um entregador em Ajustes para também enviar por WhatsApp." : !e.whatsapp ? "Pedido enviado para a tela do motoboy, mas " + e.nome + " está sem WhatsApp cadastrado." : !w ? "Pedido enviado, mas o navegador bloqueou o WhatsApp. Permita pop-ups neste site." : "Pedido enviado para " + e.nome + " pelo WhatsApp");
+            if (e && e.whatsapp) wa(e.whatsapp, msgE(o)); // mesmo método do "Avisar cliente": direto no app, sem aba
+            tst(!e ? "Pedido enviado para a tela do motoboy. Cadastre um entregador em Ajustes para também enviar por WhatsApp." : !e.whatsapp ? "Pedido enviado para a tela do motoboy, mas " + e.nome + " está sem WhatsApp cadastrado." : "Abrindo o WhatsApp para " + e.nome);
             await loadPed(); render()
         }
         async function darPronto(id) { await upd(id, { status: "concluido", pronto: true }); await loadPed(); render() }
