@@ -315,6 +315,34 @@
             .stabs button.late:not(.on){border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
             .cols.kb>.col:not(.sel){display:none}
         }
+        /* ---------- Dashboard de relatorios ---------- */
+        .kpi .bd{position:absolute;right:14px;top:14px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+        .bd.up{background:rgba(22,163,74,.18);border-color:transparent;color:#4ade80}
+        .bd.dn{background:rgba(220,38,38,.18);border-color:transparent;color:#f87171}
+        :root[data-theme="light"] .bd.up{color:#15803d}
+        :root[data-theme="light"] .bd.dn{color:#b91c1c}
+        .kpi b small{display:inline;font-size:14px;font-weight:700}
+        .rper{display:block;margin:-4px 0 14px}
+        .rg{margin:0 0 14px}
+        .cv{position:relative;height:320px}
+        .pay{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+        .cvd{position:relative;width:180px;height:180px;flex:none;margin:0 auto}
+        .cv canvas,.cvd canvas{max-width:100%}
+        .lgd{flex:1;min-width:210px}
+        .lgr{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+        .lgr:last-child{border-bottom:0}
+        .lgr .dot{width:10px;height:10px;border-radius:50%;flex:none}
+        .lgr .tx small{display:block}
+        .tp{padding:8px 0;border-bottom:1px solid var(--line)}
+        .tp:last-child{border-bottom:0}
+        .tpt{display:flex;justify-content:space-between;gap:8px}
+        .pbr{height:8px;border-radius:99px;background:var(--off);overflow:hidden;margin:6px 0 4px}
+        .pbr i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--pri),#f97316)}
+        .rdt{display:inline-flex;align-items:center;gap:6px}
+        .rdt input{width:auto;margin:0;padding:7px 10px;font-size:14px}
+        .pill.ex{background:var(--card);border:1px solid var(--line);color:var(--tx)}
+        @media(max-width:640px){.cv{height:260px}.rdt{width:100%}.rdt input{flex:1;min-width:0}.kpi{display:flex;flex-direction:column}.kpi b{font-size:22px}.kpi .bd{position:static;order:3;align-self:flex-start;margin-top:8px}.seg button{min-width:72px}}
+        @media print{#hd,#ctl,.seg,#toast,.rexp{display:none !important}:root{--bg:#fff;--col:#fff;--card:#fff;--tx:#111;--mut:#555;--line:#ddd;--off:#e5e7eb}.kpi,.box{break-inside:avoid}}
         #toast[data-t=ok]{border-left-color:var(--ok) !important}
     </style>
 </head>
@@ -334,12 +362,13 @@
         style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;z-index:30;max-width:90vw">
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
     <script>
         const SB_URL = "https://rawoxuhvluluvxyyqwud.supabase.co", SB_KEY = "sb_publishable_WBNR6zdxRl7b2BjhFUwDbw_345oI6pa";
         const sb = supabase.createClient(SB_URL, SB_KEY);
         const R = v => "R$ " + Number(v || 0).toFixed(2).replace(".", ","), E = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), dg = t => (t || "").replace(/\D/g, "");
         const $ = id => document.getElementById(id), DIA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-        let U = null, D = { cfg: {}, cat: [], pro: [], op: [], gr: [], oc: [], gc: [], fx: [], en: [], ped: [] }, TAB = "p", REL = "hoje", REP = null, SOM = localStorage.getItem("dfm_som") !== "0", MODAL = null, CF = "", LMSG = "";
+        let U = null, D = { cfg: {}, cat: [], pro: [], op: [], gr: [], oc: [], gc: [], fx: [], en: [], ped: [] }, TAB = "p", SOM = localStorage.getItem("dfm_som") !== "0", MODAL = null, CF = "", LMSG = "";
         let AA = localStorage.getItem("dfm_aa") == "1", AP = localStorage.getItem("dfm_ap") == "1";
         const tst = (m, t) => { const e = $("toast"); if (e) { e.textContent = m; e.dataset.t = t || ""; e.style.display = "block"; clearTimeout(tst.t); tst.t = setTimeout(() => e.style.display = "none", t == "ok" ? 1800 : 6000) } };
         const salvo = () => tst("Salvo ✔", "ok");
@@ -679,8 +708,82 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         async function addO(g) { await ok(sb.from("opcoes_complemento").insert({ grupo_id: g, nome: "Nova opção", preco: 0, ordem: mx(D.oc.filter(o => o.grupo_id == g)) + 1 })); await rf() }
         function vG() { return `<p><small>Crie grupos de escolhas (adicionais, molho, ponto da carne...), marque se são obrigatórios ou opcionais, e escolha em quais categorias aparecem.</small></p>${D.gr.map(g => { const os = D.oc.filter(o => o.grupo_id == g.id); return `<div class="box gbox"><div class="gl"><label>Nome do grupo</label>${fi("grupos_complemento", g.id, "nome", g.nome)}<div class="seg" style="margin-top:8px"><button class="${g.obrigatorio ? "on" : ""}" onclick="svb('grupos_complemento',${g.id},'obrigatorio',true)">Obrigatório</button><button class="${g.obrigatorio ? "" : "on"}" onclick="svb('grupos_complemento',${g.id},'obrigatorio',false)">Opcional</button></div><div class="mm"><div><label>Mínimo</label>${fi("grupos_complemento", g.id, "min_escolhas", g.min_escolhas, "n")}</div><div><label>Máximo</label>${fi("grupos_complemento", g.id, "max_escolhas", g.max_escolhas, "n")}</div></div><label style="display:inline-flex;margin-top:10px"><input type="checkbox" ${g.ativo ? "checked" : ""} onchange="svb('grupos_complemento',${g.id},'ativo',this.checked)">Grupo ativo</label><label style="display:block;margin-top:10px">Aparece nas categorias</label><div class="chips"><button class="chip all" onclick="gall(${g.id})">Marcar todas</button>${D.cat.map(c => { const on = D.gc.some(x => x.grupo_id == g.id && x.categoria_id == c.id); return `<button class="chip ${on ? "on" : ""}" onclick="gcat(${g.id},${c.id},${!on})">${E(c.nome)}</button>` }).join("")}</div></div><div class="gr"><div class="gh2"><h4>Opções</h4><button class="b p sm" onclick="addO(${g.id})">+ Adicionar opção</button></div>${os.map(o => `<div class="r ra"><span class="tx">${fi("opcoes_complemento", o.id, "nome", o.nome)}</span><span class="pfx"><small>R$</small><input type="number" step="0.5" value="${o.preco}" onchange="sv('opcoes_complemento',${o.id},'preco',this,'n')"></span><label><input type="checkbox" ${o.ativo ? "checked" : ""} onchange="svb('opcoes_complemento',${o.id},'ativo',this.checked)">Ativa</label><button class="x" onclick="del('opcoes_complemento',${o.id})">${dl("opcoes_complemento", o.id)}</button></div>`).join("") || "<small>Nenhuma opção ainda.</small>"}<button class="b" style="color:#f87171;margin-top:12px" onclick="del('grupos_complemento',${g.id})">${CF == "grupos_complemento" + g.id ? "Confirmar exclusão?" : "Excluir grupo"}</button></div></div>` }).join("")}<button class="b p" style="margin-top:12px" onclick="addG()">+ Novo grupo de complemento</button>` }
         // ---------- relatorios
-        async function loadRel() { const n = new Date(), ini = REL == "hoje" ? new Date(n.getFullYear(), n.getMonth(), n.getDate()) : REL == "7d" ? new Date(n - 6048e5) : REL == "30d" ? new Date(n - 2592e6) : new Date(2000, 0, 1); const r = await sb.rpc("relatorio", { p_ini: ini.toISOString(), p_fim: new Date(Date.now() + 864e5).toISOString() }); if (r.error) tst("Erro: " + r.error.message); REP = r.data; render() }
-        function vR() { const x = REP || { pedidos: 0, total: 0, ticket_medio: 0, cancelados: 0, por_pagamento: [], mais_vendidos: [] }; return `<div class="seg">${[["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "Tudo"]].map(([k, t]) => `<button class="${REL == k ? "on" : ""}" onclick="REL='${k}';loadRel()">${t}</button>`).join("")}</div><div class="kpis"><div class="kpi"><i>🧾</i><small>Pedidos</small><b>${x.pedidos}</b></div><div class="kpi ok"><i>💰</i><small>Vendas</small><b>${R(x.total)}</b></div><div class="kpi"><i>📈</i><small>Ticket médio</small><b>${R(x.ticket_medio)}</b></div><div class="kpi"><i>✖️</i><small>Cancelados</small><b>${x.cancelados}</b></div></div><div class="two"><div class="box"><h3 class="ct">Por forma de pagamento</h3>${x.por_pagamento.map(p => `<div class="r"><span class="tx">${E(PAG[p.forma] || p.forma)} (${p.qtd})</span><b>${R(p.total)}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div><div class="box"><h3 class="ct">Mais vendidos</h3>${x.mais_vendidos.map((p, i) => `<div class="r"><span class="tx">${i + 1}. ${E(p.nome)}</span><b>${p.qtd}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div></div>` }
+        let REL = "hoje", RD = { ini: "", fim: "" }, REP = null, REPP = null, REX = null, RPER = null, RLOAD = false, RTOK = 0, CH = {};
+        const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }), fm = v => BRL.format(+v || 0), pc1 = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+        const d0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x };
+        const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), dm = d => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+        // período atual (ini..fim) e período anterior equivalente (pi..pf); "ate" = último dia mostrado
+        function relPeriodo() {
+            const n = new Date(), H = d0(n);
+            if (REL == "custom" && RD.ini) { const a = new Date(RD.ini + "T00:00:00"), b = new Date((RD.fim || RD.ini) + "T00:00:00"), f = addD(b, 1), dias = Math.round((f - a) / 864e5); return { ini: a, fim: f, pi: addD(a, -dias), pf: a, por: dias == 1 ? "hora" : "dia", ate: b } }
+            if (REL == "7d") return { ini: addD(H, -6), fim: addD(H, 1), pi: addD(H, -13), pf: addD(H, -6), por: "dia", ate: H };
+            if (REL == "30d") return { ini: addD(H, -29), fim: addD(H, 1), pi: addD(H, -59), pf: addD(H, -29), por: "dia", ate: H };
+            if (REL == "tudo") return { ini: new Date(2000, 0, 1), fim: addD(H, 1), pi: null, pf: null, por: "dia", ate: H };
+            const pi = addD(H, -1); return { ini: H, fim: addD(H, 1), pi, pf: new Date(pi.getTime() + (n - H)), por: "hora", ate: H }
+        }
+        function relRot() { const P = relPeriodo(); return REL == "tudo" ? "Todo o período" : P.por == "hora" ? dm(P.ini) : dm(P.ini) + " a " + dm(P.ate) }
+        async function loadRel() {
+            if (REL == "custom" && !RD.ini) REL = "hoje";
+            const P = relPeriodo(), tok = ++RTOK; RPER = P; RLOAD = true; render();
+            const rp = (a, b) => sb.rpc("relatorio", { p_ini: a.toISOString(), p_fim: b.toISOString() });
+            const [c, p, x] = await Promise.all([rp(P.ini, P.fim), P.pi ? rp(P.pi, P.pf) : Promise.resolve({ data: null }), sb.rpc("relatorio_extra", { p_ini: P.ini.toISOString(), p_fim: P.fim.toISOString(), p_por: P.por })]);
+            if (tok != RTOK) return;
+            if (c.error) tst("Erro: " + c.error.message); if (x.error) tst("Gráficos indisponíveis. Rode o relatorio-extra.sql no Supabase. (" + x.error.message + ")");
+            REP = c.data; REPP = p.data; REX = x.error ? null : x.data; RLOAD = false; render()
+        }
+        function relSet(k) { REL = k; RD = { ini: "", fim: "" }; loadRel() }
+        function setRD() { const a = $("rdi").value, b = $("rdf").value; if (!a && !b) return; RD.ini = a || b; RD.fim = b || a; if (RD.fim < RD.ini) [RD.ini, RD.fim] = [RD.fim, RD.ini]; REL = "custom"; loadRel() }
+        const ctlR = () => { const h = ymd(new Date()); return `<span class="rdt"><input type="date" id="rdi" aria-label="Data inicial" max="${h}" value="${RD.ini}" onchange="setRD()"><small>até</small><input type="date" id="rdf" aria-label="Data final" max="${h}" value="${RD.fim}" onchange="setRD()"></span><button class="pill ex" onclick="exportCSV()">⬇ Exportar CSV</button><button class="pill ex" onclick="window.print()">🖨️ PDF</button>` };
+        // série completa (preenche dias/horas sem venda com zero)
+        function serieFull(P) {
+            const m = {}; ((REX && REX.serie) || []).forEach(s => m[s.k] = s); let ks = [];
+            if (P.por == "hora") for (let h = 0; h < 24; h++) ks.push(String(h).padStart(2, "0"));
+            else {
+                let a = P.ini, b = P.ate; if (REL == "tudo") { const k = Object.keys(m).sort(); if (!k.length) return []; a = new Date(k[0] + "T00:00:00"); b = new Date(k[k.length - 1] + "T00:00:00") }
+                for (let d = new Date(a); d <= b; d = addD(d, 1)) ks.push(ymd(d))
+            }
+            return ks.map(k => ({ k, label: P.por == "hora" ? k + "h" : dm(new Date(k + "T00:00:00")), total: +(m[k] && m[k].total) || 0, pedidos: +(m[k] && m[k].pedidos) || 0 }))
+        }
+        const PGI = { pix: ["💠", "#3B82F6"], cartao: ["💳", "#8B5CF6"], dinheiro: ["💵", "#16A34A"] }, PGX = ["#F59E0B", "#EC4899", "#14B8A6"];
+        const pgL = () => ((REP && REP.por_pagamento) || []).map((p, i) => ({ nome: PAG[p.forma] || p.forma || "Outro", ic: (PGI[p.forma] || ["🧾"])[0], cor: (PGI[p.forma] || [0, PGX[i % 3]])[1], qtd: +p.qtd || 0, total: +p.total || 0 }));
+        // selo de variação contra o período anterior (inv = quanto menor, melhor)
+        const bdg = (c, p, inv) => { if (!REPP || REL == "tudo") return ""; c = +c || 0; p = +p || 0; if (!p) return c ? `<span class="bd">novo</span>` : ""; const v = (c - p) / p * 100, r = Math.round(v), bom = inv ? v < -.05 : v > .05, ruim = inv ? v > .05 : v < -.05; return `<span class="bd ${bom ? "up" : ruim ? "dn" : ""}" title="Em relação ao período anterior">${r > 0 ? "+" : ""}${r}%</span>` };
+        function vR() {
+            const x = REP || { pedidos: 0, total: 0, ticket_medio: 0, cancelados: 0, por_pagamento: [], mais_vendidos: [] }, b = REPP || {}, P = RPER || relPeriodo(), tt = (+x.pedidos || 0) + (+x.cancelados || 0), pcx = tt ? " <small>(" + pc1(x.cancelados / tt * 100) + ")</small>" : "";
+            const per = REL == "tudo" ? "Todo o período" : "Período: " + relRot() + (P.pi ? " · comparado a " + (P.por == "hora" ? dm(P.pi) : dm(P.pi) + " a " + dm(addD(P.pf, -1))) : "");
+            const pg = pgL(), tp = (REX && REX.top) || (x.mais_vendidos || []).slice(0, 5), mxq = Math.max(1, ...tp.map(p => +p.qtd || 0)), sp = pg.reduce((t, p) => t + p.total, 0) || 1;
+            const lk = (k, t) => `<button class="${REL == k ? "on" : ""}" onclick="relSet('${k}')">${t}</button>`;
+            return `<div class="seg">${lk("hoje", "Hoje")}${lk("7d", "7 dias")}${lk("30d", "30 dias")}${lk("tudo", "Tudo")}</div><small class="rper">${RLOAD ? "Carregando…" : per}</small>
+<div class="kpis"><div class="kpi">${bdg(x.pedidos, b.pedidos)}<small>🧾 Pedidos</small><b>${x.pedidos}</b></div><div class="kpi ok">${bdg(x.total, b.total)}<small>💰 Vendas</small><b>${fm(x.total)}</b></div><div class="kpi">${bdg(x.ticket_medio, b.ticket_medio)}<small>📈 Ticket médio</small><b>${fm(x.ticket_medio)}</b></div><div class="kpi">${bdg(x.cancelados, b.cancelados, true)}<small>✖️ Cancelados</small><b>${x.cancelados}${pcx}</b></div></div>
+<div class="box rg"><h3 class="ct">Evolução de vendas</h3><div class="cv">${REX || RLOAD ? `<canvas id="c-ev" role="img" aria-label="Gráfico de faturamento e pedidos ao longo do período"></canvas>` : "<small>Gráfico indisponível. Rode o relatorio-extra.sql no Supabase.</small>"}</div></div>
+<div class="two"><div class="box"><h3 class="ct">Por forma de pagamento</h3>${pg.length ? `<div class="pay"><div class="cvd"><canvas id="c-pg" role="img" aria-label="Proporção por forma de pagamento"></canvas></div><div class="lgd">${pg.map(p => `<div class="lgr"><span class="dot" style="background:${p.cor}"></span><span class="tx">${p.ic} <b>${E(p.nome)}</b><small>${p.qtd} ${p.qtd == 1 ? "pedido" : "pedidos"} · ${Math.round(p.total / sp * 100)}%</small></span><b>${fm(p.total)}</b></div>`).join("")}</div></div>` : "<small>Sem vendas no período.</small>"}</div>
+<div class="box"><h3 class="ct">Mais vendidos</h3>${tp.map((p, i) => `<div class="tp"><div class="tpt"><span class="tx">${i + 1}. ${E(p.nome)}</span><b>${p.qtd}</b></div><div class="pbr"><i style="width:${Math.max(4, (+p.qtd || 0) / mxq * 100)}%"></i></div>${p.total != null ? `<small>${fm(p.total)} faturados</small>` : ""}</div>`).join("") || "<small>Sem vendas no período.</small>"}</div></div>`
+        }
+        function drawCharts() {
+            Object.values(CH).forEach(c => c.destroy()); CH = {}; if (TAB != "r" || RLOAD) return;
+            if (typeof Chart == "undefined") { document.querySelectorAll(".cv,.cvd").forEach(e => e.innerHTML = "<small>Não foi possível carregar a biblioteca de gráficos. Verifique a internet.</small>"); return }
+            const cs = getComputedStyle(document.documentElement), light = document.documentElement.dataset.theme == "light", gr = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.06)", card = cs.getPropertyValue("--col").trim() || "#181A20";
+            Chart.defaults.color = "#9ca3af"; Chart.defaults.font.family = "Nunito, system-ui, sans-serif";
+            const tip = { backgroundColor: light ? "#fff" : "#0F1115", titleColor: light ? "#111827" : "#fff", bodyColor: light ? "#374151" : "#E8EAED", borderColor: gr, borderWidth: 1, padding: 10, cornerRadius: 10 };
+            const ev = $("c-ev");
+            if (ev && REX) {
+                const sr = serieFull(RPER || relPeriodo()), g = ev.getContext("2d").createLinearGradient(0, 0, 0, 300); g.addColorStop(0, "rgba(220,38,38,.35)"); g.addColorStop(1, "rgba(220,38,38,0)");
+                CH.ev = new Chart(ev, { type: "bar", data: { labels: sr.map(x => x.label), datasets: [{ type: "bar", label: "Pedidos", data: sr.map(x => x.pedidos), yAxisID: "y1", backgroundColor: "rgba(59,130,246,.35)", borderRadius: 4, maxBarThickness: 28, order: 2 }, { type: "line", label: "Faturamento", data: sr.map(x => x.total), yAxisID: "y", borderColor: "#DC2626", backgroundColor: g, fill: true, tension: .35, pointRadius: sr.length > 31 ? 0 : 3, pointBackgroundColor: "#DC2626", order: 1 }] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "top", align: "end", labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { ...tip, callbacks: { label: c => c.dataset.yAxisID == "y" ? " Faturamento: " + fm(c.parsed.y) : " Pedidos: " + c.parsed.y } } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: gr }, ticks: { callback: v => fm(v).replace(",00", "") } }, y1: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { precision: 0 } } } } })
+            }
+            const pc = $("c-pg"), l = pgL();
+            if (pc && l.length) CH.pg = new Chart(pc, { type: "doughnut", data: { labels: l.map(x => x.nome), datasets: [{ data: l.map(x => x.total), backgroundColor: l.map(x => x.cor), borderColor: card, borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "68%", plugins: { legend: { display: false }, tooltip: { ...tip, callbacks: { label: c => " " + c.label + ": " + fm(c.parsed) } } } } })
+        }
+        // CSV com ; e BOM: abre certo no Excel em português
+        function exportCSV() {
+            const x = REP; if (!x) { tst("Nada para exportar"); return }
+            const n = v => String(+v || 0).replace(".", ","), q = t => '"' + String(t ?? "").replace(/"/g, '""') + '"', L = [];
+            L.push(["Relatório", q(relRot())], [], ["Resumo"], ["Pedidos", x.pedidos], ["Vendas (R$)", n(x.total)], ["Ticket médio (R$)", n(x.ticket_medio)], ["Cancelados", x.cancelados], [], ["Forma de pagamento", "Pedidos", "Total (R$)"]);
+            pgL().forEach(p => L.push([q(p.nome), p.qtd, n(p.total)]));
+            L.push([], [REL == "tudo" || (RPER && RPER.por == "dia") ? "Dia" : "Hora", "Pedidos", "Faturamento (R$)"]);
+            serieFull(RPER || relPeriodo()).forEach(s => L.push([s.k, s.pedidos, n(s.total)]));
+            L.push([], ["Mais vendidos", "Quantidade", "Faturado (R$)"]); ((REX && REX.top) || x.mais_vendidos || []).forEach(p => L.push([q(p.nome), p.qtd, p.total != null ? n(p.total) : ""]));
+            const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + L.map(r => r.join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = "relatorio-" + ymd(new Date()) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+        }
         // ---------- ajustes
         const hs = () => Array.isArray(D.cfg.horarios) && D.cfg.horarios.length == 7 ? D.cfg.horarios : DIA.map(() => ({ on: true, ini: "18:00", fim: "23:00" }));
         async function sh(i, k, v) { const a = hs().map(x => ({ ...x })); a[i][k] = v; await svb("config", 1, "horarios", a) }
@@ -704,20 +807,20 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
 </div>`}
         // ---------- tela
         const NV = [["p", "Pedidos"], ["m", "Cardápio"], ["g", "Complementos"], ["r", "Relatórios"]], TT = { p: "Pedidos", m: "Cardápio", g: "Complementos", r: "Relatórios", e: "Ajustes" };
-        function tab(k) { TAB = k; CF = ""; MENU = null; if (k == "r") return loadRel(); render(); scrollTo(0, 0) }
+        function tab(k) { TAB = k; CF = ""; MENU = null; if (k == "r") { scrollTo(0, 0); return loadRel() } render(); scrollTo(0, 0) }
         function render() {
             const y = scrollY, m0 = document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, n = D.ped.filter(o => o.status == "recebido").length;
             document.body.classList.toggle("in", !!U);
             $("nav").innerHTML = U ? NV.map(([k, t]) => `<button class="${TAB == k ? "on" : ""}" onclick="tab('${k}')">${t}${k == "p" && n ? ` <em>${n}</em>` : ""}</button>`).join("") + `<div class="sp"></div><a class="nl" href="motoboy.html" target="_blank" rel="noopener">🛵 Tela Motoboy</a><button class="${TAB == "e" ? "on" : ""}" onclick="tab('e')">Ajustes</button><button onclick="sair()">Sair</button>` : "";
             $("ttl").textContent = TT[TAB] || "";
-            $("ctl").innerHTML = U ? ctlH() : "";
+            $("ctl").innerHTML = U ? (TAB == "r" ? ctlR() : ctlH()) : "";
             $("app").innerHTML = U ? ({ p: vP, m: vM, g: vG, r: vR, e: vE })[TAB]() + mod() : loginH();
             document.documentElement.style.setProperty("--hh", $("hd").offsetHeight + "px");
-            scrollTo(0, y); const m1 = document.querySelector(".sh"); if (m1) m1.scrollTop = st0; document.title = (U && n ? "(" + n + ") " : "") + "Painel da loja"
+            scrollTo(0, y); const m1 = document.querySelector(".sh"); if (m1) m1.scrollTop = st0; document.title = (U && n ? "(" + n + ") " : "") + "Painel da loja"; drawCharts()
         }
         let Z = 1; function zm(d) { Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z) }
         function ct() { const r = document.documentElement; r.dataset.c = r.dataset.c == "1" ? "0" : "1" }
-        function th() { const r = document.documentElement; r.dataset.theme = r.dataset.theme == "light" ? "dark" : "light" }
+        function th() { const r = document.documentElement; r.dataset.theme = r.dataset.theme == "light" ? "dark" : "light"; if (TAB == "r") render() }
         (async () => { try { const s = await sb.auth.getSession(); if (s.data && s.data.session) { await start(s.data.session.user); return } } catch (e) { } render() })();
     </script>
 </body>
