@@ -48,6 +48,7 @@
 
     /* ===== Botões e blocos ===== */
     .b{width:100%;height:40px;min-width:34px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px;font-weight:600;cursor:pointer}
+    .b.g{background:var(--ok);border-color:var(--ok);color:#fff}
     .b.p{background:var(--pri);border-color:var(--pri);border-radius:8px;color:#fff}
     .x{border:0;background:transparent;color:var(--mut);font-size:16px;cursor:pointer}
     .st{display:flex;align-items:center;gap:8px}
@@ -95,10 +96,6 @@
     .pc{font-size:15px}
     .gh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
     .gh small{color:var(--mut)}
-    #lista{display:grid;grid-template-columns:1fr;gap:10px}
-    #lista>:not(.r){grid-column:1/-1}
-    #lista>h3{margin:18px 0 0}
-    @media(min-width:768px){#lista{grid-template-columns:repeat(2,1fr);gap:12px}}
     #lista .r{position:relative;margin:0;padding:12px;border-radius:14px;transition:transform .2s var(--ease)}
     #lista .r::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.14);opacity:0;transition:opacity .2s}
     @media(hover:hover){#lista .r:hover{transform:translateY(-2px)}#lista .r:hover::after{opacity:1}}
@@ -108,23 +105,10 @@
     #lista .st button{display:flex;align-items:center;justify-content:center;padding:0;background:var(--pri);color:#fff;font-size:22px;line-height:1}
     @media(hover:hover){#lista .st button:hover{transform:scale(1.08)}#lista .st button:hover:active{transform:scale(.92)}}
     .an .r{animation:rise .38s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
-    /* cards com mais respiro: nome e descricao em ate 2 linhas, preco em destaque */
-    #lista .r{gap:12px}
-    #lista .tx .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;line-height:1.25}
-    #lista .tx .ds{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:13px;line-height:1.3;color:var(--mut)}
-    #lista .pw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin-top:6px}
-    #lista .tx .pc{font-size:17px;font-weight:800;color:var(--pri)}
-    #lista .pw .st{gap:4px}
-    #lista .pw .st button{width:40px;height:40px}
-    /* foto grande no topo da folha do item */
-    .sph{display:block;width:calc(100% + 36px);max-width:none;height:200px;margin:-18px -18px 14px;object-fit:cover;background:var(--sk)}
-    @media(max-width:600px){.sph{height:180px}}
-    /* bolinha que voa ate a sacola ao adicionar */
-    .fly{position:fixed;left:0;top:0;z-index:60;width:16px;height:16px;border-radius:50%;background:var(--pri);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
 
     /* ===== Imagens ===== */
-    .im{display:flex;flex:none;align-items:center;justify-content:center;width:100px;height:100px;border-radius:8px;background:var(--bg);object-fit:cover;font-size:40px}
-    .imw{position:relative;flex:none;width:100px;height:100px;overflow:hidden;border-radius:8px;background:var(--sk)}
+    .im{display:flex;flex:none;align-items:center;justify-content:center;width:104px;height:104px;border-radius:8px;background:var(--bg);object-fit:cover;font-size:36px}
+    .imw{position:relative;flex:none;width:104px;height:104px;overflow:hidden;border-radius:8px;background:var(--sk)}
     .imw .im{width:100%;height:100%;border-radius:0;opacity:0;transition:opacity .4s ease}
     .imw .im.loaded{opacity:1}
     .imw .shm{transition:opacity .3s}
@@ -147,7 +131,7 @@
     .sk-h{width:140px;height:22px;margin:6px 0 12px}
     .sk-grid{display:grid;grid-template-columns:1fr;gap:10px}
     .sk-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-    .sk-img{flex:none;width:100px;height:100px}
+    .sk-img{flex:none;width:104px;height:104px}
     .sk-ct{flex:1}
     @media(min-width:768px){.sk-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
 
@@ -171,6 +155,68 @@
     .bar.pls .cart{transform-origin:left center;animation:pulse .38s ease}
     .gb{display:flex;gap:8px;margin-top:8px}
     .gb .b{flex:1}
+
+    /* ===== Lista única, cards, sacola lateral ===== */
+    .cg{display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:768px){.cg{grid-template-columns:repeat(2,1fr);gap:12px}}
+    .cs{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--hh,50px) + var(--th,50px) + 4px)}
+    .cs h3{margin:24px 0 10px}
+    .cs:last-child{min-height:calc(100vh - var(--hh,50px) - var(--th,50px) - 60px)}
+    .mut{color:var(--mut)}
+    #lista .r{align-items:stretch;min-height:128px}
+    #lista .imw,#lista span.im{align-self:center}
+    #lista .tx{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+    #lista .nm{flex:none;font-size:15px;font-weight:700;line-height:1.25}
+    .nm,.ds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+    #lista .ds{color:var(--mut);font-size:13px;line-height:1.3}
+    #lista .pf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;padding-top:6px}
+    #lista .pc{font-size:16px;font-weight:800}
+    .st button{position:relative}
+    #lista .st.sp{gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+    #lista .st.sp button{width:40px;height:40px;min-width:40px}
+    #lista .st.sp button:first-child{background:transparent;color:var(--pri)}
+    .qb{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border:2px solid var(--pri);border-radius:99px;background:var(--card);color:var(--pri);font-size:11px;font-weight:800;line-height:16px}
+    .fly{position:fixed;z-index:40;width:14px;height:14px;border-radius:50%;background:var(--pri);box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+    .lay{display:block}
+    .side{display:none}
+    .side h3{margin:0 0 10px;font-size:18px}
+    .side .em{margin:8px 0 0;color:var(--mut);text-align:center}
+    .side .em span{display:block;margin-bottom:6px;font-size:34px}
+    @media(min-width:1000px){
+      .lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+      .side{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,50px) + var(--th,50px) + 12px);max-height:calc(100vh - var(--hh,50px) - var(--th,50px) - 36px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+      .bar{display:none}
+    }
+    /* Folha do item: foto, texto e botão fixo */
+    .ckb .sp{display:block;width:calc(100% + 36px);max-height:260px;margin:-18px -18px 0;aspect-ratio:16/10;object-fit:cover;background:var(--sk)}
+    .ckb .sp.ph{display:flex;align-items:center;justify-content:center;aspect-ratio:auto;height:130px;background:var(--bg);font-size:64px}
+    .sn{margin:14px 0 4px;font-size:20px}
+    .sd{margin:0 0 6px;color:var(--mut);font-size:14px}
+    .sp2{font-size:18px}
+    .xc{position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:16px;cursor:pointer}
+    .gb2{display:flex;align-items:center;gap:12px}
+    .gb2 .b{height:46px}
+    /* Etapas do pedido */
+    .stp{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+    .stp li{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:11px;font-weight:700}
+    .stp li+li::before{content:"";position:absolute;top:12px;right:50%;width:100%;height:2px;background:var(--line)}
+    .stp li.dn+li::before{background:var(--ok)}
+    .stp b{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:12px}
+    .stp li.on{color:var(--tx)}
+    .stp li.on b{border-color:var(--pri);background:var(--pri);color:#fff}
+    .stp li.dn b{border-color:var(--ok);background:var(--ok);color:#fff}
+    /* Pix */
+    .pix{margin-top:8px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+    .pxs{margin:8px 0 10px;padding-left:20px;color:var(--mut);font-size:14px}
+    .pxk{margin:0 0 10px;padding:10px 12px;border:1px dashed var(--mut);border-radius:10px;background:var(--card);font-size:16px;font-weight:800;text-align:center;word-break:break-all;user-select:all}
+    /* Menu Aa */
+    .acc{position:relative}
+    .mb{width:44px;height:44px;font-size:15px}
+    .pop{position:absolute;right:0;top:calc(100% + 10px);z-index:30;min-width:230px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.22)}
+    .pop[hidden]{display:none}
+    .pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--tx);font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+    .pop button b{min-width:26px;font-weight:800}
+    @media(hover:hover){.pop button:hover{background:var(--bg)}}
 
     /* ===== Folhas e modais ===== */
     .ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeIn .25s ease both}
@@ -201,7 +247,7 @@
     .lpill.w{border-color:#d98a00}
 
     /* Resumo do pedido: o conteúdo rola; erro, total e botão ficam fixos no rodapé */
-    .sh.ckw{display:flex;flex-direction:column;overflow:hidden;padding:0}
+    .sh.ckw{position:relative;display:flex;flex-direction:column;overflow:hidden;padding:0}
     .ckb{flex:1;min-height:0;overflow:auto;padding:18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
     .ckf{flex:none;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
     .ckf .er{margin:0 0 8px;color:var(--pri);font-size:13px;font-weight:700}
@@ -230,10 +276,13 @@
 <body>
   <header><b id="sec" onclick="sc()"
       style="user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default">Cardápio</b>
-    <div class="acc"><button class="ib" onclick="zm(-1)" aria-label="Diminuir letra">A−</button><button class="ib"
-        onclick="zm(1)" aria-label="Aumentar letra">A+</button><button class="ib" onclick="ct()"
-        aria-label="Alto contraste">◑</button><button class="ib" onclick="th()"
-        aria-label="Alternar modo claro e escuro">🌓</button></div>
+    <div class="acc"><button class="ib mb" id="mb" onclick="mn(event)" aria-label="Letra, contraste e tema" aria-haspopup="true" aria-expanded="false">Aa</button>
+      <div class="pop" id="pop" hidden>
+        <button onclick="zm(-1)"><b>A−</b>Diminuir letra</button>
+        <button onclick="zm(1)"><b>A+</b>Aumentar letra</button>
+        <button onclick="ct()"><b>◑</b>Alto contraste</button>
+        <button onclick="th()"><b>🌓</b>Modo escuro / claro</button>
+      </div></div>
   </header>
   <main id="app">
     <div class="skw" role="status" aria-busy="true" aria-label="Carregando cardápio">
@@ -316,48 +365,50 @@
     const fee = () => { if (S.f.tipo == "retirada") return 0; const f = fx(); return f ? f.v : 0 };
     // Miniaturas via transformação do Supabase Storage (exige plano Pro). Deixe false se não usar.
     const THUMB = false;
-    const tbu = u => THUMB && u.includes("/storage/v1/object/public/") ? u.replace("/object/public/", "/render/image/public/") + (u.includes("?") ? "&" : "?") + "width=200&height=200&resize=cover&quality=75" : u;
+    const tbu = u => THUMB && u.includes("/storage/v1/object/public/") ? u.replace("/object/public/", "/render/image/public/") + (u.includes("?") ? "&" : "?") + "width=180&height=180&resize=cover&quality=75" : u;
     // As 4 primeiras fotos carregam com prioridade; o resto fica lazy. width/height evitam salto de layout.
-    const im = (x, i) => x.img ? `<div class="imw"><img class="im" src="${E(tbu(x.img))}" alt="${E(x.n)}" width="100" height="100" ${(i || 0) < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" onload="this.classList.add('loaded')" onerror="this.parentNode.classList.add('err')"><i class="shm"></i></div>` : `<span class="im" aria-hidden="true">${emj(x.c)}</span>`;
-    // ===== Quantidade direto no card (só item simples: sem opção pastel/tapioca e sem complementos) =====
-    const simple = x => !x.v && !gs(x).length;
-    const pli = x => S.lines.findIndex(l => l.k == x.k && !l.v && !l.obs && !Object.keys(l.sel || {}).length);
+    const im = (x, i) => x.img ? `<div class="imw"><img class="im" src="${E(tbu(x.img))}" alt="${E(x.n)}" width="104" height="104" ${(i || 0) < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" onload="this.classList.add('loaded')" onerror="this.parentNode.classList.add('err')"><i class="shm"></i></div>` : `<span class="im" aria-hidden="true">${emj(x.c)}</span>`;
+    const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Produto simples = sem opções nem complementos: o "+" adiciona direto e o card mostra − n +
+    const simple = x => !x.v && !gs(x).length, qtyK = k => S.lines.reduce((a, l) => a + (l.k == k ? l.q : 0), 0);
     const stp = x => {
-      if (!simple(x)) return `<span class="st"><button onclick="event.stopPropagation();op(${x.k})" aria-label="Adicionar ${E(x.n)}">+</button></span>`;
-      const i = pli(x);
-      return i < 0 ? `<span class="st"><button onclick="event.stopPropagation();qa(${x.k},1,event)" aria-label="Adicionar ${E(x.n)}">+</button></span>` : `<span class="st"><button onclick="event.stopPropagation();qa(${x.k},-1)" aria-label="Diminuir ${E(x.n)}">−</button><i>${S.lines[i].q}</i><button onclick="event.stopPropagation();qa(${x.k},1,event)" aria-label="Aumentar ${E(x.n)}">+</button></span>`
+      const n = qtyK(x.k), nm = E(x.n);
+      if (simple(x) && n > 0) return `<span class="st sp"><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},-1,this)" aria-label="Diminuir ${nm}">−</button><i aria-live="polite">${n}</i><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},1,this)" aria-label="Aumentar ${nm}">+</button></span>`;
+      return `<span class="st"><button data-qk="${x.k}" onclick="event.stopPropagation();${simple(x) ? `qa(${x.k},1,this)` : `op(${x.k})`}" aria-label="Adicionar ${nm}">+${n ? `<i class="qb">${n}</i>` : ""}</button></span>`
     };
-    // ===== Animação curta ao adicionar: bolinha voa do botão até a barra da sacola =====
-    const org = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } };
-    const noMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function fly(from) {
-      try {
-        if (!from || noMotion()) return;
-        const d = document.createElement("i"); d.className = "fly"; document.body.appendChild(d);
-        const tx = 28, ty = innerHeight - 30;
-        d.animate([{ transform: `translate(${from.x - 8}px,${from.y - 8}px) scale(1)`, opacity: 1 }, { transform: `translate(${tx - 8}px,${ty - 8}px) scale(.35)`, opacity: .5 }], { duration: 520, easing: "cubic-bezier(.45,0,.75,.35)" }).onfinish = () => d.remove();
-        setTimeout(() => d.remove(), 800)
-      } catch (e) { }
-    }
-    const popEl = q => { try { const e = document.querySelector(q); if (e && e.animate && !noMotion()) e.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 280, easing: "ease-out" }) } catch (e) { } };
-    function qa(k, d, ev) {
-      const x = all[k], i = pli(x), o = d > 0 && ev && ev.currentTarget ? org(ev.currentTarget) : null;
-      if (i < 0) { if (d > 0) S.lines.push({ k, v: null, sel: {}, obs: "", q: 1 }) } else { S.lines[i].q = Math.min(99, S.lines[i].q + d); if (S.lines[i].q <= 0) S.lines.splice(i, 1) }
-      render(); if (o) { fly(o); popEl('.r[data-k="' + k + '"] .st') }
-    }
-    // Card inteiro clicável: abre op(k). O botão "+" usa stopPropagation para não abrir duas vezes.
-    const row = (x, i) => `<div class="r" data-k="${x.k}" role="button" tabindex="0" aria-label="Adicionar ${E(x.n)}" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" style="--i:${Math.min(i || 0, 10)}">${im(x, i)}<span class="tx"><span class="nm">${E(x.n)}</span>${x.dest ? `<small class="tag" style="margin-top:3px">🔥 Mais pedido</small>` : ""}${x.d ? `<small class="ds">${E(x.d)}</small>` : ""}<span class="pw"><b class="pc">${x.v && Object.keys(x.v).length > 1 ? "a partir de " : ""}${R(x.p)}</b>${stp(x)}</span></span></div>`;
+    // Card inteiro clicável: abre os detalhes (foto, observação). O "+" adiciona direto quando o item é simples.
+    const row = (x, i) => `<div class="r" data-k="${x.k}" role="button" tabindex="0" aria-label="${E(x.n)}: ver detalhes" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" style="--i:${Math.min(i || 0, 10)}">${im(x, i)}<span class="tx">${x.dest ? `<small class="tag">🔥 Mais pedido</small>` : ""}<span class="nm">${E(x.n)}</span>${x.d ? `<small class="ds">${E(x.d)}</small>` : ""}<div class="pf"><b class="pc">${x.v && Object.keys(x.v).length > 1 ? "a partir de " : ""}${R(x.p)}</b>${stp(x)}</div></span></div>`;
+    const grid = a => `<div class="cg">${a.map(row).join("")}</div>`;
+    // Todas as categorias numa só rolagem; com busca, mostra só os itens encontrados
     const lista = () => {
-      const q = nz(S.q.trim()); if (q) { const r = ORD.flatMap(c => C[c].filter(x => nz(x.n).includes(q) || nz(x.d).includes(q))); return r.length ? r.map(row).join("") : `<p style="color:var(--mut)">Nenhum item encontrado.</p>` }
-      const c = S.cat; return `<h3>${E(c)}</h3>` + (C[c] || []).map(row).join("")
+      const q = nz(S.q.trim()); if (q) { const r = ORD.flatMap(c => C[c].filter(x => nz(x.n).includes(q) || nz(x.d).includes(q))); return r.length ? grid(r) : `<p class="mut">Nenhum item encontrado.</p>` }
+      return ORD.map((c, i) => `<section class="cs" id="cat-${i}" data-c="${E(c)}"><h3>${E(c)}</h3>${(C[c] || []).length ? grid(C[c]) : `<p class="mut">Sem itens no momento.</p>`}</section>`).join("")
     };
     function rq() { const l = document.getElementById("lista"); l.innerHTML = lista(); l.classList.add("an") }
-    function cs(c) {
-      if (S.cat === c) return; S.cat = c; render();
-      const tbw = document.querySelector(".tabs"), btn = tbw && [...tbw.children].find(b => b.classList.contains("on"));
-      if (btn) btn.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", inline: "center", block: "nearest" });
+    // Marca a aba ativa sem redesenhar a página e centraliza a aba na barra
+    function setCat(c) {
+      if (S.cat === c) return; S.cat = c; const tb = document.querySelector(".tabs"); if (!tb) return;
+      [...tb.children].forEach(b => { const on = b.dataset.c === c; b.classList.toggle("on", on); if (on) tb.scrollTo({ left: b.offsetLeft - (tb.clientWidth - b.offsetWidth) / 2, behavior: RM() ? "auto" : "smooth" }) })
     }
-    const tabs = () => `<div class="tabs">${ORD.map(c => { const n = (C[c] || []).reduce((s, x) => s + S.lines.filter(l => l.k == x.k).reduce((a, l) => a + l.q, 0), 0); return `<button class="${S.cat == c ? "on" : ""}" onclick="cs('${c.replace(/'/g, "")}')">${E(c)}${n ? ` <i>${n}</i>` : ""}</button>` }).join("")}</div>`;
+    function cs(i) {
+      const c = ORD[i]; if (c == null) return;
+      const go = () => { const el = document.getElementById("cat-" + i); if (!el) return; S.lock = Date.now() + 1500; setCat(c); el.scrollIntoView({ behavior: RM() ? "auto" : "smooth", block: "start" }) };
+      if (S.q.trim()) { S.q = ""; render(); requestAnimationFrame(go) } else go()
+    }
+    // A aba acompanha a rolagem: vale a última categoria cujo título já passou da barra de abas
+    let spyT = 0;
+    function spy() {
+      if (spyT) return; spyT = requestAnimationFrame(() => {
+        spyT = 0; if (S.q.trim() || Date.now() < (S.lock || 0)) return;
+        const ss = document.querySelectorAll(".cs"), hd = document.querySelector("header"), tb = document.querySelector(".tabs"); if (!ss.length || !hd) return;
+        const off = hd.getBoundingClientRect().bottom + (tb ? tb.offsetHeight : 0) + 12; let cur = ss[0];
+        ss.forEach(e => { if (e.getBoundingClientRect().top <= off) cur = e });
+        if (scrollY > 10 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = ss[ss.length - 1];
+        setCat(cur.dataset.c)
+      })
+    }
+    addEventListener("scroll", spy, { passive: true }); addEventListener("scrollend", () => { S.lock = 0; spy() });
+    const tabs = () => `<div class="tabs">${ORD.map((c, i) => { const n = (C[c] || []).reduce((s, x) => s + S.lines.filter(l => l.k == x.k).reduce((a, l) => a + l.q, 0), 0); return `<button data-c="${E(c)}" class="${S.cat == c ? "on" : ""}" onclick="cs(${i})">${E(c)}${n ? ` <i>${n}</i>` : ""}</button>` }).join("")}</div>`;
     const hdr = () => `<div class="cap"${CFG.capa_url ? ` style="background-image:url(${E(CFG.capa_url)})"` : ""}><div class="gl"><span class="gc">🛵 Delivery ${E(S.tempo.delivery)}</span><span class="gc">🏪 Retirada ${E(S.tempo.retirada)}</span><span class="gc">💰 Mínimo ${R(S.min)}</span></div></div><div class="lj">${CFG.logo_url ? `<img class="lg" src="${E(CFG.logo_url)}" alt="Logo" width="72" height="72" decoding="async">` : `<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open ? " pg" : ""}">${S.open ? "Aberta" : "Fechada"}</span></h1></div></div>${me() ? `<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome || "")}! Seu cashback: <b>${R(me().saldo)}</b></div>` : ""}`;
     const ST = { recebido: "Recebido", preparo: "Em preparo", saiu: "Saiu para entrega", concluido: "Concluído" };
     const TK = () => { try { return JSON.parse(localStorage.getItem("dfm_t") || "[]") } catch (e) { return [] } };
@@ -395,28 +446,51 @@
       const mn = S.min - tot();
       return `<div class="ov" onclick="if(event.target==this){S.bg=0;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="Sua sacola"><div class="ckb"><h3 style="margin-top:0">Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="margin-top:6px;min-height:44px" onclick="S.lines=[];S.bg=0;render()">Esvaziar sacola</button></div><div class="ckf"><button class="b" onclick="S.bg=0;render()">Continuar comprando</button>${!S.open ? `<button class="b" style="margin-top:8px" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" style="margin-top:8px" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="margin-top:8px" onclick="S.bg=0;S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}</div></div></div>`
     };
-    // Foto grande no topo da folha do item (some sozinha se a imagem falhar ou não existir)
-    const ph = x => x.img ? `<img class="sph" src="${E(tbu(x.img))}" alt="${E(x.n)}" decoding="async" onerror="this.remove()">` : "";
+    // Sacola ao lado da lista (só aparece em telas largas; no celular vale a barra de baixo)
+    const sideH = () => {
+      if (!cnt()) return `<h3>Sua sacola</h3><p class="em"><span>🛒</span>Adicione itens para começar o pedido.</p>`;
+      const mn = S.min - tot();
+      return `<h3>Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="min-height:44px" onclick="S.lines=[];render()">Esvaziar sacola</button>${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="height:46px" onclick="S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}`
+    };
     const sheet = () => {
-      const s = S.sh, x = all[s.k], ov = `<div class="ov" onclick="if(event.target==this){S.sh=null;render()}">`;
-      if (x.v && !s.v) return ov + `<div class="sh">${ph(x)}<h3 style="margin-top:0">${E(x.n)}</h3><h4 style="margin:10px 0 8px">Como você prefere?</h4><div class="seg">${Object.keys(x.v).map(o => `<button onclick="S.sh.v='${o}';render()">${E(o)}<br><small>${R(x.v[o])}</small></button>`).join("")}</div></div></div>`;
+      const s = S.sh, x = all[s.k], ov = `<div class="ov" onclick="if(event.target==this){S.sh=null;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="${E(x.n)}"><button class="xc" onclick="S.sh=null;render()" aria-label="Fechar">✕</button>`, ph = x.img ? `<img class="sp" src="${E(x.img)}" alt="${E(x.n)}">` : `<div class="sp ph" aria-hidden="true">${emj(x.c)}</div>`;
+      if (x.v && !s.v) return ov + `<div class="ckb">${ph}<h3 class="sn">${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<h4 style="margin:12px 0 8px">Como você prefere?</h4><div class="seg">${Object.keys(x.v).map(o => `<button onclick="S.sh.v='${o}';render()">${E(o)}<br><small>${R(x.v[o])}</small></button>`).join("")}</div></div></div></div>`;
       const u = (x.v ? x.v[s.v] : x.p) + selP(x, s.sel), ok = okSel(x, s);
-      return ov + `<div class="sh ckw"><div class="ckb">${ph(x)}<h3 style="margin-top:0">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<small style="color:var(--mut)">${E(x.d)}</small>` : ""}${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" onclick="S.sh.v=null;render()">← trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh"><b>${E(g.n)}</b><small>${g.req ? "Obrigatório" : "Opcional"} · ${g.max == 1 ? "escolha 1" : "até " + g.max}</small></div>${g.ops.map((o, i) => o.a ? `<label class="r"><span class="tx">${E(o.n)}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" style="width:auto;margin:0" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label style="display:block;margin-top:12px">Alguma observação? (ex.: tirar cebola)</label><textarea rows="2" oninput="S.sh.obs=this.value">${E(s.obs)}</textarea></div><div class="ckf"><div style="display:flex;gap:12px;align-items:center"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade">−</button><i>${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${ok ? `<button class="b p" onclick="addL(event)">Adicionar · ${R(u * s.q)}</button>` : `<button class="b" disabled>Escolha as opções obrigatórias</button>`}</div></div></div></div>`
+      return ov + `<div class="ckb">${ph}<h3 class="sn">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<b class="sp2">${R(x.v ? x.v[s.v] : x.p)}</b>${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" style="min-height:44px" onclick="S.sh.v=null;render()">← trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh"><b>${E(g.n)}</b><small>${g.req ? "Obrigatório" : "Opcional"} · ${g.max == 1 ? "escolha 1" : "até " + g.max}</small></div>${g.ops.map((o, i) => o.a ? `<label class="r"><span class="tx">${E(o.n)}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" style="width:auto;margin:0" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label style="display:block;margin-top:12px">Alguma observação? (ex.: tirar cebola)</label><textarea rows="2" oninput="S.sh.obs=this.value">${E(s.obs)}</textarea></div><div class="ckf"><div class="gb2"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade">−</button><i>${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${ok ? `<button class="b p" onclick="addL(this)">Adicionar · ${R(u * s.q)}</button>` : `<button class="b" disabled>Escolha as opções obrigatórias</button>`}</div></div></div></div>`
     };
     function op(k) { const x = all[k], ks = x.v ? Object.keys(x.v) : []; S.sh = { k, sel: {}, obs: "", q: 1, v: ks.length == 1 ? ks[0] : null }; render() }
     function pk(gid, i) { const s = S.sh, g = S.cg.find(g => g.id == gid), a = s.sel[gid] || (s.sel[gid] = []), j = a.indexOf(i); if (j >= 0) a.splice(j, 1); else if (g.max == 1) { a.length = 0; a.push(i) } else if (a.length < g.max) a.push(i); render() }
     function sq(d) { S.sh.q = Math.max(1, Math.min(99, S.sh.q + d)); render() }
-    function addL(ev) { const s = S.sh, x = all[s.k]; if (!okSel(x, s)) return; const o = ev && ev.currentTarget ? org(ev.currentTarget) : null; S.lines.push({ k: s.k, v: s.v || null, sel: JSON.parse(JSON.stringify(s.sel)), obs: s.obs.trim(), q: s.q }); S.sh = null; render(); fly(o) }
+    function addL(btn) { const s = S.sh, x = all[s.k]; if (!okSel(x, s)) return; const r0 = btn && btn.getBoundingClientRect(); S.lines.push({ k: s.k, v: s.v || null, sel: JSON.parse(JSON.stringify(s.sel)), obs: s.obs.trim(), q: s.q }); S.sh = null; render(); if (r0) fly(r0) }
+    // "+" do card (produto simples): soma 1 na linha sem observação; "−" tira 1 (da última linha do produto, se não houver)
+    function qa(k, d, btn) {
+      const x = all[k]; if (!x || !simple(x)) return; const r0 = d > 0 && btn ? btn.getBoundingClientRect() : null;
+      const i = S.lines.findIndex(l => l.k == k && !l.v && !l.obs && !Object.keys(l.sel || {}).length);
+      if (d > 0) { if (i >= 0) S.lines[i].q = Math.min(99, S.lines[i].q + 1); else S.lines.push({ k, v: null, sel: {}, obs: "", q: 1 }) }
+      else { const j = i >= 0 ? i : S.lines.map(l => l.k).lastIndexOf(k); if (j >= 0) { S.lines[j].q -= 1; if (S.lines[j].q <= 0) S.lines.splice(j, 1) } }
+      S.lm = ""; render(); if (r0) fly(r0);
+      const b = document.querySelector('[data-qk="' + k + '"]'); if (b) b.focus({ preventScroll: true })
+    }
+    // bolinha que voa do botão até a sacola
+    function fly(r0) {
+      if (RM()) return; const t = matchMedia("(min-width:1000px)").matches ? document.querySelector(".side h3") : document.querySelector(".cart .cn");
+      const r1 = t ? t.getBoundingClientRect() : { left: 24, top: innerHeight - 40, width: 0, height: 0 }, d = document.createElement("div"); d.className = "fly";
+      const x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2; d.style.left = x0 - 7 + "px"; d.style.top = y0 - 7 + "px"; document.body.appendChild(d);
+      d.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${r1.left + r1.width / 2 - x0}px,${r1.top + r1.height / 2 - y0}px) scale(.4)`, opacity: .35 }], { duration: 520, easing: "cubic-bezier(.5,0,.2,1)" }).onfinish = () => d.remove();
+      try { navigator.vibrate && navigator.vibrate(10) } catch (e) { }
+    }
     function loc() {
       S.lok = 0; if (!navigator.geolocation) { S.lm = "Seu navegador não permite localização. Sem problema: preencha o bairro manualmente."; return render() }
       navigator.geolocation.getCurrentPosition(p => { S.f.loc = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6); S.lm = ""; S.lok = 1; render() }, () => { S.lm = "Não conseguimos sua localização. Sem problema: preencha o bairro manualmente."; render() }, { enableHighAccuracy: true, timeout: 10000 })
     }
-    function cpk() { const k = CFG.pix_chave; if (!k) { S.lm = "A chave PIX ainda não foi cadastrada. Peça à loja."; return render() } try { navigator.clipboard.writeText(k).then(() => { S.lm = "Chave PIX copiada ✔"; render() }, () => { S.lm = "Não deu para copiar. Copie a chave acima."; render() }) } catch (e) { S.lm = "Copie a chave acima."; render() } }
+    function cpk() { const k = CFG.pix_chave; if (!k) { S.lm = "A chave PIX ainda não foi cadastrada. Peça à loja."; return render() } try { navigator.clipboard.writeText(k).then(() => { S.lm = ""; S.cpd = 1; render(); setTimeout(() => { S.cpd = 0; if (S.ck) render() }, 2500) }, () => { S.lm = "Não deu para copiar. Copie a chave acima."; render() }) } catch (e) { S.lm = "Copie a chave acima."; render() } }
     const inp = (k, l, t = "text") => `<label>${l}</label><input type="${t}" value="${E(S.f[k])}" oninput="S.f.${k}=this.value">`;
     const tm = s => { const d = (s || "").replace(/\D/g, "").slice(0, 11); return d.length > 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d.length ? `(${d}` : "" };
     function mk(el) { el.value = tm(el.value); S.f.tel = el.value }
+    // Etapas: Endereço (ou Retirada) → Pagamento → Confirmar
+    const stp3 = (n, d) => `<ol class="stp" aria-label="Etapas do pedido">${[d ? "Endereço" : "Retirada", "Pagamento", "Confirmar"].map((t, i) => `<li class="${i < n ? "dn" : i == n ? "on" : ""}"${i == n ? ' aria-current="step"' : ""}><b>${i < n ? "✓" : i + 1}</b><span>${t}</span></li>`).join("")}</ol>`;
     const dm = () => {
-      const f = S.f, b = !!S.dv; return `<div class="ov c" onclick="if(event.target==this){S.ck=0;render()}"><div class="dm" role="dialog" aria-modal="true" aria-labelledby="dmt"><h3 id="dmt">Onde vamos entregar?</h3>
+      const f = S.f, b = !!S.dv; return `<div class="ov c" onclick="if(event.target==this){S.ck=0;render()}"><div class="dm" role="dialog" aria-modal="true" aria-labelledby="dmt">${stp3(0, true)}<h3 id="dmt">Onde vamos entregar?</h3>
 <button class="loc" type="button" onclick="loc()">📍 Usar minha localização atual</button>
 ${S.lok && f.loc ? `<div class="lpill" role="status">✅ Localização capturada com sucesso!</div>` : S.lm ? `<div class="lpill w" role="status">⚠️ ${E(S.lm)}</div>` : ""}
 <label for="dn">Nome</label><input id="dn" class="${b && !(f.nome || "").trim() ? "bad" : ""}" placeholder="Como podemos te chamar?" autocomplete="name" value="${E(f.nome)}" oninput="S.f.nome=this.value">
@@ -432,12 +506,12 @@ ${S.dv ? `<div class="err" role="alert">${E(S.dv)}</div>` : ""}
     }
     const ck = () => {
       const f = S.f, d = f.tipo != "retirada"; if (d && !f.dd) return dm(); const tx = fee(), fs = feeSt(), ds = desc(), T = tot() - ds + tx;
-      return `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw"><div class="ckb"><h3 style="margin-top:0">Resumo do pedido</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>
+      return `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw"><div class="ckb">${stp3(1, d)}<h3 style="margin-top:0">Resumo do pedido</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>
 <label style="display:block;margin-top:8px">Observações do pedido</label><textarea rows="2" placeholder="Ex.: mandar sachês" oninput="S.f.obs=this.value">${E(f.obs)}</textarea>
 <h4 style="margin:14px 0 6px">Como você quer receber?</h4><div class="seg"><button class="${d ? "on" : ""}" onclick="S.f.tipo='delivery';render()">Delivery</button><button class="${d ? "" : "on"}" onclick="S.f.tipo='retirada';render()">Retirada no balcão</button></div>
 ${d ? `<div class="r" style="margin-top:12px;align-items:flex-start"><span class="tx"><b>${E(f.nome)}</b> · ${E(tm(f.tel))}<br><small>Bairro: ${E(f.bairro)}${f.loc ? " · 📍 localização anexada" : ""}</small></span><button class="x" onclick="S.f.dd=0;S.lm='';render()">Alterar</button></div>${f.loc ? "" : `<button class="loc" type="button" style="margin-top:8px" onclick="loc()">📍 Usar minha localização</button>`}` : `${inp("nome", "Nome")}${inp("tel", "WhatsApp com DDD", "tel").replace('<input ', '<input onchange="render()" ')}`}
 <h4 style="margin:14px 0 6px">Pagamento</h4><div class="seg">${["Pix", "Cartão na entrega", "Dinheiro"].map(o => `<button class="${f.pay == o ? "on" : ""}" onclick="S.f.pay='${o}';render()">${o}</button>`).join("")}</div>
-${f.pay == "Pix" ? `<p>Chave PIX: <b>${E(CFG.pix_chave) || "não cadastrada"}</b></p><button class="b" onclick="cpk()">Copiar chave PIX</button><small style="color:var(--mut)">Depois de pagar, a equipe confirma o pagamento.</small>` : ""}${f.pay == "Dinheiro" ? inp("troco", "Troco para quanto?", "number") : ""}
+${f.pay == "Pix" ? `<div class="pix"><b>💠 Pague com Pix</b><ol class="pxs"><li>Copie a chave abaixo</li><li>Pague ${d && fs != "ok" ? "o valor total do pedido" : "<b>" + R(T) + "</b>"} no app do seu banco</li><li>Toque em Confirmar pedido. A loja confere o pagamento.</li></ol>${CFG.pix_chave ? `<div class="pxk">${E(CFG.pix_chave)}</div><button class="b ${S.cpd ? "g" : "p"}" onclick="cpk()">${S.cpd ? "✔ Chave copiada" : "Copiar chave Pix"}</button>` : `<p>A chave Pix ainda não foi cadastrada. Peça à loja.</p>`}</div>` : ""}${f.pay == "Dinheiro" ? inp("troco", "Troco para quanto?", "number") : ""}
 ${bal() > 0 ? `<label style="display:block;margin-top:8px"><input type="checkbox" style="width:auto;margin:0 6px 0 0" ${f.usar ? "checked" : ""} onchange="S.f.usar=this.checked;render()">Usar meu cashback (${R(bal())})</label>` : ""}
 <div class="r" style="margin-top:12px"><span class="tx">${!d ? "Retirada no balcão" : fs == "fora" ? "Fora da área de entrega" : fs == "sem" ? "Taxa de entrega<br><small>Compartilhe sua localização para calcular</small>" : "Taxa de entrega" + (dist() != null ? " (" + dist().toFixed(1) + " km)" : "")}</span><b>${d && fs == "sem" ? "a calcular" : d && fs == "fora" ? "—" : R(tx)}</b></div>${ds ? `<div class="r"><span class="tx">Cashback usado</span><b>-${R(ds)}</b></div>` : ""}
 ${S.cb.on && earn() > 0 ? `<small>Você ganha ${R(earn())} de cashback neste pedido.</small>` : ""}</div><div class="ckf">${S.lm ? `<p class="er">${E(S.lm)}</p>` : ""}<div class="tt"><span><b>${d && fs != "ok" ? "Total parcial" : "Total"}</b>${d && fs != "ok" ? " <small>sem a taxa de entrega</small>" : ""}</span><b>${R(T)}</b></div>
@@ -471,7 +545,7 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       await trkPoll(); render(); scrollTo(0, 0)
     }
     function vC() {
-      let h = hdr() + (S.open ? "" : `<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`) + `<div id="trk">${trkH()}</div>` + (S.msg ? `<div class="ok">${E(S.msg)}${S.last && CFG.loja_whatsapp ? `<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}</div>` : "") + "<h2>Faça seu pedido</h2>" + `<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">` + tabs() + `<div id="lista">${lista()}</div>`;
+      let h = hdr() + (S.open ? "" : `<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`) + `<div id="trk">${trkH()}</div>` + (S.msg ? `<div class="ok">${E(S.msg)}${S.last && CFG.loja_whatsapp ? `<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}</div>` : "") + "<h2>Faça seu pedido</h2>" + `<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">` + tabs() + `<div class="lay"><div class="lm"><div id="lista">${lista()}</div></div><aside class="side" aria-label="Sua sacola">${sideH()}</aside></div>`;
       const mn = S.min - tot();
       if (cnt()) h += `<div class="bar"><button class="cart" onclick="S.bg=1;render()" aria-label="Ver sacola"><span class="cn">🛒<i>${cnt()}</i></span><span><b>${R(tot())}</b><small>${cnt() == 1 ? "1 item" : cnt() + " itens"}${!S.open ? " · loja fechada" : mn > 0 ? " · faltam " + R(mn) + " p/ o mínimo" : ""}</small></span></button><button class="go" onclick="S.bg=1;render()">Ver sacola</button></div>`;
       return h + (S.sh ? sheet() : "") + (S.bg && !S.ck ? bagV() : "") + (S.ck ? ck() : "")
@@ -480,8 +554,12 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       const y = scrollY, m0 = document.querySelector(".ckb") || document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, hb = !!document.querySelector(".bar"), ho = !!document.querySelector(".ov"); const tb0 = document.querySelector(".tabs"), tl0 = tb0 ? tb0.scrollLeft : 0; document.getElementById("app").innerHTML = vC();
       const k1 = cnt() + "|" + tot(), bar = document.querySelector(".bar"), ls = document.getElementById("lista"); if (S.an) { if (ls) ls.classList.add("an"); S.an = 0 }
       if (ho) document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e => e.classList.add("noan")); if (bar && hb) { bar.classList.add("noan"); if (S._k !== k1) bar.classList.add("pls") } S._k = k1;
-      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; bagSave()
+      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; bagSave()
     }
+    // menu "Aa": letra, contraste e tema
+    function mn(e) { e.stopPropagation(); const p = document.getElementById("pop"), abrir = p.hidden; p.hidden = !abrir; document.getElementById("mb").setAttribute("aria-expanded", abrir) }
+    document.addEventListener("click", e => { const p = document.getElementById("pop"); if (p && !p.hidden && !e.target.closest("#pop")) { p.hidden = true; document.getElementById("mb").setAttribute("aria-expanded", "false") } });
+    document.addEventListener("keydown", e => { const p = document.getElementById("pop"); if (e.key == "Escape" && p && !p.hidden) { p.hidden = true; const b = document.getElementById("mb"); b.setAttribute("aria-expanded", "false"); b.focus() } });
     // passagem secreta: 3 cliques seguidos em "Cardápio" no cabeçalho abrem o painel
     let SCn = 0, SCt; function sc() { SCn++; clearTimeout(SCt); SCt = setTimeout(() => { SCn = 0 }, 1000); if (SCn >= 3) { SCn = 0; location.href = "painel.html" } }
     let Z = 1; function zm(d) { Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z) }
