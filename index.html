@@ -218,6 +218,20 @@
     .pop button b{min-width:26px;font-weight:800}
     @media(hover:hover){.pop button:hover{background:var(--bg)}}
 
+    /* ===== Faixa Mais pedidos ===== */
+    .dst h3{margin:16px 0 8px}
+    .dsr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;margin:0 -12px;padding:2px 12px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .dsr::-webkit-scrollbar{display:none}
+    .dc{flex:none;width:168px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+    .dc img,.dph{display:flex;align-items:center;justify-content:center;width:100%;height:104px;border-radius:10px;object-fit:cover;background:var(--bg);font-size:40px}
+    .dc .nm{flex:none;font-size:14px;font-weight:700;line-height:1.25}
+    .dc .pf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+    .dc .pc{font-size:15px;font-weight:800}
+    #dst .st button{display:flex;align-items:center;justify-content:center;padding:0;background:var(--pri);color:#fff;font-size:22px;line-height:1}
+    @media(hover:hover){#dst .st button:hover{transform:scale(1.08)}#dst .st button:hover:active{transform:scale(.92)}}
+    #dst .st.sp{gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+    #dst .st.sp button{width:40px;height:40px;min-width:40px}
+    #dst .st.sp button:first-child{background:transparent;color:var(--pri)}
     /* ===== Folhas e modais ===== */
     .ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeIn .25s ease both}
     .ov.c{align-items:center;padding:16px}
@@ -378,13 +392,16 @@
     };
     // Card inteiro clicável: abre os detalhes (foto, observação). O "+" adiciona direto quando o item é simples.
     const row = (x, i) => `<div class="r" data-k="${x.k}" role="button" tabindex="0" aria-label="${E(x.n)}: ver detalhes" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" style="--i:${Math.min(i || 0, 10)}">${im(x, i)}<span class="tx">${x.dest ? `<small class="tag">🔥 Mais pedido</small>` : ""}<span class="nm">${E(x.n)}</span>${x.d ? `<small class="ds">${E(x.d)}</small>` : ""}<div class="pf"><b class="pc">${x.v && Object.keys(x.v).length > 1 ? "a partir de " : ""}${R(x.p)}</b>${stp(x)}</div></span></div>`;
+    // Faixa "Mais pedidos": itens marcados como destaque, antes das categorias (some durante a busca)
+    const dc = x => `<div class="dc" role="button" tabindex="0" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" aria-label="${E(x.n)}: ver detalhes">${x.img ? `<img src="${E(tbu(x.img))}" alt="" width="152" height="104" loading="lazy" decoding="async">` : `<span class="dph" aria-hidden="true">${emj(x.c)}</span>`}<span class="nm">${E(x.n)}</span><div class="pf"><b class="pc">${x.v && Object.keys(x.v).length > 1 ? "a partir de " : ""}${R(x.p)}</b>${stp(x)}</div></div>`;
+    const dstH = () => { if (S.q.trim()) return ""; const a = ORD.flatMap(c => (C[c] || []).filter(x => x.dest)).slice(0, 10); return a.length ? `<section class="dst" aria-label="Mais pedidos"><h3>🔥 Mais pedidos</h3><div class="dsr">${a.map(dc).join("")}</div></section>` : "" };
     const grid = a => `<div class="cg">${a.map(row).join("")}</div>`;
     // Todas as categorias numa só rolagem; com busca, mostra só os itens encontrados
     const lista = () => {
       const q = nz(S.q.trim()); if (q) { const r = ORD.flatMap(c => C[c].filter(x => nz(x.n).includes(q) || nz(x.d).includes(q))); return r.length ? grid(r) : `<p class="mut">Nenhum item encontrado.</p>` }
       return ORD.map((c, i) => `<section class="cs" id="cat-${i}" data-c="${E(c)}"><h3>${E(c)}</h3>${(C[c] || []).length ? grid(C[c]) : `<p class="mut">Sem itens no momento.</p>`}</section>`).join("")
     };
-    function rq() { const l = document.getElementById("lista"); l.innerHTML = lista(); l.classList.add("an") }
+    function rq() { const l = document.getElementById("lista"); l.innerHTML = lista(); l.classList.add("an"); const d = document.getElementById("dst"); if (d) d.innerHTML = dstH() }
     // Marca a aba ativa sem redesenhar a página e centraliza a aba na barra
     function setCat(c) {
       if (S.cat === c) return; S.cat = c; const tb = document.querySelector(".tabs"); if (!tb) return;
@@ -412,9 +429,13 @@
     const hdr = () => `<div class="cap"${CFG.capa_url ? ` style="background-image:url(${E(CFG.capa_url)})"` : ""}><div class="gl"><span class="gc">🛵 Delivery ${E(S.tempo.delivery)}</span><span class="gc">🏪 Retirada ${E(S.tempo.retirada)}</span><span class="gc">💰 Mínimo ${R(S.min)}</span></div></div><div class="lj">${CFG.logo_url ? `<img class="lg" src="${E(CFG.logo_url)}" alt="Logo" width="72" height="72" decoding="async">` : `<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open ? " pg" : ""}">${S.open ? "Aberta" : "Fechada"}</span></h1></div></div>${me() ? `<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome || "")}! Seu cashback: <b>${R(me().saldo)}</b></div>` : ""}`;
     const ST = { recebido: "Recebido", preparo: "Em preparo", saiu: "Saiu para entrega", concluido: "Concluído" };
     const TK = () => { try { return JSON.parse(localStorage.getItem("dfm_t") || "[]") } catch (e) { return [] } };
+    // Aviso de cancelado: o cliente pode dispensar (✕) e ele some sozinho 2 horas depois de ser visto
+    const CXK = "dfm_cx", cxg = () => { try { return JSON.parse(localStorage.getItem(CXK) || "{}") || {} } catch (e) { return {} } };
+    function cxs(m) { try { localStorage.setItem(CXK, JSON.stringify(m)) } catch (e) { } }
+    function cxd(t) { const m = cxg(); m[t] = -1; cxs(m); const e = document.getElementById("trk"); if (e) e.innerHTML = trkH() }
     const trkH = () => TK().slice(-2).reverse().map(t => {
       const o = S.trk[t.t];
-      if (!o || o.status === "concluido") return ""; ""; const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status), c = o.status == "cancelado"; return `<div class="box" style="margin:0 0 10px"><b>Pedido #${o.numero}</b> · ${c ? `<span style="color:var(--pri)">Cancelado${o.motivo ? ": " + E(o.motivo) : ""}</span>` : (o.status == "saiu" && r ? "Pronto para retirada" : ST[o.status])}${c ? "" : `<div class="tl">${L.map((s, j) => `<span class="${j <= i ? "on" : ""}">${s == "saiu" && r ? "Pronto" : ST[s].replace("Saiu para entrega", "Saiu")}</span>`).join("")}</div>`}</div>`
+      if (!o || o.status === "concluido") return ""; const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status), c = o.status == "cancelado"; if (c) { const m = cxg(); if (m[t.t] == -1 || (m[t.t] && Date.now() - m[t.t] > 72e5)) return "" } return `<div class="box" style="margin:0 0 10px">${c ? `<button class="x" style="float:right;min-width:44px;min-height:44px;margin:-14px -10px 0 0" onclick="cxd('${t.t}')" aria-label="Dispensar aviso">✕</button>` : ""}<b>Pedido #${o.numero}</b> · ${c ? `<span style="color:var(--pri)">Cancelado${o.motivo ? ": " + E(o.motivo) : ""}</span>` : (o.status == "saiu" && r ? "Pronto para retirada" : ST[o.status])}${c ? "" : `<div class="tl">${L.map((s, j) => `<span class="${j <= i ? "on" : ""}">${s == "saiu" && r ? "Pronto" : ST[s].replace("Saiu para entrega", "Saiu")}</span>`).join("")}</div>`}</div>`
     }).join("");
     // ===== Sacola salva (24h). Guarda ids (produto/opção/complemento), não índices, para sobreviver a mudanças no cardápio =====
     const BK = "dfm_bag", BTTL = 864e5;
@@ -437,7 +458,7 @@
         })
       } catch (e) { }
     }
-    async function trkPoll() { for (const t of TK().slice(-3)) { const r = await sb.rpc("acompanhar_pedido", { p_token: t.t }); if (r.data) S.trk[t.t] = r.data } const e = document.getElementById("trk"); if (e) e.innerHTML = trkH() }
+    async function trkPoll() { for (const t of TK().slice(-3)) { const r = await sb.rpc("acompanhar_pedido", { p_token: t.t }); if (r.data) { S.trk[t.t] = r.data; if (r.data.status == "cancelado") { const m = cxg(); if (!m[t.t]) { m[t.t] = Date.now(); cxs(m) } } } } const e = document.getElementById("trk"); if (e) e.innerHTML = trkH() }
     const bag = () => S.lines.map((l, i) => { const n = E(ln(l)); return `<div class="r it"><div><span class="tx">${n}</span><button class="x" onclick="rm(${i})" aria-label="Remover ${n}">✕</button></div><div><span class="st"><button onclick="lq(${i},-1)" ${l.q <= 1 ? "disabled" : ""} aria-label="Diminuir quantidade de ${n}">−</button><i>${l.q}</i><button onclick="lq(${i},1)" ${l.q >= 99 ? "disabled" : ""} aria-label="Aumentar quantidade de ${n}">+</button></span><b>${R(lp(l) * l.q)}</b></div></div>` }).join("");
     function lq(i, d) { const l = S.lines[i]; l.q = Math.max(1, Math.min(99, l.q + d)); S.lm = ""; render() }
     function rm(i) { S.lines.splice(i, 1); S.lm = ""; if (!S.lines.length) { S.ck = 0; S.bg = 0 } render() }
@@ -545,7 +566,7 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       await trkPoll(); render(); scrollTo(0, 0)
     }
     function vC() {
-      let h = hdr() + (S.open ? "" : `<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`) + `<div id="trk">${trkH()}</div>` + (S.msg ? `<div class="ok">${E(S.msg)}${S.last && CFG.loja_whatsapp ? `<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}</div>` : "") + "<h2>Faça seu pedido</h2>" + `<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">` + tabs() + `<div class="lay"><div class="lm"><div id="lista">${lista()}</div></div><aside class="side" aria-label="Sua sacola">${sideH()}</aside></div>`;
+      let h = hdr() + (S.open ? "" : `<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`) + `<div id="trk">${trkH()}</div>` + (S.msg ? `<div class="ok">${E(S.msg)}${S.last && CFG.loja_whatsapp ? `<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}</div>` : "") + "<h2>Faça seu pedido</h2>" + `<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">` + `<div id="dst">${dstH()}</div>` + tabs() + `<div class="lay"><div class="lm"><div id="lista">${lista()}</div></div><aside class="side" aria-label="Sua sacola">${sideH()}</aside></div>`;
       const mn = S.min - tot();
       if (cnt()) h += `<div class="bar"><button class="cart" onclick="S.bg=1;render()" aria-label="Ver sacola"><span class="cn">🛒<i>${cnt()}</i></span><span><b>${R(tot())}</b><small>${cnt() == 1 ? "1 item" : cnt() + " itens"}${!S.open ? " · loja fechada" : mn > 0 ? " · faltam " + R(mn) + " p/ o mínimo" : ""}</small></span></button><button class="go" onclick="S.bg=1;render()">Ver sacola</button></div>`;
       return h + (S.sh ? sheet() : "") + (S.bg && !S.ck ? bagV() : "") + (S.ck ? ck() : "")
