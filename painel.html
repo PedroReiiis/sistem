@@ -630,8 +630,36 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             rows.forEach(o => { const k = dg(o.telefone) || o.nome; const c = m[k] || (m[k] = { nome: o.nome, tel: o.telefone, qtd: 0, total: 0 }); c.qtd++; c.total += +o.total || 0; c.nome = o.nome });
             return Object.values(m).sort((a, b) => b.total - a.total).slice(0, 10)
         }
-        async function loadRel() { const n = new Date(), ini = REL == "hoje" ? new Date(n.getFullYear(), n.getMonth(), n.getDate()) : REL == "7d" ? new Date(n - 6048e5) : REL == "30d" ? new Date(n - 2592e6) : new Date(2000, 0, 1); const r = await sb.rpc("relatorio", { p_ini: ini.toISOString(), p_fim: new Date(Date.now() + 864e5).toISOString() }); if (r.error) tst("Erro: " + r.error.message); REP = r.data; TOPC = await loadTop(ini, new Date(Date.now() + 864e5)); render() }
-        function vR() { const x = REP || { pedidos: 0, total: 0, ticket_medio: 0, cancelados: 0, por_pagamento: [], mais_vendidos: [] }; return `<div class="seg">${[["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "Tudo"]].map(([k, t]) => `<button class="${REL == k ? "on" : ""}" onclick="REL='${k}';loadRel()">${t}</button>`).join("")}</div><div class="kpis"><div class="kpi"><i>🧾</i><small>Pedidos</small><b>${x.pedidos}</b></div><div class="kpi ok"><i>💰</i><small>Vendas</small><b>${R(x.total)}</b></div><div class="kpi"><i>📈</i><small>Ticket médio</small><b>${R(x.ticket_medio)}</b></div><div class="kpi"><i>✖️</i><small>Cancelados</small><b>${x.cancelados}</b></div></div><div class="two"><div class="box"><h3 class="ct">Por forma de pagamento</h3>${x.por_pagamento.map(p => `<div class="r"><span class="tx">${E(PAG[p.forma] || p.forma)} (${p.qtd})</span><b>${R(p.total)}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div><div class="box"><h3 class="ct">Mais vendidos</h3>${x.mais_vendidos.map((p, i) => `<div class="r"><span class="tx">${i + 1}. ${E(p.nome)}</span><b>${p.qtd}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div></div><div class="box"><h3 class="ct">Clientes que mais compraram</h3>${TOPC === null ? "<small>Não foi possível carregar os clientes.</small>" : TOPC.map((c, i) => `<div class="r"><span class="tx">${i + 1}. <b>${E(c.nome)}</b><br><small>${E(c.tel || "")} · ${c.qtd} ${c.qtd == 1 ? "pedido" : "pedidos"}</small></span><b>${R(c.total)}</b></div>`).join("") || "<small>Sem vendas no período.</small>"}</div>` }
+        // ---------- relatorios: categorias na lateral; o periodo so aparece depois de escolher uma
+        let RSEC = null, RLD = 0, RTK = 0;
+        const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["cli", "👥", "Clientes"]];
+        function rsel(k) { RSEC = k; loadRel() }
+        function rback() { RSEC = null; render() }
+        async function loadRel() {
+            if (!RSEC) return render();
+            const n = new Date(), ini = REL == "hoje" ? new Date(n.getFullYear(), n.getMonth(), n.getDate()) : REL == "7d" ? new Date(n - 6048e5) : REL == "30d" ? new Date(n - 2592e6) : new Date(2000, 0, 1), fim = new Date(Date.now() + 864e5), tk = ++RTK;
+            RLD = 1; render();
+            if (RSEC == "cli") { const t = await loadTop(ini, fim); if (tk != RTK) return; TOPC = t }
+            else { const r = await sb.rpc("relatorio", { p_ini: ini.toISOString(), p_fim: fim.toISOString() }); if (tk != RTK) return; if (r.error) tst("Erro: " + r.error.message); REP = r.data }
+            RLD = 0; render()
+        }
+        function vR() {
+            const x = REP || { pedidos: 0, total: 0, ticket_medio: 0, cancelados: 0, por_pagamento: [], mais_vendidos: [] }, vazio = "<small>Sem vendas no período.</small>";
+            const lista = RSECS.map(([k, ic, t]) => `<div class="cit${RSEC == k ? " on" : ""}" onclick="rsel('${k}')"><span class="nm">${ic} ${t}</span></div>`).join("");
+            let body;
+            if (!RSEC) body = `<div class="vz"><h3>Escolha um relatório</h3><small>Toque em uma opção ao lado para ver os números.</small></div>`;
+            else {
+                const tit = RSECS.find(s => s[0] == RSEC)[2], per = `<div class="seg">${[["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "Tudo"]].map(([k, t]) => `<button class="${REL == k ? "on" : ""}" onclick="REL='${k}';loadRel()">${t}</button>`).join("")}</div>`;
+                let c;
+                if (RLD) c = "<small>Carregando…</small>";
+                else if (RSEC == "res") c = `<div class="kpis"><div class="kpi"><i>🧾</i><small>Pedidos</small><b>${x.pedidos}</b></div><div class="kpi ok"><i>💰</i><small>Vendas</small><b>${R(x.total)}</b></div><div class="kpi"><i>📈</i><small>Ticket médio</small><b>${R(x.ticket_medio)}</b></div><div class="kpi"><i>✖️</i><small>Cancelados</small><b>${x.cancelados}</b></div></div>`;
+                else if (RSEC == "mv") c = x.mais_vendidos.map((p, i) => `<div class="r"><span class="tx">${i + 1}. ${E(p.nome)}</span><b>${p.qtd}</b></div>`).join("") || vazio;
+                else if (RSEC == "pg") c = x.por_pagamento.map(p => `<div class="r"><span class="tx">${E(PAG[p.forma] || p.forma)} (${p.qtd})</span><b>${R(p.total)}</b></div>`).join("") || vazio;
+                else c = TOPC === null ? "<small>Não foi possível carregar os clientes.</small>" : TOPC.map((c, i) => `<div class="r"><span class="tx">${i + 1}. <b>${E(c.nome)}</b><br><small>${E(c.tel || "")} · ${c.qtd} ${c.qtd == 1 ? "pedido" : "pedidos"}</small></span><b>${R(c.total)}</b></div>`).join("") || vazio;
+                body = `<button class="b sm bk" onclick="rback()">← Relatórios</button><h3 class="ct" style="margin-top:0">${tit}</h3>${per}${c}`
+            }
+            return `<div class="mg${RSEC ? " has" : ""}"><aside class="mgl">${lista}</aside><section class="mgr">${body}</section></div>`
+        }
         // ---------- ajustes
         const hs = () => Array.isArray(D.cfg.horarios) && D.cfg.horarios.length == 7 ? D.cfg.horarios : DIA.map(() => ({ on: true, ini: "18:00", fim: "23:00" }));
         async function sh(i, k, v) { const a = hs().map(x => ({ ...x })); a[i][k] = v; await svb("config", 1, "horarios", a) }
@@ -655,7 +683,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
 </div>`}
         // ---------- tela
         const NV = [["p", "Pedidos"], ["m", "Cardápio"], ["g", "Complementos"], ["r", "Relatórios"]], TT = { p: "Pedidos", m: "Cardápio", g: "Complementos", r: "Relatórios", e: "Ajustes" };
-        function tab(k) { TAB = k; CF = ""; if (k == "r") return loadRel(); render(); scrollTo(0, 0) }
+        function tab(k) { TAB = k; CF = ""; if (k == "r" && RSEC) return loadRel(); render(); scrollTo(0, 0) }
         function render() {
             const y = scrollY, m0 = document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, n = D.ped.filter(o => o.status == "recebido").length;
             document.body.classList.toggle("in", !!U);
