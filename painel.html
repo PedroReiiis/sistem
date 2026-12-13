@@ -314,6 +314,16 @@
         @keyframes brilho{to{transform:translateX(100%)}}
         @media(max-width:1200px){.esq{grid-template-columns:repeat(2,1fr)}}
         @media(max-width:640px){.esq{grid-template-columns:1fr}}
+        /* Aviso "Salvo" junto do campo */
+        .salvo{position:fixed;z-index:70;padding:3px 10px;border-radius:99px;background:#16a34a;color:#fff;font-size:12px;font-weight:800;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:pin-s .2s ease-out}
+        .salvo.erro{background:#dc2626}
+        @keyframes pin-s{from{opacity:0;transform:translateY(4px)}}
+        /* Descrição em várias linhas */
+        .pb .tx textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;resize:vertical;overflow:hidden;line-height:1.4;font-family:inherit}
+        /* Setas e lixeira com área de clique maior */
+        .mv button{width:36px;height:36px;font-size:15px}
+        .pf .x{min-width:44px;min-height:44px;font-size:18px}
+        .pf .x:hover,.pf .x:focus-visible{background:#dc2626;color:#fff}
     </style>
 </head>
 
@@ -598,8 +608,24 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         function ctlH() { const f = !!D.cfg.fechada_manual; return pl(SOM, `🔔 Som: ${SOM ? "Ligado" : "Desligado"}`, "togSom()") + pl(AA, `⚡ Aceite Auto: ${AA ? "ON" : "OFF"}`, "togAA()") + `<span class="pw">${pl(AP, `🖨️ Auto-Imprimir: ${AP ? "ON" : "OFF"}`, "togAP()")}<button class="hp" title="${E(HELP)}" aria-label="Ajuda sobre impressão direta" onclick="tst(HELP)">?</button></span>` + pl(!f, f ? "🔴 Loja Fechada" : "🟢 Loja Aberta", `svb('config',1,'fechada_manual',${!f})`) }
         function vP() { const cx = D.ped.filter(o => o.status == "cancelado" && !isArq(o)); return `<div class="cols">${STS.map(([s, t, k]) => { const l = D.ped.filter(o => o.status == s && !isArq(o)); return `<div class="col ${k}"><h4>${t}<span>${l.length}</span></h4>${l.map(card).join("") || "<small>Nenhum pedido.</small>"}</div>` }).join("")}</div>${cx.length ? `<h3>Cancelados (${cx.length})</h3><div class="cols">${cx.map(card).join("")}</div>` : ""}` }
         // ---------- edicao generica
-        async function sv(t, id, col, el, ty) { let v = el.value; if (ty == "n") v = +v || 0; else if (ty == "f") { v = parseFloat(String(v).replace(",", ".")); if (isNaN(v)) v = null } else v = v.trim(); await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf() }
-        async function svb(t, id, col, v) { await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf() }
+        let ULT = null;
+        document.addEventListener("change", e => { ULT = e.target.getAttribute("onchange") }, true);
+        const campo = k => k && [...document.querySelectorAll("[onchange]")].find(e => e.getAttribute("onchange") === k);
+        function salvo(erro) {
+            const el = campo(ULT), d = document.createElement("div"); ULT = null;
+            d.className = "salvo" + (erro ? " erro" : ""); d.setAttribute("role", "status"); d.textContent = erro ? "Não salvou" : "Salvo ✓";
+            document.querySelectorAll(".salvo").forEach(e => e.remove()); document.body.appendChild(d);
+            // interruptor e foto ficam escondidos ou pequenos: usa o rótulo como referência
+            const r = el && (el.type == "checkbox" || el.type == "file" ? el.closest("label") || el : el).getBoundingClientRect();
+            if (r && r.width && r.bottom > 0 && r.top < innerHeight) { d.style.left = Math.max(8, r.right - d.offsetWidth - 6) + "px"; d.style.top = Math.max(8, r.top - 10) + "px" }
+            else { d.style.right = "16px"; d.style.bottom = "16px" }
+            setTimeout(() => d.remove(), erro ? 5000 : 1800)
+        }
+        addEventListener("unhandledrejection", () => { if (ULT) salvo(true) });
+        const cresce = () => document.querySelectorAll(".pb textarea").forEach(t => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px" });
+        document.addEventListener("input", e => { if (e.target.matches(".pb textarea")) cresce() });
+        async function sv(t, id, col, el, ty) { let v = el.value; if (ty == "n") v = +v || 0; else if (ty == "f") { v = parseFloat(String(v).replace(",", ".")); if (isNaN(v)) v = null } else v = v.trim(); await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf(); salvo() }
+        async function svb(t, id, col, v) { await ok(sb.from(t).update({ [col]: v }).eq("id", id)); await rf(); salvo() }
         const fi = (t, id, col, val, ty) => `<input ${ty == "n" || ty == "f" ? 'type="number" step="any"' : ""} value="${E(val ?? "")}" style="margin:0" onchange="sv('${t}',${id},'${col}',this,'${ty || "t"}')">`;
         async function del(t, id, k) { const key = t + id; if (CF !== key) { CF = key; render(); return } CF = ""; await ok(sb.from(t).delete().eq(k || "id", id)); await rf() }
         const dl = (t, id) => CF == t + id ? "Confirmar?" : "🗑";
@@ -608,8 +634,8 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         const mx = l => Math.max(0, ...l.map(x => x.ordem || 0));
         async function addP(cid) { await ok(sb.from("produtos").insert({ categoria_id: cid, nome: "Novo item", preco: 0, ativo: false, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 })); await rf() }
         async function addC() { const n = $("nc").value.replace(/["'`<>\\]/g, "").trim(); if (!n) return; await ok(sb.from("categorias").insert({ nome: n, ordem: mx(D.cat) + 1 })); await rf() }
-        async function mvTo(id, cid) { await ok(sb.from("produtos").update({ categoria_id: +cid, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 }).eq("id", id)); await rf() }
-        async function svo(id, pid, el) { await ok(sb.from("produto_opcoes").update({ preco: +el.value || 0 }).eq("id", id)); await loadCfg(); const m = Math.min(...D.op.filter(o => o.produto_id == pid).map(o => +o.preco)); await svb("produtos", pid, "preco", m) }
+        async function mvTo(id, cid) { await ok(sb.from("produtos").update({ categoria_id: +cid, ordem: mx(D.pro.filter(p => p.categoria_id == cid)) + 1 }).eq("id", id)); await rf(); salvo() }
+        async function svo(id, pid, el) { await ok(sb.from("produto_opcoes").update({ preco: +el.value || 0 }).eq("id", id)); await loadCfg(); const m = Math.min(...D.op.filter(o => o.produto_id == pid).map(o => +o.preco)); await svb("produtos", pid, "preco", m); salvo() }
         function resize(file, max, type) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const g = new Image(); g.onload = () => { const k = Math.min(1, max / Math.max(g.width, g.height)), c = document.createElement("canvas"); c.width = Math.round(g.width * k); c.height = Math.round(g.height * k); c.getContext("2d").drawImage(g, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error("imagem")), type, .85) }; g.onerror = () => rej(new Error("imagem inválida")); g.src = r.result }; r.readAsDataURL(file) }) }
         async function up(path, file, max, type) { const b = await resize(file, max, type); const r = await sb.storage.from("deufome").upload(path, b, { upsert: true, contentType: type, cacheControl: "3600" }); if (r.error) { tst("Erro no envio da foto: " + r.error.message); throw r.error } return sb.storage.from("deufome").getPublicUrl(path).data.publicUrl + "?v=" + Date.now() }
         async function foto(id, el) { const f = el.files[0]; if (!f) return; await svb("produtos", id, "foto_url", await up("produtos/" + id + ".jpg", f, 800, "image/jpeg")) }
@@ -632,14 +658,14 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             if (!ps.length) return `<div class="vz"><h3>Ops! Parece que ainda não há nada por aqui</h3><small>Que tal começar agora? Clique no botão abaixo para adicionar um item.</small><br><br><button class="b p sm" onclick="addP(${c.id})">+ Adicionar item</button></div>`;
             return ps.map((p, pi) => ({ p, pi })).filter(x => !q || edNz(x.p.nome).includes(q)).map(({ p, pi }) => {
                 const os = D.op.filter(o => o.produto_id == p.id);
-                return `<div class="r pr${c.ativa ? "" : " off"}"><label class="ph up" title="Alterar foto">${thumb(p)}<span class="hv">Alterar foto</span><input type="file" accept="image/*" hidden onchange="foto(${p.id},this)"></label><div class="pb"><div class="tx">${fi("produtos", p.id, "nome", p.nome)}<input value="${E(p.descricao || "")}" placeholder="Descrição" onchange="sv('produtos',${p.id},'descricao',this,'t')"></div><div class="pp">${os.length ? os.map(o => `<span class="pfx"><small>${E(o.nome[0])} R$</small><input type="number" step="0.5" value="${o.preco}" onchange="svo(${o.id},${p.id},this)"></span>`).join("") : `<span class="pfx"><small>R$</small><input type="number" step="0.5" value="${p.preco}" onchange="sv('produtos',${p.id},'preco',this,'n')"></span>`}</div><div class="pf"><label><input type="checkbox" ${p.ativo ? "checked" : ""} onchange="svb('produtos',${p.id},'ativo',this.checked)">Ativo</label><label><input type="checkbox" ${p.destaque ? "checked" : ""} onchange="svb('produtos',${p.id},'destaque',this.checked)">Destaque</label><select onchange="mvTo(${p.id},this.value)" aria-label="Mover para outra categoria">${D.cat.map(c2 => `<option value="${c2.id}"${c2.id == c.id ? " selected" : ""}>${E(c2.nome)}</option>`).join("")}</select><span class="mv"><button onclick="mvP(${c.id},${pi},-1)" aria-label="Subir">↑</button><button onclick="mvP(${c.id},${pi},1)" aria-label="Descer">↓</button></span><button class="x" onclick="del('produtos',${p.id})">${dl("produtos", p.id)}</button></div></div></div>`
+                return `<div class="r pr${c.ativa ? "" : " off"}"><label class="ph up" title="Alterar foto">${thumb(p)}<span class="hv">Alterar foto</span><input type="file" accept="image/*" hidden onchange="foto(${p.id},this)"></label><div class="pb"><div class="tx">${fi("produtos", p.id, "nome", p.nome)}<textarea rows="2" placeholder="Descrição" onchange="sv('produtos',${p.id},'descricao',this,'t')">${E(p.descricao || "")}</textarea></div><div class="pp">${os.length ? os.map(o => `<span class="pfx"><small>${E(o.nome[0])} R$</small><input type="number" step="0.5" value="${o.preco}" onchange="svo(${o.id},${p.id},this)"></span>`).join("") : `<span class="pfx"><small>R$</small><input type="number" step="0.5" value="${p.preco}" onchange="sv('produtos',${p.id},'preco',this,'n')"></span>`}</div><div class="pf"><label><input type="checkbox" ${p.ativo ? "checked" : ""} onchange="svb('produtos',${p.id},'ativo',this.checked)">Ativo</label><label><input type="checkbox" ${p.destaque ? "checked" : ""} onchange="svb('produtos',${p.id},'destaque',this.checked)">Destaque</label><select onchange="mvTo(${p.id},this.value)" aria-label="Mover para outra categoria">${D.cat.map(c2 => `<option value="${c2.id}"${c2.id == c.id ? " selected" : ""}>${E(c2.nome)}</option>`).join("")}</select><span class="mv"><button onclick="mvP(${c.id},${pi},-1)" aria-label="Subir">↑</button><button onclick="mvP(${c.id},${pi},1)" aria-label="Descer">↓</button></span><button class="x" onclick="del('produtos',${p.id})">${dl("produtos", p.id)}</button></div></div></div>`
             }).join("") || "<small>Nenhum item encontrado.</small>"
         };
         const detH = c => {
             const ps = D.pro.filter(p => p.categoria_id == c.id);
             return `<button class="b sm bk" onclick="backCat()">← Categorias</button>
 <div class="ch">${fi("categorias", c.id, "nome", c.nome)}<label><input type="checkbox" ${c.ativa ? "" : "checked"} onchange="svb('categorias',${c.id},'ativa',!this.checked)">Pausada</label><label><input type="checkbox" ${c.gera_cashback ? "checked" : ""} onchange="svb('categorias',${c.id},'gera_cashback',this.checked)">Cashback</label>${ps.length ? "" : `<button class="x" onclick="del('categorias',${c.id})">${dl("categorias", c.id)}</button>`}</div>
-<div class="isr"><input placeholder="Pesquisar item" value="${E(IQ)}" oninput="IQ=this.value;$('il').innerHTML=itH(${c.id})"><button class="b p sm" onclick="addP(${c.id})">+ Adicionar item</button></div>
+<div class="isr"><input placeholder="Pesquisar item" value="${E(IQ)}" oninput="IQ=this.value;$('il').innerHTML=itH(${c.id});cresce()"><button class="b p sm" onclick="addP(${c.id})">+ Adicionar item</button></div>
 <div id="il">${itH(c.id)}</div>`
         };
         function vM() {
@@ -734,6 +760,8 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         }
         function render() {
             const antes = cartoes(), nums = contas();
+            const ml = document.querySelector(".mgl"), mlt = ml ? ml.scrollTop : 0, fa = document.activeElement, fk = fa && fa.matches("input,textarea,select") && fa.getAttribute("onchange");
+            const fv = fk && fa.type != "file" && fa.type != "checkbox" ? fa.value : null, sujo = fv !== null && fa.tagName != "SELECT" && fv !== fa.defaultValue;
             const y = scrollY, m0 = document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, n = D.ped.filter(o => o.status == "recebido").length;
             document.body.classList.toggle("in", !!U);
             $("nav").innerHTML = U ? NV.map(([k, t]) => `<button class="${TAB == k ? "on" : ""}" onclick="tab('${k}')">${t}${k == "p" && n ? ` <em>${n}</em>` : ""}</button>`).join("") + `<div class="sp"></div><a class="nl" href="motoboy.html" target="_blank" rel="noopener">🛵 Tela Motoboy</a><button class="${TAB == "e" ? "on" : ""}" onclick="tab('e')">Ajustes</button><button onclick="sair()">Sair</button>` : "";
@@ -742,6 +770,12 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             $("app").innerHTML = U ? ({ p: vP, m: vM, g: vG, r: vR, e: vE })[TAB]() + mod() : loginH();
             for (const id in BUSY) { const c = document.querySelector(`.card[data-id="${id}"]`); if (!c) continue; c.querySelectorAll(".ac button").forEach(b => { b.disabled = true; if (b.dataset.a == BUSY[id]) b.textContent = "Salvando…" }) }
             scrollTo(0, y); const m1 = document.querySelector(".sh"); if (m1) m1.scrollTop = st0; document.title = (U && n ? "(" + n + ") " : "") + "Painel da loja"; anima(antes, nums)
+            cresce(); const ml2 = document.querySelector(".mgl"); if (ml2) ml2.scrollTop = mlt;
+            const f2 = campo(fk); if (f2) {
+                f2.focus({ preventScroll: true });
+                // texto digitado e ainda não salvo sobrevive ao redesenho e é salvo ao sair do campo
+                if (sujo) { f2.value = fv; let mudou = false; f2.addEventListener("change", () => mudou = true, { once: true }); f2.addEventListener("blur", () => { if (!mudou && f2.isConnected && f2.value !== f2.defaultValue) f2.dispatchEvent(new Event("change")) }, { once: true }) }
+            }
         }
         let Z = 1; function zm(d) { Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z) }
         function ct() { const r = document.documentElement; r.dataset.c = r.dataset.c == "1" ? "0" : "1" }
