@@ -1884,6 +1884,65 @@
       }
     }
 
+    /* Botão ocupado: localizando / enviando */
+    button[aria-busy="true"],
+    button[aria-busy="true"]:disabled {
+      opacity: 1;
+      cursor: progress
+    }
+
+    button[aria-busy="true"]::before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-right: 8px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      vertical-align: -2px;
+      animation: spin .7s linear infinite
+    }
+
+    .loc[aria-busy="true"]::before {
+      margin: 0
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(1turn)
+      }
+    }
+
+    /* Menu Aa nasce do botão */
+    .pop {
+      transform-origin: calc(100% - 22px) -32px;
+      animation: fromBtn .24s var(--ease) both
+    }
+
+    @keyframes fromBtn {
+      from {
+        opacity: 0;
+        transform: scale(.2)
+      }
+    }
+
+    /* Selo "Mais pedido": único elemento âmbar da lista */
+    #lista .tag {
+      background: #ffc233
+    }
+
+    .side h3 {
+      width: fit-content;
+      transform-origin: left bottom
+    }
+
+    /* Área de toque do "Alterar" */
+    .r .x {
+      min-width: 44px;
+      min-height: 44px
+    }
+
     @media(prefers-reduced-motion:reduce) {
 
       *,
@@ -2021,7 +2080,7 @@
       const q = nz(S.q.trim()); if (q) { const r = ORD.flatMap(c => C[c].filter(x => nz(x.n).includes(q) || nz(x.d).includes(q))); return r.length ? grid(r) : `<p class="mut">Nenhum item encontrado.</p>` }
       return ORD.map((c, i) => `<section class="cs" id="cat-${i}" data-c="${E(c)}"><h3>${E(c)}</h3>${(C[c] || []).length ? grid(C[c]) : `<p class="mut">Sem itens no momento.</p>`}</section>`).join("")
     };
-    function rq() { const l = document.getElementById("lista"); l.innerHTML = lista(); l.classList.add("an"); const d = document.getElementById("dst"); if (d) d.innerHTML = dstH() }
+    function rq() { const l = document.getElementById("lista"); l.classList.remove("an"); l.innerHTML = lista(); const d = document.getElementById("dst"); if (d) d.innerHTML = dstH() }
     // Marca a aba ativa sem redesenhar a página e centraliza a aba na barra
     function setCat(c) {
       if (S.cat === c) return; S.cat = c; const tb = document.querySelector(".tabs"); if (!tb) return;
@@ -2114,15 +2173,33 @@
     }
     // bolinha que voa do botão até a sacola
     function fly(r0) {
-      if (RM()) return; const t = matchMedia("(min-width:1000px)").matches ? document.querySelector(".side h3") : document.querySelector(".cart .cn");
-      const r1 = t ? t.getBoundingClientRect() : { left: 24, top: innerHeight - 40, width: 0, height: 0 }, d = document.createElement("div"); d.className = "fly";
-      const x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2; d.style.left = x0 - 7 + "px"; d.style.top = y0 - 7 + "px"; document.body.appendChild(d);
-      d.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${r1.left + r1.width / 2 - x0}px,${r1.top + r1.height / 2 - y0}px) scale(.4)`, opacity: .35 }], { duration: 520, easing: "cubic-bezier(.5,0,.2,1)" }).onfinish = () => d.remove();
+      if (RM()) return; const wide = matchMedia("(min-width:1000px)").matches, sel = wide ? ".side h3" : ".cart .cn", t = document.querySelector(sel), bar = document.querySelector(".bar");
+      // o impacto é quem anima a sacola: tira o pulso imediato
+      if (bar) bar.classList.remove("pls");
+      const r1 = t ? t.getBoundingClientRect() : { left: 24, top: innerHeight - 40, width: 0, height: 0 };
+      // no 1º item a barra ainda está subindo: mira na posição final dela
+      const sobe = !wide && bar ? new DOMMatrix(getComputedStyle(bar).transform).m42 * Z : 0;
+      const d = document.createElement("div"); d.className = "fly";
+      const x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2, dx = r1.left + r1.width / 2 - x0, dy = r1.top + r1.height / 2 - sobe - y0;
+      d.style.left = x0 - 7 + "px"; d.style.top = y0 - 7 + "px"; document.body.appendChild(d);
+      const pos = (x, y, e) => `translate(${x}px,${y}px) scale(${e})`;
+      // recuo (antecipação), depois arco (curva de Bézier) até a sacola
+      const bx = -Math.sign(dx) * 12, by = -10, cx = dx * .35, cy = Math.min(0, dy) - 110, q = [{ transform: pos(0, 0, 1), offset: 0, easing: "ease-out" }];
+      for (let i = 0; i <= 12; i++) { const u = i / 12, p = u * u * (1.6 - .6 * u), v = 1 - p; q.push({ transform: pos(v * v * bx + 2 * v * p * cx + p * p * dx, v * v * by + 2 * v * p * cy + p * p * dy, 1.5 - p * .9), offset: .2 + u * .8 }) }
+      d.animate(q, { duration: 650 }).onfinish = () => { d.remove(); hit(sel) };
       try { navigator.vibrate && navigator.vibrate(10) } catch (e) { }
     }
+    // chegada: a sacola amassa e estica, e o contador dá um pulo exagerado
+    function hit(sel) {
+      const t = document.querySelector(sel); if (!t) return;
+      const k = (x, y) => ({ transform: `scale(${x},${y})` });
+      t.animate([k(1, 1), k(1.35, .65), k(.8, 1.25), k(1.1, .92), k(1, 1)], { duration: 420, easing: "ease-out" });
+      const n = t.querySelector("i"); if (n) n.animate([k(1, 1), k(1.9, 1.9), k(.85, .85), k(1, 1)], { duration: 460, easing: "ease-out" })
+    }
     function loc() {
-      S.lok = 0; if (!navigator.geolocation) { S.lm = "Seu navegador não permite localização. Sem problema: preencha o bairro manualmente."; return render() }
-      navigator.geolocation.getCurrentPosition(p => { S.f.loc = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6); S.lm = ""; S.lok = 1; render() }, () => { S.lm = "Não conseguimos sua localização. Sem problema: preencha o bairro manualmente."; render() }, { enableHighAccuracy: true, timeout: 10000 })
+      if (S.locating) return; S.lok = 0; if (!navigator.geolocation) { S.lm = "Seu navegador não permite localização. Sem problema: preencha o bairro manualmente."; return render() }
+      S.locating = 1; S.lm = ""; render();
+      navigator.geolocation.getCurrentPosition(p => { S.locating = 0; S.f.loc = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6); S.lm = ""; S.lok = 1; render() }, () => { S.locating = 0; S.lm = "Não conseguimos sua localização. Sem problema: preencha o bairro manualmente."; render() }, { enableHighAccuracy: true, timeout: 10000 })
     }
     function cpk() { const k = CFG.pix_chave; if (!k) { S.lm = "A chave PIX ainda não foi cadastrada. Peça à loja."; return render() } try { navigator.clipboard.writeText(k).then(() => { S.lm = ""; S.cpd = 1; render(); setTimeout(() => { S.cpd = 0; if (S.ck) render() }, 2500) }, () => { S.lm = "Não deu para copiar. Copie a chave acima."; render() }) } catch (e) { S.lm = "Copie a chave acima."; render() } }
     const inp = (k, l, t = "text") => `<label>${l}</label><input type="${t}" value="${E(S.f[k])}" oninput="S.f.${k}=this.value">`;
@@ -2132,7 +2209,7 @@
     const stp3 = (n, d) => `<ol class="stp" aria-label="Etapas do pedido">${[d ? "Endereço" : "Retirada", "Pagamento", "Confirmar"].map((t, i) => `<li class="${i < n ? "dn" : i == n ? "on" : ""}"${i == n ? ' aria-current="step"' : ""}><b>${i < n ? "✓" : i + 1}</b><span>${t}</span></li>`).join("")}</ol>`;
     const dm = () => {
       const f = S.f, b = !!S.dv; return `<div class="ov c" onclick="if(event.target==this){S.ck=0;render()}"><div class="dm" role="dialog" aria-modal="true" aria-labelledby="dmt">${stp3(0, true)}<h3 id="dmt">Onde vamos entregar?</h3>
-<button class="loc" type="button" onclick="loc()">📍 Usar minha localização atual</button>
+<button class="loc" type="button" onclick="loc()" ${S.locating ? 'disabled aria-busy="true"' : ""}>${S.locating ? "Localizando…" : "📍 Usar minha localização atual"}</button>
 ${S.lok && f.loc ? `<div class="lpill" role="status">✅ Localização capturada com sucesso!</div>` : S.lm ? `<div class="lpill w" role="status">⚠️ ${E(S.lm)}</div>` : ""}
 <label for="dn">Nome</label><input id="dn" class="${b && !(f.nome || "").trim() ? "bad" : ""}" placeholder="Como podemos te chamar?" autocomplete="name" value="${E(f.nome)}" oninput="S.f.nome=this.value">
 <label for="dt">Telefone (WhatsApp)</label><input id="dt" class="${b && dg(f.tel).length < 10 ? "bad" : ""}" type="tel" inputmode="numeric" maxlength="15" placeholder="(65) 99999-9999" autocomplete="tel" value="${E(tm(f.tel))}" oninput="mk(this)">
@@ -2150,13 +2227,13 @@ ${S.dv ? `<div class="err" role="alert">${E(S.dv)}</div>` : ""}
       return `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw"><div class="ckb">${stp3(1, d)}<h3 style="margin-top:0">Resumo do pedido</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>
 <label style="display:block;margin-top:8px">Observações do pedido</label><textarea rows="2" placeholder="Ex.: mandar sachês" oninput="S.f.obs=this.value">${E(f.obs)}</textarea>
 <h4 style="margin:14px 0 6px">Como você quer receber?</h4><div class="seg"><button class="${d ? "on" : ""}" onclick="S.f.tipo='delivery';render()">Delivery</button><button class="${d ? "" : "on"}" onclick="S.f.tipo='retirada';render()">Retirada no balcão</button></div>
-${d ? `<div class="r" style="margin-top:12px;align-items:flex-start"><span class="tx"><b>${E(f.nome)}</b> · ${E(tm(f.tel))}<br><small>Bairro: ${E(f.bairro)}${f.loc ? " · 📍 localização anexada" : ""}</small></span><button class="x" onclick="S.f.dd=0;S.lm='';render()">Alterar</button></div>${f.loc ? "" : `<button class="loc" type="button" style="margin-top:8px" onclick="loc()">📍 Usar minha localização</button>`}` : `${inp("nome", "Nome")}${inp("tel", "WhatsApp com DDD", "tel").replace('<input ', '<input onchange="render()" ')}`}
+${d ? `<div class="r" style="margin-top:12px;align-items:flex-start"><span class="tx"><b>${E(f.nome)}</b> · ${E(tm(f.tel))}<br><small>Bairro: ${E(f.bairro)}${f.loc ? " · 📍 localização anexada" : ""}</small></span><button class="x" onclick="S.f.dd=0;S.lm='';render()">Alterar</button></div>${f.loc ? "" : `<button class="loc" type="button" style="margin-top:8px" onclick="loc()" ${S.locating ? 'disabled aria-busy="true"' : ""}>${S.locating ? "Localizando…" : "📍 Usar minha localização"}</button>`}` : `${inp("nome", "Nome")}${inp("tel", "WhatsApp com DDD", "tel").replace('<input ', '<input onchange="render()" ')}`}
 <h4 style="margin:14px 0 6px">Pagamento</h4><div class="seg">${["Pix", "Cartão na entrega", "Dinheiro"].map(o => `<button class="${f.pay == o ? "on" : ""}" onclick="S.f.pay='${o}';render()">${o}</button>`).join("")}</div>
 ${f.pay == "Pix" ? `<div class="pix"><b>💠 Pague com Pix</b><ol class="pxs"><li>Copie a chave abaixo</li><li>Pague ${d && fs != "ok" ? "o valor total do pedido" : "<b>" + R(T) + "</b>"} no app do seu banco</li><li>Toque em Confirmar pedido. A loja confere o pagamento.</li></ol>${CFG.pix_chave ? `<div class="pxk">${E(CFG.pix_chave)}</div><button class="b ${S.cpd ? "g" : "p"}" onclick="cpk()">${S.cpd ? "✔ Chave copiada" : "Copiar chave Pix"}</button>` : `<p>A chave Pix ainda não foi cadastrada. Peça à loja.</p>`}</div>` : ""}${f.pay == "Dinheiro" ? inp("troco", "Troco para quanto?", "number") : ""}
 ${bal() > 0 ? `<label style="display:block;margin-top:8px"><input type="checkbox" style="width:auto;margin:0 6px 0 0" ${f.usar ? "checked" : ""} onchange="S.f.usar=this.checked;render()">Usar meu cashback (${R(bal())})</label>` : ""}
 <div class="r" style="margin-top:12px"><span class="tx">${!d ? "Retirada no balcão" : fs == "fora" ? "Fora da área de entrega" : fs == "sem" ? "Taxa de entrega<br><small>Compartilhe sua localização para calcular</small>" : "Taxa de entrega" + (dist() != null ? " (" + dist().toFixed(1) + " km)" : "")}</span><b>${d && fs == "sem" ? "a calcular" : d && fs == "fora" ? "—" : R(tx)}</b></div>${ds ? `<div class="r"><span class="tx">Cashback usado</span><b>-${R(ds)}</b></div>` : ""}
 ${S.cb.on && earn() > 0 ? `<small>Você ganha ${R(earn())} de cashback neste pedido.</small>` : ""}</div><div class="ckf">${S.lm ? `<p class="er">${E(S.lm)}</p>` : ""}<div class="tt"><span><b>${d && fs != "ok" ? "Total parcial" : "Total"}</b>${d && fs != "ok" ? " <small>sem a taxa de entrega</small>" : ""}</span><b>${R(T)}</b></div>
-${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot() < S.min ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" ${S.busy ? "disabled" : ""} onclick="send()">Confirmar pedido${d && fs != "ok" ? "" : " · " + R(T)}</button>`}</div></div></div>`
+${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot() < S.min ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" ${S.busy ? 'disabled aria-busy="true"' : ""} onclick="send()">${S.busy ? "Enviando pedido…" : "Confirmar pedido" + (d && fs != "ok" ? "" : " · " + R(T))}</button>`}</div></div></div>`
     };
     const PG = { "Pix": "pix", "Cartão na entrega": "cartao", "Dinheiro": "dinheiro" };
     function wa(t, m) { let d = dg(t); if (d.length <= 11) d = "55" + d; window.open("https://wa.me/" + d + "?text=" + encodeURIComponent(m), "_blank") }
@@ -2174,7 +2251,7 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       const payload = { tipo: d ? "delivery" : "retirada", nome: f.nome, telefone: f.tel, endereco: d ? (f.end || (f.loc ? "Localização compartilhada" : "Informado apenas o bairro")) : null, numero_casa: d ? (f.num || "S/N") : null, bairro: d ? f.bairro : null, referencia: d ? (f.ref || null) : null, localizacao: d ? (f.loc || null) : null, observacao: f.obs || null, pagamento: PG[f.pay], troco: f.pay == "Dinheiro" && f.troco ? +f.troco : null, itens };
       if (f.usar && me()) { payload.usar_cashback = true; payload.cliente_token = S.cli.token }
       const resumo = ci().map(x => x.q + "x " + x.n);
-      S.busy = 1; S.lm = "Enviando…"; render();
+      S.busy = 1; S.lm = ""; render();
       const r = await sb.rpc("criar_pedido", { p: payload }); S.busy = 0;
       if (r.error) { S.lm = errMsg(r.error.message); return render() }
       const o = r.data; try { const a = TK(); a.push({ t: o.token, n: o.numero }); localStorage.setItem("dfm_t", JSON.stringify(a.slice(-10))) } catch (e) { }
