@@ -1943,6 +1943,74 @@
       min-height: 44px
     }
 
+    /* Pedido confirmado */
+    .done {
+      text-align: center
+    }
+
+    .done .b {
+      margin-top: 8px;
+      height: 46px
+    }
+
+    .done svg {
+      width: 84px;
+      height: 84px;
+      margin-bottom: 10px;
+      fill: none;
+      stroke: var(--ok);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .done:not(.seen) svg * {
+      stroke-dasharray: 1;
+      animation: draw .5s ease-out both
+    }
+
+    .done:not(.seen) svg path {
+      animation-delay: .4s
+    }
+
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 1
+      }
+
+      to {
+        stroke-dashoffset: 0
+      }
+    }
+
+    /* Números rolando */
+    [data-roll] {
+      display: inline-block
+    }
+
+    /* Aviso de mudança no pedido */
+    .toast {
+      position: fixed;
+      z-index: 50;
+      left: 12px;
+      right: 12px;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--ok);
+      color: #fff;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+      animation: pin .35s ease-out both
+    }
+
+    .toast.no {
+      background: #a8000f
+    }
+
     @media(prefers-reduced-motion:reduce) {
 
       *,
@@ -2066,8 +2134,8 @@
     const simple = x => !x.v && !gs(x).length, qtyK = k => S.lines.reduce((a, l) => a + (l.k == k ? l.q : 0), 0);
     const stp = x => {
       const n = qtyK(x.k), nm = E(x.n);
-      if (simple(x) && n > 0) return `<span class="st sp"><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},-1,this)" aria-label="Diminuir ${nm}">−</button><i aria-live="polite">${n}</i><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},1,this)" aria-label="Aumentar ${nm}">+</button></span>`;
-      return `<span class="st"><button data-qk="${x.k}" onclick="event.stopPropagation();${simple(x) ? `qa(${x.k},1,this)` : `op(${x.k})`}" aria-label="Adicionar ${nm}">+${n ? `<i class="qb">${n}</i>` : ""}</button></span>`
+      if (simple(x) && n > 0) return `<span class="st sp" data-sp="${x.k}" data-v="1"><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},-1,this)" aria-label="Diminuir ${nm}">−</button><i aria-live="polite" data-roll="q${x.k}" data-v="${n}">${n}</i><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},1,this)" aria-label="Aumentar ${nm}">+</button></span>`;
+      return `<span class="st"${simple(x) ? ` data-sp="${x.k}" data-v="0"` : ""}><button data-qk="${x.k}" onclick="event.stopPropagation();${simple(x) ? `qa(${x.k},1,this)` : `op(${x.k})`}" aria-label="Adicionar ${nm}">+${n ? `<i class="qb">${n}</i>` : ""}</button></span>`
     };
     // Card inteiro clicável: abre os detalhes (foto, observação). O "+" adiciona direto quando o item é simples.
     const row = (x, i) => `<div class="r" data-k="${x.k}" role="button" tabindex="0" aria-label="${E(x.n)}: ver detalhes" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" style="--i:${Math.min(i || 0, 10)}">${im(x, i)}<span class="tx">${x.dest ? `<small class="tag">🔥 Mais pedido</small>` : ""}<span class="nm">${E(x.n)}</span>${x.d ? `<small class="ds">${E(x.d)}</small>` : ""}<div class="pf"><b class="pc">${x.v && Object.keys(x.v).length > 1 ? "a partir de " : ""}${R(x.p)}</b>${stp(x)}</div></span></div>`;
@@ -2107,6 +2175,7 @@
     const tabs = () => `<div class="tabs">${ORD.map((c, i) => { const n = (C[c] || []).reduce((s, x) => s + S.lines.filter(l => l.k == x.k).reduce((a, l) => a + l.q, 0), 0); return `<button data-c="${E(c)}" class="${S.cat == c ? "on" : ""}" onclick="cs(${i})">${E(c)}${n ? ` <i>${n}</i>` : ""}</button>` }).join("")}</div>`;
     const hdr = () => `<div class="cap"${CFG.capa_url ? ` style="background-image:url(${E(CFG.capa_url)})"` : ""}><div class="gl"><span class="gc">🛵 Delivery ${E(S.tempo.delivery)}</span><span class="gc">🏪 Retirada ${E(S.tempo.retirada)}</span><span class="gc">💰 Mínimo ${R(S.min)}</span></div></div><div class="lj">${CFG.logo_url ? `<img class="lg" src="${E(CFG.logo_url)}" alt="Logo" width="72" height="72" decoding="async">` : `<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open ? " pg" : ""}">${S.open ? "Aberta" : "Fechada"}</span></h1></div></div>${me() ? `<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome || "")}! Seu cashback: <b>${R(me().saldo)}</b></div>` : ""}`;
     const ST = { recebido: "Recebido", preparo: "Em preparo", saiu: "Saiu para entrega", concluido: "Concluído" };
+    const tlH = o => { const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status); return `<div class="tl">${L.map((s, j) => `<span class="${j <= i ? "on" : ""}">${s == "saiu" && r ? "Pronto" : ST[s].replace("Saiu para entrega", "Saiu")}</span>`).join("")}</div>` };
     const TK = () => { try { return JSON.parse(localStorage.getItem("dfm_t") || "[]") } catch (e) { return [] } };
     // Aviso de cancelado: o cliente pode dispensar (✕) e ele some sozinho 2 horas depois de ser visto
     const CXK = "dfm_cx", cxg = () => { try { return JSON.parse(localStorage.getItem(CXK) || "{}") || {} } catch (e) { return {} } };
@@ -2114,7 +2183,7 @@
     function cxd(t) { const m = cxg(); m[t] = -1; cxs(m); const e = document.getElementById("trk"); if (e) e.innerHTML = trkH() }
     const trkH = () => TK().slice(-2).reverse().map(t => {
       const o = S.trk[t.t];
-      if (!o || o.status === "concluido") return ""; const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status), c = o.status == "cancelado"; if (c) { const m = cxg(); if (m[t.t] == -1 || (m[t.t] && Date.now() - m[t.t] > 72e5)) return "" } return `<div class="box" style="margin:0 0 10px">${c ? `<button class="x" style="float:right;min-width:44px;min-height:44px;margin:-14px -10px 0 0" onclick="cxd('${t.t}')" aria-label="Dispensar aviso">✕</button>` : ""}<b>Pedido #${o.numero}</b> · ${c ? `<span style="color:var(--pri)">Cancelado${o.motivo ? ": " + E(o.motivo) : ""}</span>` : (o.status == "saiu" && r ? "Pronto para retirada" : ST[o.status])}${c ? "" : `<div class="tl">${L.map((s, j) => `<span class="${j <= i ? "on" : ""}">${s == "saiu" && r ? "Pronto" : ST[s].replace("Saiu para entrega", "Saiu")}</span>`).join("")}</div>`}</div>`
+      if (!o || o.status === "concluido") return ""; const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status), c = o.status == "cancelado"; if (c) { const m = cxg(); if (m[t.t] == -1 || (m[t.t] && Date.now() - m[t.t] > 72e5)) return "" } return `<div class="box" data-t="${t.t}" style="margin:0 0 10px">${c ? `<button class="x" style="float:right;min-width:44px;min-height:44px;margin:-14px -10px 0 0" onclick="cxd('${t.t}')" aria-label="Dispensar aviso">✕</button>` : ""}<b>Pedido #${o.numero}</b> · ${c ? `<span style="color:var(--pri)">Cancelado${o.motivo ? ": " + E(o.motivo) : ""}</span>` : (o.status == "saiu" && r ? "Pronto para retirada" : ST[o.status])}${c ? "" : tlH(o)}</div>`
     }).join("");
     // ===== Sacola salva (24h). Guarda ids (produto/opção/complemento), não índices, para sobreviver a mudanças no cardápio =====
     const BK = "dfm_bag", BTTL = 864e5;
@@ -2137,26 +2206,34 @@
         })
       } catch (e) { }
     }
-    async function trkPoll() { for (const t of TK().slice(-3)) { const r = await sb.rpc("acompanhar_pedido", { p_token: t.t }); if (r.data) { S.trk[t.t] = r.data; if (r.data.status == "cancelado") { const m = cxg(); if (!m[t.t]) { m[t.t] = Date.now(); cxs(m) } } } } const e = document.getElementById("trk"); if (e) e.innerHTML = trkH() }
-    const bag = () => S.lines.map((l, i) => { const n = E(ln(l)); return `<div class="r it"><div><span class="tx">${n}</span><button class="x" onclick="rm(${i})" aria-label="Remover ${n}">✕</button></div><div><span class="st"><button onclick="lq(${i},-1)" ${l.q <= 1 ? "disabled" : ""} aria-label="Diminuir quantidade de ${n}">−</button><i>${l.q}</i><button onclick="lq(${i},1)" ${l.q >= 99 ? "disabled" : ""} aria-label="Aumentar quantidade de ${n}">+</button></span><b>${R(lp(l) * l.q)}</b></div></div>` }).join("");
+    async function trkPoll() { const mud = []; for (const t of TK().slice(-3)) { const r = await sb.rpc("acompanhar_pedido", { p_token: t.t }); if (r.data) { const ant = S.trk[t.t]; if (ant && ant.status !== r.data.status) mud.push([t.t, r.data]); S.trk[t.t] = r.data; if (r.data.status == "cancelado") { const m = cxg(); if (!m[t.t]) { m[t.t] = Date.now(); cxs(m) } } } } const e = document.getElementById("trk"); if (e) e.innerHTML = trkH(); doneTl(); mud.forEach(([t, o]) => avisa(t, o)) }
+    function doneTl() { const e = document.getElementById("done-tl"), o = S.done && S.trk[S.done.token]; if (e && o) e.innerHTML = o.status == "cancelado" ? `<b style="color:var(--pri)">Pedido cancelado</b>` : tlH(o) }
+    function avisa(t, o) {
+      const c = o.status == "cancelado", d = document.createElement("div"); d.className = "toast" + (c ? " no" : ""); d.setAttribute("role", "status");
+      d.textContent = "Pedido #" + o.numero + ": " + (c ? "Cancelado" : o.status == "saiu" && o.tipo == "retirada" ? "Pronto para retirada" : ST[o.status]);
+      document.querySelectorAll(".toast").forEach(e => e.remove()); document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+      try { navigator.vibrate && navigator.vibrate([80, 60, 80]) } catch (e) { }
+      const b = document.querySelector('[data-t="' + t + '"]'); if (b && !RM()) b.animate([{ boxShadow: "0 0 0 0 var(--ok)", transform: "scale(1)" }, { boxShadow: "0 0 0 6px var(--ok)", transform: "scale(1.02)" }, { boxShadow: "0 0 0 0 transparent", transform: "scale(1)" }], { duration: 700, iterations: 3 })
+    }
+    const bag = () => S.lines.map((l, i) => { const n = E(ln(l)); return `<div class="r it"><div><span class="tx">${n}</span><button class="x" onclick="rm(${i})" aria-label="Remover ${n}">✕</button></div><div><span class="st"><button onclick="lq(${i},-1)" ${l.q <= 1 ? "disabled" : ""} aria-label="Diminuir quantidade de ${n}">−</button><i data-roll="l${i}" data-v="${l.q}">${l.q}</i><button onclick="lq(${i},1)" ${l.q >= 99 ? "disabled" : ""} aria-label="Aumentar quantidade de ${n}">+</button></span><b data-roll="v${i}" data-v="${lp(l) * l.q}">${R(lp(l) * l.q)}</b></div></div>` }).join("");
     function lq(i, d) { const l = S.lines[i]; l.q = Math.max(1, Math.min(99, l.q + d)); S.lm = ""; render() }
     function rm(i) { S.lines.splice(i, 1); S.lm = ""; if (!S.lines.length) { S.ck = 0; S.bg = 0 } render() }
     // "Sua sacola": abre ao tocar na barra, mesmo com a loja fechada ou abaixo do mínimo
     const bagV = () => {
       const mn = S.min - tot();
-      return `<div class="ov" onclick="if(event.target==this){S.bg=0;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="Sua sacola"><div class="ckb"><h3 style="margin-top:0">Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="margin-top:6px;min-height:44px" onclick="S.lines=[];S.bg=0;render()">Esvaziar sacola</button></div><div class="ckf"><button class="b" onclick="S.bg=0;render()">Continuar comprando</button>${!S.open ? `<button class="b" style="margin-top:8px" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" style="margin-top:8px" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="margin-top:8px" onclick="S.bg=0;S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}</div></div></div>`
+      return `<div class="ov" onclick="if(event.target==this){S.bg=0;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="Sua sacola"><div class="ckb"><h3 style="margin-top:0">Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b data-roll="sub" data-v="${tot()}">${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="margin-top:6px;min-height:44px" onclick="S.lines=[];S.bg=0;render()">Esvaziar sacola</button></div><div class="ckf"><button class="b" onclick="S.bg=0;render()">Continuar comprando</button>${!S.open ? `<button class="b" style="margin-top:8px" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" style="margin-top:8px" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="margin-top:8px" onclick="S.bg=0;S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}</div></div></div>`
     };
     // Sacola ao lado da lista (só aparece em telas largas; no celular vale a barra de baixo)
     const sideH = () => {
       if (!cnt()) return `<h3>Sua sacola</h3><p class="em"><span>🛒</span>Adicione itens para começar o pedido.</p>`;
       const mn = S.min - tot();
-      return `<h3>Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="min-height:44px" onclick="S.lines=[];render()">Esvaziar sacola</button>${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="height:46px" onclick="S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}`
+      return `<h3>Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b data-roll="sub" data-v="${tot()}">${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="min-height:44px" onclick="S.lines=[];render()">Esvaziar sacola</button>${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="height:46px" onclick="S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}`
     };
     const sheet = () => {
       const s = S.sh, x = all[s.k], ov = `<div class="ov" onclick="if(event.target==this){S.sh=null;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="${E(x.n)}"><button class="xc" onclick="S.sh=null;render()" aria-label="Fechar">✕</button>`, ph = x.img ? `<img class="sp" src="${E(x.img)}" alt="${E(x.n)}">` : `<div class="sp ph" aria-hidden="true">${emj(x.c)}</div>`;
       if (x.v && !s.v) return ov + `<div class="ckb">${ph}<h3 class="sn">${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<h4 style="margin:12px 0 8px">Como você prefere?</h4><div class="seg">${Object.keys(x.v).map(o => `<button onclick="S.sh.v='${o}';render()">${E(o)}<br><small>${R(x.v[o])}</small></button>`).join("")}</div></div></div></div>`;
       const u = (x.v ? x.v[s.v] : x.p) + selP(x, s.sel), ok = okSel(x, s);
-      return ov + `<div class="ckb">${ph}<h3 class="sn">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<b class="sp2">${R(x.v ? x.v[s.v] : x.p)}</b>${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" style="min-height:44px" onclick="S.sh.v=null;render()">← trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh"><b>${E(g.n)}</b><small>${g.req ? "Obrigatório" : "Opcional"} · ${g.max == 1 ? "escolha 1" : "até " + g.max}</small></div>${g.ops.map((o, i) => o.a ? `<label class="r"><span class="tx">${E(o.n)}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" style="width:auto;margin:0" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label style="display:block;margin-top:12px">Alguma observação? (ex.: tirar cebola)</label><textarea rows="2" oninput="S.sh.obs=this.value">${E(s.obs)}</textarea></div><div class="ckf"><div class="gb2"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade">−</button><i>${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${ok ? `<button class="b p" onclick="addL(this)">Adicionar · ${R(u * s.q)}</button>` : `<button class="b" disabled>Escolha as opções obrigatórias</button>`}</div></div></div></div>`
+      return ov + `<div class="ckb">${ph}<h3 class="sn">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<b class="sp2">${R(x.v ? x.v[s.v] : x.p)}</b>${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" style="min-height:44px" onclick="S.sh.v=null;render()">← trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh"><b>${E(g.n)}</b><small>${g.req ? "Obrigatório" : "Opcional"} · ${g.max == 1 ? "escolha 1" : "até " + g.max}</small></div>${g.ops.map((o, i) => o.a ? `<label class="r"><span class="tx">${E(o.n)}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" style="width:auto;margin:0" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label style="display:block;margin-top:12px">Alguma observação? (ex.: tirar cebola)</label><textarea rows="2" oninput="S.sh.obs=this.value">${E(s.obs)}</textarea></div><div class="ckf"><div class="gb2"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade">−</button><i data-roll="sq" data-v="${s.q}">${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${ok ? `<button class="b p" onclick="addL(this)">Adicionar · ${R(u * s.q)}</button>` : `<button class="b" disabled>Escolha as opções obrigatórias</button>`}</div></div></div></div>`
     };
     function op(k) { const x = all[k], ks = x.v ? Object.keys(x.v) : []; S.sh = { k, sel: {}, obs: "", q: 1, v: ks.length == 1 ? ks[0] : null }; render() }
     function pk(gid, i) { const s = S.sh, g = S.cg.find(g => g.id == gid), a = s.sel[gid] || (s.sel[gid] = []), j = a.indexOf(i); if (j >= 0) a.splice(j, 1); else if (g.max == 1) { a.length = 0; a.push(i) } else if (a.length < g.max) a.push(i); render() }
@@ -2224,7 +2301,7 @@ ${S.dv ? `<div class="err" role="alert">${E(S.dv)}</div>` : ""}
     }
     const ck = () => {
       const f = S.f, d = f.tipo != "retirada"; if (d && !f.dd) return dm(); const tx = fee(), fs = feeSt(), ds = desc(), T = tot() - ds + tx;
-      return `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw"><div class="ckb">${stp3(1, d)}<h3 style="margin-top:0">Resumo do pedido</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>
+      return `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw"><div class="ckb">${stp3(1, d)}<h3 style="margin-top:0">Resumo do pedido</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b data-roll="sub" data-v="${tot()}">${R(tot())}</b></div>
 <label style="display:block;margin-top:8px">Observações do pedido</label><textarea rows="2" placeholder="Ex.: mandar sachês" oninput="S.f.obs=this.value">${E(f.obs)}</textarea>
 <h4 style="margin:14px 0 6px">Como você quer receber?</h4><div class="seg"><button class="${d ? "on" : ""}" onclick="S.f.tipo='delivery';render()">Delivery</button><button class="${d ? "" : "on"}" onclick="S.f.tipo='retirada';render()">Retirada no balcão</button></div>
 ${d ? `<div class="r" style="margin-top:12px;align-items:flex-start"><span class="tx"><b>${E(f.nome)}</b> · ${E(tm(f.tel))}<br><small>Bairro: ${E(f.bairro)}${f.loc ? " · 📍 localização anexada" : ""}</small></span><button class="x" onclick="S.f.dd=0;S.lm='';render()">Alterar</button></div>${f.loc ? "" : `<button class="loc" type="button" style="margin-top:8px" onclick="loc()" ${S.locating ? 'disabled aria-busy="true"' : ""}>${S.locating ? "Localizando…" : "📍 Usar minha localização"}</button>`}` : `${inp("nome", "Nome")}${inp("tel", "WhatsApp com DDD", "tel").replace('<input ', '<input onchange="render()" ')}`}
@@ -2232,7 +2309,7 @@ ${d ? `<div class="r" style="margin-top:12px;align-items:flex-start"><span class
 ${f.pay == "Pix" ? `<div class="pix"><b>💠 Pague com Pix</b><ol class="pxs"><li>Copie a chave abaixo</li><li>Pague ${d && fs != "ok" ? "o valor total do pedido" : "<b>" + R(T) + "</b>"} no app do seu banco</li><li>Toque em Confirmar pedido. A loja confere o pagamento.</li></ol>${CFG.pix_chave ? `<div class="pxk">${E(CFG.pix_chave)}</div><button class="b ${S.cpd ? "g" : "p"}" onclick="cpk()">${S.cpd ? "✔ Chave copiada" : "Copiar chave Pix"}</button>` : `<p>A chave Pix ainda não foi cadastrada. Peça à loja.</p>`}</div>` : ""}${f.pay == "Dinheiro" ? inp("troco", "Troco para quanto?", "number") : ""}
 ${bal() > 0 ? `<label style="display:block;margin-top:8px"><input type="checkbox" style="width:auto;margin:0 6px 0 0" ${f.usar ? "checked" : ""} onchange="S.f.usar=this.checked;render()">Usar meu cashback (${R(bal())})</label>` : ""}
 <div class="r" style="margin-top:12px"><span class="tx">${!d ? "Retirada no balcão" : fs == "fora" ? "Fora da área de entrega" : fs == "sem" ? "Taxa de entrega<br><small>Compartilhe sua localização para calcular</small>" : "Taxa de entrega" + (dist() != null ? " (" + dist().toFixed(1) + " km)" : "")}</span><b>${d && fs == "sem" ? "a calcular" : d && fs == "fora" ? "—" : R(tx)}</b></div>${ds ? `<div class="r"><span class="tx">Cashback usado</span><b>-${R(ds)}</b></div>` : ""}
-${S.cb.on && earn() > 0 ? `<small>Você ganha ${R(earn())} de cashback neste pedido.</small>` : ""}</div><div class="ckf">${S.lm ? `<p class="er">${E(S.lm)}</p>` : ""}<div class="tt"><span><b>${d && fs != "ok" ? "Total parcial" : "Total"}</b>${d && fs != "ok" ? " <small>sem a taxa de entrega</small>" : ""}</span><b>${R(T)}</b></div>
+${S.cb.on && earn() > 0 ? `<small>Você ganha ${R(earn())} de cashback neste pedido.</small>` : ""}</div><div class="ckf">${S.lm ? `<p class="er">${E(S.lm)}</p>` : ""}<div class="tt"><span><b>${d && fs != "ok" ? "Total parcial" : "Total"}</b>${d && fs != "ok" ? " <small>sem a taxa de entrega</small>" : ""}</span><b data-roll="tt" data-v="${T}">${R(T)}</b></div>
 ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot() < S.min ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" ${S.busy ? 'disabled aria-busy="true"' : ""} onclick="send()">${S.busy ? "Enviando pedido…" : "Confirmar pedido" + (d && fs != "ok" ? "" : " · " + R(T))}</button>`}</div></div></div>`
     };
     const PG = { "Pix": "pix", "Cartão na entrega": "cartao", "Dinheiro": "dinheiro" };
@@ -2260,19 +2337,32 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       S.msg = "Pedido #" + o.numero + " confirmado! Acompanhe o andamento logo abaixo." + (CFG.loja_whatsapp ? " Se o WhatsApp abriu, toque em enviar para a loja receber o resumo também." : "");
       S.lines = []; bagSave(); S.f = { pay: "Pix", tipo: "delivery", tel: S.cli ? S.cli.tel : "", nome: S.cli ? S.cli.nome || "" : "" }; S.lm = ""; S.ck = 0;
       if (S.cli) { const r2 = await sb.rpc("meu_cashback", { p_token: S.cli.token }); if (r2.data) S.cli.saldo = +r2.data.saldo }
-      await trkPoll(); render(); scrollTo(0, 0)
+      await trkPoll(); S.done = { numero: o.numero, total: o.total, token: o.token, tipo: payload.tipo, pagto: payload.pagamento == "cartao" ? "Cartão na entrega" : payload.pagamento == "pix" ? "Pix" : "Dinheiro" }; render(); scrollTo(0, 0); const bt = document.getElementById("dnb"); if (bt) bt.focus({ preventScroll: true })
     }
+    const doneV = () => { const o = S.done, x = S.trk[o.token] || { status: "recebido", tipo: o.tipo }; return `<div class="ov c" onclick="if(event.target==this)fim()"><div class="dm done${o.visto ? " seen" : ""}" role="dialog" aria-modal="true" aria-labelledby="dnt"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"/><path d="M19 33l9 9 17-19" pathLength="1"/></svg><h3 id="dnt">Pedido #${o.numero} confirmado!</h3><p class="mut">${R(o.total)} · ${o.pagto}<br>${o.tipo == "retirada" ? "Retirada" : "Entrega"} ${E(S.tempo[o.tipo] || "")}</p><div id="done-tl">${tlH(x)}</div>${CFG.loja_whatsapp ? `<p><small>Se o WhatsApp abriu, toque em enviar para a loja receber o resumo.</small></p><button class="b g" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}<button class="b p" id="dnb" onclick="fim()">Voltar ao cardápio</button></div></div>` };
+    function fim() { S.done = null; render() }
     function vC() {
       let h = hdr() + (S.open ? "" : `<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`) + `<div id="trk">${trkH()}</div>` + (S.msg ? `<div class="ok">${E(S.msg)}${S.last && CFG.loja_whatsapp ? `<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}</div>` : "") + "<h2>Faça seu pedido</h2>" + `<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">` + `<div id="dst">${dstH()}</div>` + tabs() + `<div class="lay"><div class="lm"><div id="lista">${lista()}</div></div><aside class="side" aria-label="Sua sacola">${sideH()}</aside></div>`;
       const mn = S.min - tot();
-      if (cnt()) h += `<div class="bar"><button class="cart" onclick="S.bg=1;render()" aria-label="Ver sacola"><span class="cn">🛒<i>${cnt()}</i></span><span><b>${R(tot())}</b><small>${cnt() == 1 ? "1 item" : cnt() + " itens"}${!S.open ? " · loja fechada" : mn > 0 ? " · faltam " + R(mn) + " p/ o mínimo" : ""}</small></span></button><button class="go" onclick="S.bg=1;render()">Ver sacola</button></div>`;
-      return h + (S.sh ? sheet() : "") + (S.bg && !S.ck ? bagV() : "") + (S.ck ? ck() : "")
+      if (cnt()) h += `<div class="bar"><button class="cart" onclick="S.bg=1;render()" aria-label="Ver sacola"><span class="cn">🛒<i>${cnt()}</i></span><span><b data-roll="bar" data-v="${tot()}">${R(tot())}</b><small>${cnt() == 1 ? "1 item" : cnt() + " itens"}${!S.open ? " · loja fechada" : mn > 0 ? " · faltam " + R(mn) + " p/ o mínimo" : ""}</small></span></button><button class="go" onclick="S.bg=1;render()">Ver sacola</button></div>`;
+      return h + (S.sh ? sheet() : "") + (S.bg && !S.ck ? bagV() : "") + (S.ck ? ck() : "") + (S.done ? doneV() : "")
     }
     function render() {
       const y = scrollY, m0 = document.querySelector(".ckb") || document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, hb = !!document.querySelector(".bar"), ho = !!document.querySelector(".ov"); const tb0 = document.querySelector(".tabs"), tl0 = tb0 ? tb0.scrollLeft : 0; document.getElementById("app").innerHTML = vC();
       const k1 = cnt() + "|" + tot(), bar = document.querySelector(".bar"), ls = document.getElementById("lista"); if (S.an) { if (ls) ls.classList.add("an"); S.an = 0 }
-      if (ho) document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e => e.classList.add("noan")); if (bar && hb) { bar.classList.add("noan"); if (S._k !== k1) bar.classList.add("pls") } S._k = k1;
-      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; bagSave()
+      if (ho && !(S.done && !S.done.visto)) document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e => e.classList.add("noan")); if (bar && hb) { bar.classList.add("noan"); if (S._k !== k1) bar.classList.add("pls") } S._k = k1;
+      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; if (S.done) S.done.visto = 1; rola(); bagSave()
+    }
+    // compara com o desenho anterior: o número que mudou rola, e o "+" que virou "− n +" se abre
+    function rola() {
+      const ant = S.roll || {}, novo = {}, vez = {}, ease = "cubic-bezier(.22,.9,.3,1)";
+      document.querySelectorAll("[data-roll],[data-sp]").forEach(e => {
+        const sp = e.dataset.sp != null, b = sp ? "sp" + e.dataset.sp : e.dataset.roll, k = b + "#" + (vez[b] = (vez[b] || 0) + 1), v = +e.dataset.v; novo[k] = v;
+        if (RM() || !(k in ant) || ant[k] === v) return;
+        if (!sp) e.animate([{ transform: `translateY(${v > ant[k] ? 100 : -100}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: ease });
+        else if (v && !ant[k]) { e.animate([{ clipPath: "inset(0 0 0 68% round 999px)" }, { clipPath: "inset(0 0 0 0 round 999px)" }], { duration: 320, easing: ease });[...e.children].slice(0, 2).forEach(c => c.animate([{ transform: "translateX(24px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: ease })) }
+      });
+      S.roll = novo
     }
     // menu "Aa": letra, contraste e tema
     function mn(e) { e.stopPropagation(); const p = document.getElementById("pop"), abrir = p.hidden; p.hidden = !abrir; document.getElementById("mb").setAttribute("aria-expanded", abrir) }
