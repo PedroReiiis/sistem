@@ -520,7 +520,7 @@
                 if (!r && en.length > 1) { const ult = ENS[id] || localStorage.getItem("dfm_ent_ult"); sel = `<select id="s${o.numero}" aria-label="Escolher entregador" onchange="ENS['${id}']=this.value">${en.map(e => `<option value="${e.id}"${String(e.id) == String(ult) ? " selected" : ""}>🛵 ${E(e.nome)}</option>`).join("")}</select>` }
             }
             if (st == "saiu") b = `<button class="b" onclick="avisa('${id}')">Avisar cliente</button><button class="b g" data-a="pronto" onclick="salva('${id}','pronto',()=>darPronto('${id}'))">Dar Pronto</button>`;
-            if (st == "concluido") b = `<button class="b p full" data-a="baixa" onclick="salva('${id}','baixa',()=>finalizar('${id}'))">✔ Dar baixa (sair da tela)</button>`;
+            if (st == "concluido") b = `<button class="b bl" onclick="avaliar('${id}')">${lsGet("dfm_aval").includes(id) ? "✔ Avaliação pedida" : "⭐ Pedir avaliação"}</button><button class="b p full" data-a="baixa" onclick="salva('${id}','baixa',()=>finalizar('${id}'))">✔ Dar baixa (sair da tela)</button>`;
             if (st == "cancelado") b = `<button class="b p full" data-a="baixa" onclick="salva('${id}','baixa',()=>finalizar('${id}'))">✔ Dar baixa (sair da tela)</button>`;
             const ativo = ["recebido", "preparo", "saiu"].includes(st), es = espera(o), atraso = ativo && es.m >= LIM[st];
             let novo = -1; if (id in NOVO) { NOVO[id] = NOVO[id] || Date.now(); novo = Date.now() - NOVO[id]; if (novo > 12000) { delete NOVO[id]; novo = -1 } }
@@ -546,6 +546,14 @@ ${tk && st != "cancelado" ? `<button class="lk" onclick="link('${id}')">Enviar l
         async function finalizar(id) { const o = P(id); if (!o) return; await upd(id, { arquivado: true }); await loadPed(); render() }
         function avisa(id) { const o = P(id); wa(o.telefone, o.tipo == "retirada" ? `Seu pedido #${o.numero} está pronto para retirada ✔` : `Seu pedido #${o.numero} saiu para entrega 🛵`) }
         function link(id) { const o = P(id); wa(o.telefone, "Seu link pessoal para pedir e usar seu cashback: " + new URL("./", location.href).href + "#c-" + o.clientes.token) }
+        // pedir avaliação no Google Maps (botão aparece nos pedidos concluídos)
+        const AVAL_URL = "https://www.google.com/maps/place/Deufome+Lanches/@-15.6481704,-56.047038,17z/data=!4m8!3m7!1s0x939daf9f551fe641:0x7715924365b14ef!8m2!3d-15.6481704!4d-56.047038!9m1!1b1!16s%2Fg%2F11cspx6kh6?hl=pt-BR";
+        function avaliar(id) {
+            const o = P(id); if (!o) return;
+            lsAdd("dfm_aval", id);
+            wa(o.telefone, `Olá, ${o.nome}! 🍔 Obrigado por pedir na Deufome Lanches!\n\nSua opinião é muito importante pra gente. Se puder, deixe sua avaliação aqui:\n${AVAL_URL}\n\nAté o próximo pedido! 😋`);
+            render()
+        }
         async function pago(id, v, volta) {
             const o = P(id); if (!o || BUSY[id]) return; const num = o.numero;
             await salva(id, "pago", async () => { await upd(id, { pago: v }); await loadPed() });
@@ -556,7 +564,7 @@ ${tk && st != "cancelado" ? `<button class="lk" onclick="link('${id}')">Enviar l
         }
 
         // ---------- editar itens do pedido (incluir / remover / mudar quantidade)
-        const edNz = t => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const edNz = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         const edSub = m => m.its.reduce((t, i) => t + i.qtd * i.preco_unit, 0);
         function edOpen(id) { const o = P(id); if (!o) return; MODAL = { t: "ed", id, its: (o.pedido_itens || []).map(i => ({ ...i, q0: i.qtd })), q: "" }; render() }
         const edL = () => {
