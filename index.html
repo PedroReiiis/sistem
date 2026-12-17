@@ -246,14 +246,6 @@
       cursor: pointer
     }
 
-    header b img {
-      display: block;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover
-    }
-
     /* ===== Botões e blocos ===== */
     .b {
       width: 100%;
@@ -1884,175 +1876,6 @@
       }
     }
 
-    /* Botão ocupado: localizando / enviando */
-    button[aria-busy="true"],
-    button[aria-busy="true"]:disabled {
-      opacity: 1;
-      cursor: progress
-    }
-
-    button[aria-busy="true"]::before {
-      content: "";
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      margin-right: 8px;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
-      border-radius: 50%;
-      vertical-align: -2px;
-      animation: spin .7s linear infinite
-    }
-
-    .loc[aria-busy="true"]::before {
-      margin: 0
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(1turn)
-      }
-    }
-
-    /* Menu Aa nasce do botão */
-    .pop {
-      transform-origin: calc(100% - 22px) -32px;
-      animation: fromBtn .24s var(--ease) both
-    }
-
-    @keyframes fromBtn {
-      from {
-        opacity: 0;
-        transform: scale(.2)
-      }
-    }
-
-    /* Selo "Mais pedido": único elemento âmbar da lista */
-    #lista .tag {
-      background: #ffc233
-    }
-
-    .side h3 {
-      width: fit-content;
-      transform-origin: left bottom
-    }
-
-    /* Área de toque do "Alterar" */
-    .r .x {
-      min-width: 44px;
-      min-height: 44px
-    }
-
-    /* Pedido confirmado */
-    .done {
-      text-align: center
-    }
-
-    .done .b {
-      margin-top: 8px;
-      height: 46px
-    }
-
-    .done svg {
-      width: 84px;
-      height: 84px;
-      margin-bottom: 10px;
-      fill: none;
-      stroke: var(--ok);
-      stroke-width: 4;
-      stroke-linecap: round;
-      stroke-linejoin: round
-    }
-
-    .done:not(.seen) svg * {
-      stroke-dasharray: 1;
-      animation: draw .5s ease-out both
-    }
-
-    .done:not(.seen) svg path {
-      animation-delay: .4s
-    }
-
-    @keyframes draw {
-      from {
-        stroke-dashoffset: 1
-      }
-
-      to {
-        stroke-dashoffset: 0
-      }
-    }
-
-    /* Números rolando */
-    [data-roll] {
-      display: inline-block
-    }
-
-    /* Aviso de mudança no pedido */
-    .toast {
-      position: fixed;
-      z-index: 50;
-      left: 12px;
-      right: 12px;
-      top: calc(env(safe-area-inset-top, 0px) + 12px);
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: var(--ok);
-      color: #fff;
-      font-weight: 800;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
-      animation: pin .35s ease-out both
-    }
-
-    .toast.no {
-      background: #a8000f
-    }
-
-    /* Arrastar a folha (só no celular) */
-    .gr {
-      display: none
-    }
-
-    @media(max-width:699px) {
-      .gr {
-        display: block;
-        position: absolute;
-        z-index: 4;
-        top: 0;
-        left: 50%;
-        width: 96px;
-        height: 30px;
-        margin-left: -48px;
-        touch-action: none
-      }
-
-      .gr::after {
-        content: "";
-        display: block;
-        width: 40px;
-        height: 5px;
-        margin: 7px auto 0;
-        border-radius: 9px;
-        background: #bbb;
-        box-shadow: 0 0 0 1px rgba(0, 0, 0, .15)
-      }
-
-      /* cobre o vão quando a folha estica para cima */
-      .ov .sh {
-        box-shadow: 0 60px 0 var(--card)
-      }
-    }
-
-    .hero {
-      position: fixed;
-      z-index: 45;
-      object-fit: cover;
-      pointer-events: none
-    }
-
     @media(prefers-reduced-motion:reduce) {
 
       *,
@@ -2176,8 +1999,8 @@
     const simple = x => !x.v && !gs(x).length, qtyK = k => S.lines.reduce((a, l) => a + (l.k == k ? l.q : 0), 0);
     const stp = x => {
       const n = qtyK(x.k), nm = E(x.n);
-      if (simple(x) && n > 0) return `<span class="st sp" data-sp="${x.k}" data-v="1"><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},-1,this)" aria-label="Diminuir ${nm}">−</button><i aria-live="polite" data-roll="q${x.k}" data-v="${n}">${n}</i><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},1,this)" aria-label="Aumentar ${nm}">+</button></span>`;
-      return `<span class="st"${simple(x) ? ` data-sp="${x.k}" data-v="0"` : ""}><button data-qk="${x.k}" onclick="event.stopPropagation();${simple(x) ? `qa(${x.k},1,this)` : `op(${x.k})`}" aria-label="Adicionar ${nm}">+${n ? `<i class="qb">${n}</i>` : ""}</button></span>`
+      if (simple(x) && n > 0) return `<span class="st sp"><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},-1,this)" aria-label="Diminuir ${nm}">−</button><i aria-live="polite">${n}</i><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},1,this)" aria-label="Aumentar ${nm}">+</button></span>`;
+      return `<span class="st"><button data-qk="${x.k}" onclick="event.stopPropagation();${simple(x) ? `qa(${x.k},1,this)` : `op(${x.k})`}" aria-label="Adicionar ${nm}">+${n ? `<i class="qb">${n}</i>` : ""}</button></span>`
     };
     // Card inteiro clicável: abre os detalhes (foto, observação). O "+" adiciona direto quando o item é simples.
     const row = (x, i) => `<div class="r" data-k="${x.k}" role="button" tabindex="0" aria-label="${E(x.n)}: ver detalhes" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" style="--i:${Math.min(i || 0, 10)}">${im(x, i)}<span class="tx">${x.dest ? `<small class="tag">🔥 Mais pedido</small>` : ""}<span class="nm">${E(x.n)}</span>${x.d ? `<small class="ds">${E(x.d)}</small>` : ""}<div class="pf"><b class="pc">${x.v && Object.keys(x.v).length > 1 ? "a partir de " : ""}${R(x.p)}</b>${stp(x)}</div></span></div>`;
@@ -2190,7 +2013,7 @@
       const q = nz(S.q.trim()); if (q) { const r = ORD.flatMap(c => C[c].filter(x => nz(x.n).includes(q) || nz(x.d).includes(q))); return r.length ? grid(r) : `<p class="mut">Nenhum item encontrado.</p>` }
       return ORD.map((c, i) => `<section class="cs" id="cat-${i}" data-c="${E(c)}"><h3>${E(c)}</h3>${(C[c] || []).length ? grid(C[c]) : `<p class="mut">Sem itens no momento.</p>`}</section>`).join("")
     };
-    function rq() { const l = document.getElementById("lista"); l.classList.remove("an"); l.innerHTML = lista(); const d = document.getElementById("dst"); if (d) d.innerHTML = dstH() }
+    function rq() { const l = document.getElementById("lista"); l.innerHTML = lista(); l.classList.add("an"); const d = document.getElementById("dst"); if (d) d.innerHTML = dstH() }
     // Marca a aba ativa sem redesenhar a página e centraliza a aba na barra
     function setCat(c) {
       if (S.cat === c) return; S.cat = c; const tb = document.querySelector(".tabs"); if (!tb) return;
@@ -2217,7 +2040,6 @@
     const tabs = () => `<div class="tabs">${ORD.map((c, i) => { const n = (C[c] || []).reduce((s, x) => s + S.lines.filter(l => l.k == x.k).reduce((a, l) => a + l.q, 0), 0); return `<button data-c="${E(c)}" class="${S.cat == c ? "on" : ""}" onclick="cs(${i})">${E(c)}${n ? ` <i>${n}</i>` : ""}</button>` }).join("")}</div>`;
     const hdr = () => `<div class="cap"${CFG.capa_url ? ` style="background-image:url(${E(CFG.capa_url)})"` : ""}><div class="gl"><span class="gc">🛵 Delivery ${E(S.tempo.delivery)}</span><span class="gc">🏪 Retirada ${E(S.tempo.retirada)}</span><span class="gc">💰 Mínimo ${R(S.min)}</span></div></div><div class="lj">${CFG.logo_url ? `<img class="lg" src="${E(CFG.logo_url)}" alt="Logo" width="72" height="72" decoding="async">` : `<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open ? " pg" : ""}">${S.open ? "Aberta" : "Fechada"}</span></h1></div></div>${me() ? `<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome || "")}! Seu cashback: <b>${R(me().saldo)}</b></div>` : ""}`;
     const ST = { recebido: "Recebido", preparo: "Em preparo", saiu: "Saiu para entrega", concluido: "Concluído" };
-    const tlH = o => { const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status); return `<div class="tl">${L.map((s, j) => `<span class="${j <= i ? "on" : ""}">${s == "saiu" && r ? "Pronto" : ST[s].replace("Saiu para entrega", "Saiu")}</span>`).join("")}</div>` };
     const TK = () => { try { return JSON.parse(localStorage.getItem("dfm_t") || "[]") } catch (e) { return [] } };
     // Aviso de cancelado: o cliente pode dispensar (✕) e ele some sozinho 2 horas depois de ser visto
     const CXK = "dfm_cx", cxg = () => { try { return JSON.parse(localStorage.getItem(CXK) || "{}") || {} } catch (e) { return {} } };
@@ -2225,7 +2047,7 @@
     function cxd(t) { const m = cxg(); m[t] = -1; cxs(m); const e = document.getElementById("trk"); if (e) e.innerHTML = trkH() }
     const trkH = () => TK().slice(-2).reverse().map(t => {
       const o = S.trk[t.t];
-      if (!o || o.status === "concluido") return ""; const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status), c = o.status == "cancelado"; if (c) { const m = cxg(); if (m[t.t] == -1 || (m[t.t] && Date.now() - m[t.t] > 72e5)) return "" } return `<div class="box" data-t="${t.t}" style="margin:0 0 10px">${c ? `<button class="x" style="float:right;min-width:44px;min-height:44px;margin:-14px -10px 0 0" onclick="cxd('${t.t}')" aria-label="Dispensar aviso">✕</button>` : ""}<b>Pedido #${o.numero}</b> · ${c ? `<span style="color:var(--pri)">Cancelado${o.motivo ? ": " + E(o.motivo) : ""}</span>` : (o.status == "saiu" && r ? "Pronto para retirada" : ST[o.status])}${c ? "" : tlH(o)}</div>`
+      if (!o || o.status === "concluido") return ""; const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status), c = o.status == "cancelado"; if (c) { const m = cxg(); if (m[t.t] == -1 || (m[t.t] && Date.now() - m[t.t] > 72e5)) return "" } return `<div class="box" style="margin:0 0 10px">${c ? `<button class="x" style="float:right;min-width:44px;min-height:44px;margin:-14px -10px 0 0" onclick="cxd('${t.t}')" aria-label="Dispensar aviso">✕</button>` : ""}<b>Pedido #${o.numero}</b> · ${c ? `<span style="color:var(--pri)">Cancelado${o.motivo ? ": " + E(o.motivo) : ""}</span>` : (o.status == "saiu" && r ? "Pronto para retirada" : ST[o.status])}${c ? "" : `<div class="tl">${L.map((s, j) => `<span class="${j <= i ? "on" : ""}">${s == "saiu" && r ? "Pronto" : ST[s].replace("Saiu para entrega", "Saiu")}</span>`).join("")}</div>`}</div>`
     }).join("");
     // ===== Sacola salva (24h). Guarda ids (produto/opção/complemento), não índices, para sobreviver a mudanças no cardápio =====
     const BK = "dfm_bag", BTTL = 864e5;
@@ -2248,36 +2070,28 @@
         })
       } catch (e) { }
     }
-    async function trkPoll() { const mud = []; for (const t of TK().slice(-3)) { const r = await sb.rpc("acompanhar_pedido", { p_token: t.t }); if (r.data) { const ant = S.trk[t.t]; if (ant && ant.status !== r.data.status) mud.push([t.t, r.data]); S.trk[t.t] = r.data; if (r.data.status == "cancelado") { const m = cxg(); if (!m[t.t]) { m[t.t] = Date.now(); cxs(m) } } } } const e = document.getElementById("trk"); if (e) e.innerHTML = trkH(); doneTl(); mud.forEach(([t, o]) => avisa(t, o)) }
-    function doneTl() { const e = document.getElementById("done-tl"), o = S.done && S.trk[S.done.token]; if (e && o) e.innerHTML = o.status == "cancelado" ? `<b style="color:var(--pri)">Pedido cancelado</b>` : tlH(o) }
-    function avisa(t, o) {
-      const c = o.status == "cancelado", d = document.createElement("div"); d.className = "toast" + (c ? " no" : ""); d.setAttribute("role", "status");
-      d.textContent = "Pedido #" + o.numero + ": " + (c ? "Cancelado" : o.status == "saiu" && o.tipo == "retirada" ? "Pronto para retirada" : ST[o.status]);
-      document.querySelectorAll(".toast").forEach(e => e.remove()); document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
-      try { navigator.vibrate && navigator.vibrate([80, 60, 80]) } catch (e) { }
-      const b = document.querySelector('[data-t="' + t + '"]'); if (b && !RM()) b.animate([{ boxShadow: "0 0 0 0 var(--ok)", transform: "scale(1)" }, { boxShadow: "0 0 0 6px var(--ok)", transform: "scale(1.02)" }, { boxShadow: "0 0 0 0 transparent", transform: "scale(1)" }], { duration: 700, iterations: 3 })
-    }
-    const bag = () => S.lines.map((l, i) => { const n = E(ln(l)); return `<div class="r it"><div><span class="tx">${n}</span><button class="x" onclick="rm(${i})" aria-label="Remover ${n}">✕</button></div><div><span class="st"><button onclick="lq(${i},-1)" ${l.q <= 1 ? "disabled" : ""} aria-label="Diminuir quantidade de ${n}">−</button><i data-roll="l${i}" data-v="${l.q}">${l.q}</i><button onclick="lq(${i},1)" ${l.q >= 99 ? "disabled" : ""} aria-label="Aumentar quantidade de ${n}">+</button></span><b data-roll="v${i}" data-v="${lp(l) * l.q}">${R(lp(l) * l.q)}</b></div></div>` }).join("");
+    async function trkPoll() { for (const t of TK().slice(-3)) { const r = await sb.rpc("acompanhar_pedido", { p_token: t.t }); if (r.data) { S.trk[t.t] = r.data; if (r.data.status == "cancelado") { const m = cxg(); if (!m[t.t]) { m[t.t] = Date.now(); cxs(m) } } } } const e = document.getElementById("trk"); if (e) e.innerHTML = trkH() }
+    const bag = () => S.lines.map((l, i) => { const n = E(ln(l)); return `<div class="r it"><div><span class="tx">${n}</span><button class="x" onclick="rm(${i})" aria-label="Remover ${n}">✕</button></div><div><span class="st"><button onclick="lq(${i},-1)" ${l.q <= 1 ? "disabled" : ""} aria-label="Diminuir quantidade de ${n}">−</button><i>${l.q}</i><button onclick="lq(${i},1)" ${l.q >= 99 ? "disabled" : ""} aria-label="Aumentar quantidade de ${n}">+</button></span><b>${R(lp(l) * l.q)}</b></div></div>` }).join("");
     function lq(i, d) { const l = S.lines[i]; l.q = Math.max(1, Math.min(99, l.q + d)); S.lm = ""; render() }
     function rm(i) { S.lines.splice(i, 1); S.lm = ""; if (!S.lines.length) { S.ck = 0; S.bg = 0 } render() }
     // "Sua sacola": abre ao tocar na barra, mesmo com a loja fechada ou abaixo do mínimo
     const bagV = () => {
       const mn = S.min - tot();
-      return `<div class="ov" onclick="if(event.target==this){S.bg=0;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="Sua sacola"><div class="ckb"><h3 style="margin-top:0">Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b data-roll="sub" data-v="${tot()}">${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="margin-top:6px;min-height:44px" onclick="S.lines=[];S.bg=0;render()">Esvaziar sacola</button></div><div class="ckf"><button class="b" onclick="S.bg=0;render()">Continuar comprando</button>${!S.open ? `<button class="b" style="margin-top:8px" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" style="margin-top:8px" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="margin-top:8px" onclick="S.bg=0;S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}</div></div></div>`
+      return `<div class="ov" onclick="if(event.target==this){S.bg=0;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="Sua sacola"><div class="ckb"><h3 style="margin-top:0">Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="margin-top:6px;min-height:44px" onclick="S.lines=[];S.bg=0;render()">Esvaziar sacola</button></div><div class="ckf"><button class="b" onclick="S.bg=0;render()">Continuar comprando</button>${!S.open ? `<button class="b" style="margin-top:8px" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" style="margin-top:8px" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="margin-top:8px" onclick="S.bg=0;S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}</div></div></div>`
     };
     // Sacola ao lado da lista (só aparece em telas largas; no celular vale a barra de baixo)
     const sideH = () => {
       if (!cnt()) return `<h3>Sua sacola</h3><p class="em"><span>🛒</span>Adicione itens para começar o pedido.</p>`;
       const mn = S.min - tot();
-      return `<h3>Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b data-roll="sub" data-v="${tot()}">${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="min-height:44px" onclick="S.lines=[];render()">Esvaziar sacola</button>${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="height:46px" onclick="S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}`
+      return `<h3>Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="min-height:44px" onclick="S.lines=[];render()">Esvaziar sacola</button>${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="height:46px" onclick="S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}`
     };
     const sheet = () => {
       const s = S.sh, x = all[s.k], ov = `<div class="ov" onclick="if(event.target==this){S.sh=null;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="${E(x.n)}"><button class="xc" onclick="S.sh=null;render()" aria-label="Fechar">✕</button>`, ph = x.img ? `<img class="sp" src="${E(x.img)}" alt="${E(x.n)}">` : `<div class="sp ph" aria-hidden="true">${emj(x.c)}</div>`;
       if (x.v && !s.v) return ov + `<div class="ckb">${ph}<h3 class="sn">${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<h4 style="margin:12px 0 8px">Como você prefere?</h4><div class="seg">${Object.keys(x.v).map(o => `<button onclick="S.sh.v='${o}';render()">${E(o)}<br><small>${R(x.v[o])}</small></button>`).join("")}</div></div></div></div>`;
       const u = (x.v ? x.v[s.v] : x.p) + selP(x, s.sel), ok = okSel(x, s);
-      return ov + `<div class="ckb">${ph}<h3 class="sn">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<b class="sp2">${R(x.v ? x.v[s.v] : x.p)}</b>${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" style="min-height:44px" onclick="S.sh.v=null;render()">← trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh"><b>${E(g.n)}</b><small>${g.req ? "Obrigatório" : "Opcional"} · ${g.max == 1 ? "escolha 1" : "até " + g.max}</small></div>${g.ops.map((o, i) => o.a ? `<label class="r"><span class="tx">${E(o.n)}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" style="width:auto;margin:0" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label style="display:block;margin-top:12px">Alguma observação? (ex.: tirar cebola)</label><textarea rows="2" oninput="S.sh.obs=this.value">${E(s.obs)}</textarea></div><div class="ckf"><div class="gb2"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade">−</button><i data-roll="sq" data-v="${s.q}">${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${ok ? `<button class="b p" onclick="addL(this)">Adicionar · ${R(u * s.q)}</button>` : `<button class="b" disabled>Escolha as opções obrigatórias</button>`}</div></div></div></div>`
+      return ov + `<div class="ckb">${ph}<h3 class="sn">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<b class="sp2">${R(x.v ? x.v[s.v] : x.p)}</b>${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" style="min-height:44px" onclick="S.sh.v=null;render()">← trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh"><b>${E(g.n)}</b><small>${g.req ? "Obrigatório" : "Opcional"} · ${g.max == 1 ? "escolha 1" : "até " + g.max}</small></div>${g.ops.map((o, i) => o.a ? `<label class="r"><span class="tx">${E(o.n)}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" style="width:auto;margin:0" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label style="display:block;margin-top:12px">Alguma observação? (ex.: tirar cebola)</label><textarea rows="2" oninput="S.sh.obs=this.value">${E(s.obs)}</textarea></div><div class="ckf"><div class="gb2"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade">−</button><i>${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${ok ? `<button class="b p" onclick="addL(this)">Adicionar · ${R(u * s.q)}</button>` : `<button class="b" disabled>Escolha as opções obrigatórias</button>`}</div></div></div></div>`
     };
-    function op(k) { const x = all[k], ks = x.v ? Object.keys(x.v) : []; S.sh = { k, sel: {}, obs: "", q: 1, v: ks.length == 1 ? ks[0] : null }; const de = S.src; S.src = null; render(); hero(de) }
+    function op(k) { const x = all[k], ks = x.v ? Object.keys(x.v) : []; S.sh = { k, sel: {}, obs: "", q: 1, v: ks.length == 1 ? ks[0] : null }; render() }
     function pk(gid, i) { const s = S.sh, g = S.cg.find(g => g.id == gid), a = s.sel[gid] || (s.sel[gid] = []), j = a.indexOf(i); if (j >= 0) a.splice(j, 1); else if (g.max == 1) { a.length = 0; a.push(i) } else if (a.length < g.max) a.push(i); render() }
     function sq(d) { S.sh.q = Math.max(1, Math.min(99, S.sh.q + d)); render() }
     function addL(btn) { const s = S.sh, x = all[s.k]; if (!okSel(x, s)) return; const r0 = btn && btn.getBoundingClientRect(); S.lines.push({ k: s.k, v: s.v || null, sel: JSON.parse(JSON.stringify(s.sel)), obs: s.obs.trim(), q: s.q }); S.sh = null; render(); if (r0) fly(r0) }
@@ -2292,33 +2106,15 @@
     }
     // bolinha que voa do botão até a sacola
     function fly(r0) {
-      if (RM()) return; const wide = matchMedia("(min-width:1000px)").matches, sel = wide ? ".side h3" : ".cart .cn", t = document.querySelector(sel), bar = document.querySelector(".bar");
-      // o impacto é quem anima a sacola: tira o pulso imediato
-      if (bar) bar.classList.remove("pls");
-      const r1 = t ? t.getBoundingClientRect() : { left: 24, top: innerHeight - 40, width: 0, height: 0 };
-      // no 1º item a barra ainda está subindo: mira na posição final dela
-      const sobe = !wide && bar ? new DOMMatrix(getComputedStyle(bar).transform).m42 * Z : 0;
-      const d = document.createElement("div"); d.className = "fly";
-      const x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2, dx = r1.left + r1.width / 2 - x0, dy = r1.top + r1.height / 2 - sobe - y0;
-      d.style.left = x0 - 7 + "px"; d.style.top = y0 - 7 + "px"; document.body.appendChild(d);
-      const pos = (x, y, e) => `translate(${x}px,${y}px) scale(${e})`;
-      // recuo (antecipação), depois arco (curva de Bézier) até a sacola
-      const bx = -Math.sign(dx) * 12, by = -10, cx = dx * .35, cy = Math.min(0, dy) - 110, q = [{ transform: pos(0, 0, 1), offset: 0, easing: "ease-out" }];
-      for (let i = 0; i <= 12; i++) { const u = i / 12, p = u * u * (1.6 - .6 * u), v = 1 - p; q.push({ transform: pos(v * v * bx + 2 * v * p * cx + p * p * dx, v * v * by + 2 * v * p * cy + p * p * dy, 1.5 - p * .9), offset: .2 + u * .8 }) }
-      d.animate(q, { duration: 650 }).onfinish = () => { d.remove(); hit(sel) };
+      if (RM()) return; const t = matchMedia("(min-width:1000px)").matches ? document.querySelector(".side h3") : document.querySelector(".cart .cn");
+      const r1 = t ? t.getBoundingClientRect() : { left: 24, top: innerHeight - 40, width: 0, height: 0 }, d = document.createElement("div"); d.className = "fly";
+      const x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2; d.style.left = x0 - 7 + "px"; d.style.top = y0 - 7 + "px"; document.body.appendChild(d);
+      d.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${r1.left + r1.width / 2 - x0}px,${r1.top + r1.height / 2 - y0}px) scale(.4)`, opacity: .35 }], { duration: 520, easing: "cubic-bezier(.5,0,.2,1)" }).onfinish = () => d.remove();
       try { navigator.vibrate && navigator.vibrate(10) } catch (e) { }
     }
-    // chegada: a sacola amassa e estica, e o contador dá um pulo exagerado
-    function hit(sel) {
-      const t = document.querySelector(sel); if (!t) return;
-      const k = (x, y) => ({ transform: `scale(${x},${y})` });
-      t.animate([k(1, 1), k(1.35, .65), k(.8, 1.25), k(1.1, .92), k(1, 1)], { duration: 420, easing: "ease-out" });
-      const n = t.querySelector("i"); if (n) n.animate([k(1, 1), k(1.9, 1.9), k(.85, .85), k(1, 1)], { duration: 460, easing: "ease-out" })
-    }
     function loc() {
-      if (S.locating) return; S.lok = 0; if (!navigator.geolocation) { S.lm = "Seu navegador não permite localização. Sem problema: preencha o bairro manualmente."; return render() }
-      S.locating = 1; S.lm = ""; render();
-      navigator.geolocation.getCurrentPosition(p => { S.locating = 0; S.f.loc = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6); S.lm = ""; S.lok = 1; render() }, () => { S.locating = 0; S.lm = "Não conseguimos sua localização. Sem problema: preencha o bairro manualmente."; render() }, { enableHighAccuracy: true, timeout: 10000 })
+      S.lok = 0; if (!navigator.geolocation) { S.lm = "Seu navegador não permite localização. Sem problema: preencha o bairro manualmente."; return render() }
+      navigator.geolocation.getCurrentPosition(p => { S.f.loc = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6); S.lm = ""; S.lok = 1; render() }, () => { S.lm = "Não conseguimos sua localização. Sem problema: preencha o bairro manualmente."; render() }, { enableHighAccuracy: true, timeout: 10000 })
     }
     function cpk() { const k = CFG.pix_chave; if (!k) { S.lm = "A chave PIX ainda não foi cadastrada. Peça à loja."; return render() } try { navigator.clipboard.writeText(k).then(() => { S.lm = ""; S.cpd = 1; render(); setTimeout(() => { S.cpd = 0; if (S.ck) render() }, 2500) }, () => { S.lm = "Não deu para copiar. Copie a chave acima."; render() }) } catch (e) { S.lm = "Copie a chave acima."; render() } }
     const inp = (k, l, t = "text") => `<label>${l}</label><input type="${t}" value="${E(S.f[k])}" oninput="S.f.${k}=this.value">`;
@@ -2328,7 +2124,7 @@
     const stp3 = (n, d) => `<ol class="stp" aria-label="Etapas do pedido">${[d ? "Endereço" : "Retirada", "Pagamento", "Confirmar"].map((t, i) => `<li class="${i < n ? "dn" : i == n ? "on" : ""}"${i == n ? ' aria-current="step"' : ""}><b>${i < n ? "✓" : i + 1}</b><span>${t}</span></li>`).join("")}</ol>`;
     const dm = () => {
       const f = S.f, b = !!S.dv; return `<div class="ov c" onclick="if(event.target==this){S.ck=0;render()}"><div class="dm" role="dialog" aria-modal="true" aria-labelledby="dmt">${stp3(0, true)}<h3 id="dmt">Onde vamos entregar?</h3>
-<button class="loc" type="button" onclick="loc()" ${S.locating ? 'disabled aria-busy="true"' : ""}>${S.locating ? "Localizando…" : "📍 Usar minha localização atual"}</button>
+<button class="loc" type="button" onclick="loc()">📍 Usar minha localização atual</button>
 ${S.lok && f.loc ? `<div class="lpill" role="status">✅ Localização capturada com sucesso!</div>` : S.lm ? `<div class="lpill w" role="status">⚠️ ${E(S.lm)}</div>` : ""}
 <label for="dn">Nome</label><input id="dn" class="${b && !(f.nome || "").trim() ? "bad" : ""}" placeholder="Como podemos te chamar?" autocomplete="name" value="${E(f.nome)}" oninput="S.f.nome=this.value">
 <label for="dt">Telefone (WhatsApp)</label><input id="dt" class="${b && dg(f.tel).length < 10 ? "bad" : ""}" type="tel" inputmode="numeric" maxlength="15" placeholder="(65) 99999-9999" autocomplete="tel" value="${E(tm(f.tel))}" oninput="mk(this)">
@@ -2343,18 +2139,32 @@ ${S.dv ? `<div class="err" role="alert">${E(S.dv)}</div>` : ""}
     }
     const ck = () => {
       const f = S.f, d = f.tipo != "retirada"; if (d && !f.dd) return dm(); const tx = fee(), fs = feeSt(), ds = desc(), T = tot() - ds + tx;
-      return `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw"><div class="ckb">${stp3(1, d)}<h3 style="margin-top:0">Resumo do pedido</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b data-roll="sub" data-v="${tot()}">${R(tot())}</b></div>
+      return `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw"><div class="ckb">${stp3(1, d)}<h3 style="margin-top:0">Resumo do pedido</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b>${R(tot())}</b></div>
 <label style="display:block;margin-top:8px">Observações do pedido</label><textarea rows="2" placeholder="Ex.: mandar sachês" oninput="S.f.obs=this.value">${E(f.obs)}</textarea>
 <h4 style="margin:14px 0 6px">Como você quer receber?</h4><div class="seg"><button class="${d ? "on" : ""}" onclick="S.f.tipo='delivery';render()">Delivery</button><button class="${d ? "" : "on"}" onclick="S.f.tipo='retirada';render()">Retirada no balcão</button></div>
-${d ? `<div class="r" style="margin-top:12px;align-items:flex-start"><span class="tx"><b>${E(f.nome)}</b> · ${E(tm(f.tel))}<br><small>Bairro: ${E(f.bairro)}${f.loc ? " · 📍 localização anexada" : ""}</small></span><button class="x" onclick="S.f.dd=0;S.lm='';render()">Alterar</button></div>${f.loc ? "" : `<button class="loc" type="button" style="margin-top:8px" onclick="loc()" ${S.locating ? 'disabled aria-busy="true"' : ""}>${S.locating ? "Localizando…" : "📍 Usar minha localização"}</button>`}` : `${inp("nome", "Nome")}${inp("tel", "WhatsApp com DDD", "tel").replace('<input ', '<input onchange="render()" ')}`}
+${d ? `<div class="r" style="margin-top:12px;align-items:flex-start"><span class="tx"><b>${E(f.nome)}</b> · ${E(tm(f.tel))}<br><small>Bairro: ${E(f.bairro)}${f.loc ? " · 📍 localização anexada" : ""}</small></span><button class="x" onclick="S.f.dd=0;S.lm='';render()">Alterar</button></div>${f.loc ? "" : `<button class="loc" type="button" style="margin-top:8px" onclick="loc()">📍 Usar minha localização</button>`}` : `${inp("nome", "Nome")}${inp("tel", "WhatsApp com DDD", "tel").replace('<input ', '<input onchange="render()" ')}`}
 <h4 style="margin:14px 0 6px">Pagamento</h4><div class="seg">${["Pix", "Cartão na entrega", "Dinheiro"].map(o => `<button class="${f.pay == o ? "on" : ""}" onclick="S.f.pay='${o}';render()">${o}</button>`).join("")}</div>
 ${f.pay == "Pix" ? `<div class="pix"><b>💠 Pague com Pix</b><ol class="pxs"><li>Copie a chave abaixo</li><li>Pague ${d && fs != "ok" ? "o valor total do pedido" : "<b>" + R(T) + "</b>"} no app do seu banco</li><li>Toque em Confirmar pedido. A loja confere o pagamento.</li></ol>${CFG.pix_chave ? `<div class="pxk">${E(CFG.pix_chave)}</div><button class="b ${S.cpd ? "g" : "p"}" onclick="cpk()">${S.cpd ? "✔ Chave copiada" : "Copiar chave Pix"}</button>` : `<p>A chave Pix ainda não foi cadastrada. Peça à loja.</p>`}</div>` : ""}${f.pay == "Dinheiro" ? inp("troco", "Troco para quanto?", "number") : ""}
 ${bal() > 0 ? `<label style="display:block;margin-top:8px"><input type="checkbox" style="width:auto;margin:0 6px 0 0" ${f.usar ? "checked" : ""} onchange="S.f.usar=this.checked;render()">Usar meu cashback (${R(bal())})</label>` : ""}
 <div class="r" style="margin-top:12px"><span class="tx">${!d ? "Retirada no balcão" : fs == "fora" ? "Fora da área de entrega" : fs == "sem" ? "Taxa de entrega<br><small>Compartilhe sua localização para calcular</small>" : "Taxa de entrega" + (dist() != null ? " (" + dist().toFixed(1) + " km)" : "")}</span><b>${d && fs == "sem" ? "a calcular" : d && fs == "fora" ? "—" : R(tx)}</b></div>${ds ? `<div class="r"><span class="tx">Cashback usado</span><b>-${R(ds)}</b></div>` : ""}
-${S.cb.on && earn() > 0 ? `<small>Você ganha ${R(earn())} de cashback neste pedido.</small>` : ""}</div><div class="ckf">${S.lm ? `<p class="er">${E(S.lm)}</p>` : ""}<div class="tt"><span><b>${d && fs != "ok" ? "Total parcial" : "Total"}</b>${d && fs != "ok" ? " <small>sem a taxa de entrega</small>" : ""}</span><b data-roll="tt" data-v="${T}">${R(T)}</b></div>
-${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot() < S.min ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" ${S.busy ? 'disabled aria-busy="true"' : ""} onclick="send()">${S.busy ? "Enviando pedido…" : "Confirmar pedido" + (d && fs != "ok" ? "" : " · " + R(T))}</button>`}</div></div></div>`
+${S.cb.on && earn() > 0 ? `<small>Você ganha ${R(earn())} de cashback neste pedido.</small>` : ""}</div><div class="ckf">${S.lm ? `<p class="er">${E(S.lm)}</p>` : ""}<div class="tt"><span><b>${d && fs != "ok" ? "Total parcial" : "Total"}</b>${d && fs != "ok" ? " <small>sem a taxa de entrega</small>" : ""}</span><b>${R(T)}</b></div>
+${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot() < S.min ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" ${S.busy ? "disabled" : ""} onclick="send()">Confirmar pedido${d && fs != "ok" ? "" : " · " + R(T)}</button>`}</div></div></div>`
     };
     const PG = { "Pix": "pix", "Cartão na entrega": "cartao", "Dinheiro": "dinheiro" };
+    // ===== Modo garçom (abrir o cardápio com #garcom no final do endereço): pedido da mesa, sem endereço nem telefone =====
+    const G = /^#garcom/.test(location.hash);
+    const ckG = () => `<div class="ov" onclick="if(event.target==this){S.ck=0;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="Enviar para a cozinha"><div class="ckb"><h3 style="margin-top:0">🍽️ Enviar para a cozinha</h3>${bag()}<label for="gm">Número da mesa</label><input id="gm" inputmode="numeric" maxlength="6" placeholder="Ex.: 12" autocomplete="off" value="${E(S.gm || "")}" oninput="S.gm=this.value"><label>Pagamento (dá para ajustar depois no painel)</label><div class="seg">${Object.keys(PG).map(k => `<button class="${(S.gp || "Dinheiro") == k ? "on" : ""}" onclick="S.gp='${k}';render()">${k.replace(" na entrega", "")}</button>`).join("")}</div><label for="go">Observação do pedido (opcional)</label><textarea id="go" rows="2" oninput="S.go=this.value">${E(S.go || "")}</textarea></div><div class="ckf">${S.lm ? `<p class="er">${E(S.lm)}</p>` : ""}<div class="tt"><span><b>Total</b></span><b>${R(tot())}</b></div><button class="b p" ${S.busy ? "disabled" : ""} onclick="sendG()">Enviar para a cozinha</button><button class="b" style="margin-top:8px" onclick="S.ck=0;render()">Voltar</button></div></div></div>`;
+    async function sendG() {
+      if (S.busy) return; const m = (S.gm || "").trim();
+      if (!cnt()) { S.lm = "A sacola está vazia."; return render() }
+      if (!m) { S.lm = "Informe o número da mesa."; return render() }
+      const itens = S.lines.map(l => { const x = all[l.k]; return { produto_id: x.id, qtd: l.q, opcao: l.v || null, complementos: gs(x).flatMap(g => (l.sel[g.id] || []).map(i => g.ops[i]).filter(Boolean).map(o => o.id)), observacao: l.obs || null } });
+      const payload = { tipo: "retirada", nome: "Mesa " + m, telefone: "00000000000", endereco: null, numero_casa: null, bairro: null, referencia: null, localizacao: null, observacao: "MESA " + m + (S.go && S.go.trim() ? " · " + S.go.trim() : ""), pagamento: PG[S.gp || "Dinheiro"], troco: null, itens };
+      S.busy = 1; S.lm = "Enviando…"; render();
+      const r = await sb.rpc("criar_pedido", { p: payload }); S.busy = 0;
+      if (r.error) { S.lm = errMsg(r.error.message); return render() }
+      S.msg = "Mesa " + m + ": pedido #" + r.data.numero + " enviado para a cozinha ✔"; S.last = null; S.lines = []; bagSave(); S.gm = ""; S.go = ""; S.lm = ""; S.ck = 0; render(); scrollTo(0, 0)
+    }
     function wa(t, m) { let d = dg(t); if (d.length <= 11) d = "55" + d; window.open("https://wa.me/" + d + "?text=" + encodeURIComponent(m), "_blank") }
     const msgL = o => { const p = o.payload, d = p.tipo == "delivery"; return `🍔 Novo pedido #${o.numero} (${d ? "DELIVERY" : "RETIRADA"})\nCliente: ${p.nome} - ${p.telefone}\n${d ? `Endereço: ${p.endereco}, ${p.numero_casa} - ${p.bairro}` : "Retirada no balcão"}` + (p.referencia ? `\nRef.: ${p.referencia}` : "") + (p.localizacao ? `\n📍 https://maps.google.com/?q=${p.localizacao}` : "") + `\n\n${o.itens.join("\n")}` + (p.observacao ? `\n\nObs.: ${p.observacao}` : "") + `\n\n💰 ${p.pagto} - ${R(o.total)}` + (p.troco ? ` (troco para ${R(p.troco)})` : "") };
     const ERR = [["loja fechada", "A loja está fechada no momento."], ["abaixo do minimo", "O pedido está abaixo do valor mínimo."], ["fora da area", "Este endereço está fora da área de entrega."], ["localizacao obrigatoria", "Compartilhe sua localização para calcular a taxa de entrega."], ["indisponivel", "Algum item ficou indisponível. Atualize a página e monte o pedido de novo."], ["pausada", "Uma categoria foi pausada. Atualize a página."], ["escolha invalida", "Falta escolher uma opção obrigatória de algum item."], ["cashback", "Para usar o cashback, abra o seu link pessoal."], ["endereco incompleto", "Preencha nome, telefone e bairro."]];
@@ -2370,7 +2180,7 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       const payload = { tipo: d ? "delivery" : "retirada", nome: f.nome, telefone: f.tel, endereco: d ? (f.end || (f.loc ? "Localização compartilhada" : "Informado apenas o bairro")) : null, numero_casa: d ? (f.num || "S/N") : null, bairro: d ? f.bairro : null, referencia: d ? (f.ref || null) : null, localizacao: d ? (f.loc || null) : null, observacao: f.obs || null, pagamento: PG[f.pay], troco: f.pay == "Dinheiro" && f.troco ? +f.troco : null, itens };
       if (f.usar && me()) { payload.usar_cashback = true; payload.cliente_token = S.cli.token }
       const resumo = ci().map(x => x.q + "x " + x.n);
-      S.busy = 1; S.lm = ""; render();
+      S.busy = 1; S.lm = "Enviando…"; render();
       const r = await sb.rpc("criar_pedido", { p: payload }); S.busy = 0;
       if (r.error) { S.lm = errMsg(r.error.message); return render() }
       const o = r.data; try { const a = TK(); a.push({ t: o.token, n: o.numero }); localStorage.setItem("dfm_t", JSON.stringify(a.slice(-10))) } catch (e) { }
@@ -2379,94 +2189,21 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       S.msg = "Pedido #" + o.numero + " confirmado! Acompanhe o andamento logo abaixo." + (CFG.loja_whatsapp ? " Se o WhatsApp abriu, toque em enviar para a loja receber o resumo também." : "");
       S.lines = []; bagSave(); S.f = { pay: "Pix", tipo: "delivery", tel: S.cli ? S.cli.tel : "", nome: S.cli ? S.cli.nome || "" : "" }; S.lm = ""; S.ck = 0;
       if (S.cli) { const r2 = await sb.rpc("meu_cashback", { p_token: S.cli.token }); if (r2.data) S.cli.saldo = +r2.data.saldo }
-      await trkPoll(); S.done = { numero: o.numero, total: o.total, token: o.token, tipo: payload.tipo, pagto: payload.pagamento == "cartao" ? "Cartão na entrega" : payload.pagamento == "pix" ? "Pix" : "Dinheiro" }; render(); scrollTo(0, 0); const bt = document.getElementById("dnb"); if (bt) bt.focus({ preventScroll: true })
+      await trkPoll(); render(); scrollTo(0, 0)
     }
-    const doneV = () => { const o = S.done, x = S.trk[o.token] || { status: "recebido", tipo: o.tipo }; return `<div class="ov c" onclick="if(event.target==this)fim()"><div class="dm done${o.visto ? " seen" : ""}" role="dialog" aria-modal="true" aria-labelledby="dnt"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"/><path d="M19 33l9 9 17-19" pathLength="1"/></svg><h3 id="dnt">Pedido #${o.numero} confirmado!</h3><p class="mut">${R(o.total)} · ${o.pagto}<br>${o.tipo == "retirada" ? "Retirada" : "Entrega"} ${E(S.tempo[o.tipo] || "")}</p><div id="done-tl">${tlH(x)}</div>${CFG.loja_whatsapp ? `<p><small>Se o WhatsApp abriu, toque em enviar para a loja receber o resumo.</small></p><button class="b g" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}<button class="b p" id="dnb" onclick="fim()">Voltar ao cardápio</button></div></div>` };
-    function fim() { S.done = null; render() }
     function vC() {
-      let h = hdr() + (S.open ? "" : `<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`) + `<div id="trk">${trkH()}</div>` + (S.msg ? `<div class="ok">${E(S.msg)}${S.last && CFG.loja_whatsapp ? `<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}</div>` : "") + "<h2>Faça seu pedido</h2>" + `<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">` + `<div id="dst">${dstH()}</div>` + tabs() + `<div class="lay"><div class="lm"><div id="lista">${lista()}</div></div><aside class="side" aria-label="Sua sacola">${sideH()}</aside></div>`;
+      if (G) { S.min = 0; S.open = true }
+      let h = hdr() + (G ? `<div class="ok" style="background:var(--pri)">🍽️ Modo garçom · os pedidos vão direto para a cozinha</div>` : "") + (S.open ? "" : `<div class="ok" style="background:var(--mut)">Loja fechada no momento. Você pode ver o cardápio, mas só consegue enviar pedidos quando abrirmos.</div>`) + `<div id="trk">${G ? "" : trkH()}</div>` + (S.msg ? `<div class="ok">${E(S.msg)}${S.last && CFG.loja_whatsapp ? `<button class="b" style="margin-top:8px" onclick="wa(CFG.loja_whatsapp,msgL(S.last))">Abrir o WhatsApp da lanchonete</button>` : ""}</div>` : "") + "<h2>Faça seu pedido</h2>" + `<input type="search" placeholder="Pesquisar itens na loja" value="${E(S.q)}" oninput="S.q=this.value;rq()" aria-label="Pesquisar itens">` + `<div id="dst">${dstH()}</div>` + tabs() + `<div class="lay"><div class="lm"><div id="lista">${lista()}</div></div><aside class="side" aria-label="Sua sacola">${sideH()}</aside></div>`;
       const mn = S.min - tot();
-      if (cnt()) h += `<div class="bar"><button class="cart" onclick="S.bg=1;render()" aria-label="Ver sacola"><span class="cn">🛒<i>${cnt()}</i></span><span><b data-roll="bar" data-v="${tot()}">${R(tot())}</b><small>${cnt() == 1 ? "1 item" : cnt() + " itens"}${!S.open ? " · loja fechada" : mn > 0 ? " · faltam " + R(mn) + " p/ o mínimo" : ""}</small></span></button><button class="go" onclick="S.bg=1;render()">Ver sacola</button></div>`;
-      return h + (S.sh ? sheet() : "") + (S.bg && !S.ck ? bagV() : "") + (S.ck ? ck() : "") + (S.done ? doneV() : "")
+      if (cnt()) h += `<div class="bar"><button class="cart" onclick="S.bg=1;render()" aria-label="Ver sacola"><span class="cn">🛒<i>${cnt()}</i></span><span><b>${R(tot())}</b><small>${cnt() == 1 ? "1 item" : cnt() + " itens"}${!S.open ? " · loja fechada" : mn > 0 ? " · faltam " + R(mn) + " p/ o mínimo" : ""}</small></span></button><button class="go" onclick="S.bg=1;render()">Ver sacola</button></div>`;
+      return h + (S.sh ? sheet() : "") + (S.bg && !S.ck ? bagV() : "") + (S.ck ? (G ? ckG() : ck()) : "")
     }
     function render() {
       const y = scrollY, m0 = document.querySelector(".ckb") || document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, hb = !!document.querySelector(".bar"), ho = !!document.querySelector(".ov"); const tb0 = document.querySelector(".tabs"), tl0 = tb0 ? tb0.scrollLeft : 0; document.getElementById("app").innerHTML = vC();
       const k1 = cnt() + "|" + tot(), bar = document.querySelector(".bar"), ls = document.getElementById("lista"); if (S.an) { if (ls) ls.classList.add("an"); S.an = 0 }
-      if (ho && !(S.done && !S.done.visto)) document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e => e.classList.add("noan")); if (bar && hb) { bar.classList.add("noan"); if (S._k !== k1) bar.classList.add("pls") } S._k = k1;
-      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; if (S.done) S.done.visto = 1; document.querySelectorAll(".ov .sh").forEach(e => e.insertAdjacentHTML("afterbegin", '<div class="gr" aria-hidden="true"></div>')); rola(); bagSave()
+      if (ho) document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e => e.classList.add("noan")); if (bar && hb) { bar.classList.add("noan"); if (S._k !== k1) bar.classList.add("pls") } S._k = k1;
+      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; bagSave()
     }
-    // compara com o desenho anterior: o número que mudou rola, e o "+" que virou "− n +" se abre
-    function rola() {
-      const ant = S.roll || {}, novo = {}, vez = {}, ease = "cubic-bezier(.22,.9,.3,1)";
-      document.querySelectorAll("[data-roll],[data-sp]").forEach(e => {
-        const sp = e.dataset.sp != null, b = sp ? "sp" + e.dataset.sp : e.dataset.roll, k = b + "#" + (vez[b] = (vez[b] || 0) + 1), v = +e.dataset.v; novo[k] = v;
-        if (RM() || !(k in ant) || ant[k] === v) return;
-        if (!sp) e.animate([{ transform: `translateY(${v > ant[k] ? 100 : -100}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: ease });
-        else if (v && !ant[k]) { e.animate([{ clipPath: "inset(0 0 0 68% round 999px)" }, { clipPath: "inset(0 0 0 0 round 999px)" }], { duration: 320, easing: ease });[...e.children].slice(0, 2).forEach(c => c.animate([{ transform: "translateX(24px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: ease })) }
-      });
-      S.roll = novo
-    }
-    // Elemento compartilhado: a foto do card cresce até virar a foto dos detalhes
-    document.addEventListener("click", e => { const c = e.target.closest('.r[data-k],.dc'); S.src = c ? c.querySelector("img") : null; S.srcDc = !!(c && c.classList.contains("dc")) }, true);
-    function hero(de) {
-      const sh = document.querySelector(".ov .sh"), para = sh && sh.querySelector("img.sp");
-      if (RM() || !de || !para || !de.naturalWidth) return;
-      // de.isConnected é falso após o render: pega a posição no card novo, igual ao antigo
-      const atual = [...document.querySelectorAll(".r[data-k] img,.dc img")].find(i => i.getAttribute("src") === de.getAttribute("src") && !!i.closest(".dc") === S.srcDc);
-      if (!atual) return;
-      sh.style.animation = "fadeIn .3s ease both";
-      const a = atual.getBoundingClientRect(), b = para.getBoundingClientRect(), c = de.cloneNode(); c.className = "hero"; c.removeAttribute("loading");
-      const q = (r, raio) => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: raio });
-      Object.assign(c.style, q(a, "8px")); document.body.appendChild(c); para.style.visibility = "hidden";
-      c.animate([q(a, "8px"), q(b, matchMedia("(max-width:699px)").matches ? "16px 16px 0 0" : "0px")], { duration: 380, easing: "cubic-bezier(.22,.9,.3,1)", fill: "forwards" }).onfinish = () => { const fim = () => { para.style.visibility = ""; c.remove() }; para.decode().then(fim, fim) }
-    }
-    // Arrastar para fechar, com efeito elástico. A mola pode ser agarrada no meio do caminho
-    let G = null;
-    const poe = (sh, y) => {
-      sh._y = y; sh.style.transform = `translateY(${y}px)`;
-      const p = 1 - Math.max(0, Math.min(1, y / sh.offsetHeight)); sh.parentElement.style.backgroundColor = `rgba(0,0,0,${.45 * p})`
-    };
-    const fecha = () => { if (S.sh) S.sh = null; else if (S.ck) S.ck = 0; else S.bg = 0; render() };
-    function mola(sh, alvo, v) {
-      if (RM()) { poe(sh, alvo); if (alvo) fecha(); return }
-      let y = sh._y || 0, t0 = performance.now();
-      const passo = t => {
-        if (!sh.isConnected) return;
-        let dt = Math.min(.032, Math.max(0, (t - t0) / 1000)); t0 = t;
-        v += (-320 * (y - alvo) - 32 * v) * dt; y += v * dt;
-        const fim = alvo ? y >= alvo - 2 : Math.abs(y) < .5 && Math.abs(v) < 10;
-        poe(sh, fim ? alvo : y);
-        if (!fim) sh._raf = requestAnimationFrame(passo); else if (alvo) fecha()
-      };
-      sh._raf = requestAnimationFrame(passo)
-    }
-    document.addEventListener("touchstart", e => {
-      G = null; const sh = e.target.closest(".ov .sh"); if (!sh || e.touches.length > 1 || !matchMedia("(max-width:699px)").matches) return;
-      const alca = !!e.target.closest(".gr"), m = sh.querySelector(".ckb") || sh, emVoo = !!sh._y;
-      if (!alca && !emVoo && (m.scrollTop > 0 || e.target.closest("input,textarea,.ckf"))) return;
-      cancelAnimationFrame(sh._raf);
-      const p = e.touches[0]; G = { sh, alca: alca || emVoo, x: p.clientX, y: p.clientY, base: sh._y || 0, on: emVoo, uy: p.clientY, ut: e.timeStamp, v: 0 }
-    }, { passive: true });
-    document.addEventListener("touchmove", e => {
-      if (!G) return; const p = e.touches[0], dx = p.clientX - G.x, dy = p.clientY - G.y;
-      if (!G.on) {
-        if (Math.abs(dy) < 6 && Math.abs(dx) < 6) { if (dy > 0 && e.cancelable) e.preventDefault(); return }
-        if (Math.abs(dx) > Math.abs(dy) || (dy < 0 && !G.alca) || !e.cancelable) { G = null; return }
-        G.on = true
-      }
-      if (e.cancelable) e.preventDefault();
-      G.sh.classList.add("noan"); G.sh.style.animation = "";
-      const bruto = G.base + dy / Z, y = bruto >= 0 ? bruto : -48 * (1 - Math.exp(bruto / 140));
-      const dt = (e.timeStamp - G.ut) / 1000; if (dt > 0) G.v = (p.clientY - G.uy) / Z / dt; G.uy = p.clientY; G.ut = e.timeStamp;
-      poe(G.sh, y)
-    }, { passive: false });
-    const solta = e => {
-      if (!G) return; const { sh, on } = G; let v = G.v; G = null; if (!on) return;
-      if (e.type == "touchcancel") v = 0;
-      const h = sh.offsetHeight, fechar = e.type == "touchend" && !S.busy && sh._y > 0 && sh._y + v * .18 > h * .35;
-      mola(sh, fechar ? h : 0, Math.max(-2500, Math.min(2500, v)))
-    };
-    document.addEventListener("touchend", solta); document.addEventListener("touchcancel", solta);
     // menu "Aa": letra, contraste e tema
     function mn(e) { e.stopPropagation(); const p = document.getElementById("pop"), abrir = p.hidden; p.hidden = !abrir; document.getElementById("mb").setAttribute("aria-expanded", abrir) }
     document.addEventListener("click", e => { const p = document.getElementById("pop"); if (p && !p.hidden && !e.target.closest("#pop")) { p.hidden = true; document.getElementById("mb").setAttribute("aria-expanded", "false") } });
@@ -2486,8 +2223,7 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       S.cg = gr.data.filter(g => g.ativo !== false).map(g => { const cats = {}; gc.data.filter(y => y.grupo_id == g.id).forEach(y => { if (cid[y.categoria_id]) cats[cid[y.categoria_id]] = 1 }); return { id: g.id, n: g.nome, req: g.obrigatorio, min: g.min_escolhas, max: g.max_escolhas, cats, ops: oc.data.filter(o => o.grupo_id == g.id).map(o => ({ id: o.id, n: o.nome, p: +o.preco, a: o.ativo === false ? 0 : 1 })) } });
       S.fee = { def: +CFG.taxa_entrega_padrao, txt: fx.data.map(f => f.km_ate + "=" + f.taxa).join("\n"), lat: CFG.loja_lat ?? "", lng: CFG.loja_lng ?? "", teste: "" };
       S.min = +CFG.pedido_minimo; S.tempo = { delivery: CFG.tempo_delivery, retirada: CFG.tempo_retirada }; S.cb = { on: !!CFG.cashback_ativo, pct: +CFG.cashback_pct }; S.open = ab.data !== false;
-      if (!S.cat || !C[S.cat]) S.cat = ORD[0] || ""; document.title = CFG.nome_loja || "Cardápio";
-      if (CFG.logo_url) document.getElementById("sec").innerHTML = `<img src="${E(CFG.logo_url)}" alt="${E(CFG.nome_loja || "Cardápio")}">`
+      if (!S.cat || !C[S.cat]) S.cat = ORD[0] || ""; document.title = CFG.nome_loja || "Cardápio"
     }
     async function loadCli() {
       let t = null; const m = (location.hash || "").match(/^#c-([0-9a-fA-F-]{36})$/); try { if (m) { t = m[1]; localStorage.setItem("dfm_c", t) } else t = localStorage.getItem("dfm_c") } catch (e) { if (m) t = m[1] }
