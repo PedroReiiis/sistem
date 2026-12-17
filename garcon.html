@@ -255,7 +255,10 @@ async function doEd(){
   }catch(e){tst("Erro ao salvar: "+(e.message||e));await loadPeds()}}
 function render(){
   const a=document.activeElement&&document.activeElement.id;
+  const y=window.scrollY,shs=[...document.querySelectorAll(".sh")].map(e=>e.scrollTop),lst=$("lst"),ls=lst?lst.scrollTop:0;
   $("app").innerHTML=U?mainH():loginH();if(U)bar();
+  document.body.style.overflow=(SHEET||CS||ED||CXM||(DONE&&LAST))?"hidden":"";
+  window.scrollTo(0,y);[...document.querySelectorAll(".sh")].forEach((e,i)=>{if(shs[i])e.scrollTop=shs[i]});
   if(a==="q"){const q=$("q");if(q){q.focus();q.setSelectionRange(99,99)}}
   if(a==="edq"){const q=$("edq");if(q){q.focus();q.setSelectionRange(99,99)}}
 }
