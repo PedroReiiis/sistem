@@ -726,7 +726,7 @@ ${ent}
 <div class="sec">ITENS</div>${its}
 ${o.observacao ? `<div class="ob" style="margin-left:0;margin-top:6px">PEDIDO: ${E(o.observacao)}</div>` : ""}
 <div style="height:6px"></div>
-${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_usado ? ln("Cashback usado", "-" + R(o.cashback_usado)) : ""}${+o.desconto_extra ? ln("Desconto", "-" + R(o.desconto_extra)) : ""}
+${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_usado ? ln("Cashback usado", "-" + R(o.cashback_usado)) : ""}${+o.desconto_extra ? ln(o.cupom ? "Cupom " + o.cupom : "Desconto", "-" + R(o.desconto_extra)) : ""}
 <div class="tot"><span>TOTAL</span><span>${R(o.total)}</span></div>
 <div class="pg">Pagamento: ${E(PAG[o.pagamento] || "")}</div>${o.pagamento == "dinheiro" && +o.troco ? `<div class="pg">TROCO PARA ${R(o.troco)}</div>` : ""}
 <div class="st ${o.pago ? "" : "cb"}">${o.pago ? "PAGO" : (r ? "COBRAR NA RETIRADA" : "COBRAR NA ENTREGA")}</div>
@@ -839,10 +839,10 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         }
         // ---------- relatorios: categorias na lateral; o periodo so aparece depois de escolher uma
         let RSEC = null, RLD = 0, RTK = 0;
-        const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["lu", "💰", "Lucro por produto"], ["ina", "💤", "Clientes inativos"], ["cli", "👥", "Clientes"]];
+        const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["lu", "💰", "Lucro por produto"], ["ina", "💤", "Clientes inativos"], ["cup", "🎟️", "Cupons"], ["cli", "👥", "Clientes"]];
         function rsel(k) { RSEC = k; loadRel() }
         function rback() { RSEC = null; render() }
-        let INA = null, INAD = 30, INAM = 1, LUC = null, LUE = "", CNT = null, RD = { ini: "", fim: "" }, REPP = null, REX = null, RPER = null, CH = {};
+        let CUP = null, CUPE = "", CUPF = { codigo: "", tipo: "frete", valor: "", minimo: "", validade: "", limite: "", uma: true }, INA = null, INAD = 15, INAM = 1, LUC = null, LUE = "", CNT = null, RD = { ini: "", fim: "" }, REPP = null, REX = null, RPER = null, CH = {};
         const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }), fm = v => BRL.format(+v || 0), pc1 = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
         const d0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x };
         const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), dm = d => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
@@ -861,6 +861,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             if (REL == "custom" && !RD.ini) REL = "hoje";
             const P = relPeriodo(), tk = ++RTK; RPER = P; RLD = 1; render();
             if (RSEC == "cli") { const t = await loadTop(P.ini, P.fim); if (tk != RTK) return; TOPC = t }
+            else if (RSEC == "cup") { await loadCup(); if (tk != RTK) return }
             else if (RSEC == "ina") { const t = await loadIna(); if (tk != RTK) return; INA = t }
             else if (RSEC == "lu") { const r = await sb.rpc("lucro_produtos", { p_ini: P.ini.toISOString(), p_fim: P.fim.toISOString() }); if (tk != RTK) return; LUC = r.error ? null : r.data; LUE = r.error ? r.error.message : "" }
             else {
@@ -914,8 +915,9 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
                 }
                 else if (RSEC == "lu") c = vLu();
                 else if (RSEC == "ina") c = vIna();
+                else if (RSEC == "cup") c = vCup();
                 else c = TOPC === null ? "<small>Não foi possível carregar os clientes.</small>" : TOPC.map((c, i) => `<div class="r"><span class="tx">${i + 1}. <b>${E(c.nome)}</b><br><small>${E(c.tel || "")} · ${c.qtd} ${c.qtd == 1 ? "pedido" : "pedidos"}</small></span><b>${R(c.total)}</b></div>`).join("") || vazio;
-                body = `<button class="b sm bk" onclick="rback()">← Relatórios</button><h3 class="ct" style="margin-top:0">${tit}</h3>${RSEC == "ina" ? "" : per}${c}`
+                body = `<button class="b sm bk" onclick="rback()">← Relatórios</button><h3 class="ct" style="margin-top:0">${tit}</h3>${RSEC == "ina" || RSEC == "cup" ? "" : per}${c}`
             }
             return `<div class="mg${RSEC ? " has" : ""}"><aside class="mgl">${lista}</aside><section class="mgr">${body}</section></div>`
         }
@@ -1003,6 +1005,43 @@ ${linhas || "<small>Nenhum produto vendido tem custo cadastrado ainda. Importe o
 <small class="rper">Clientes com telefone que já compraram e não pedem há mais de ${INAD} dias. Pedidos de mesa e cancelados ficam de fora. Os maiores gastadores aparecem primeiro. Ao tocar em Chamar, o WhatsApp abre com a mensagem pronta (você revisa antes de enviar).</small>
 ${linhas || "<small>Nenhum cliente inativo nesse filtro. 🎉</small>"}${l.length > 200 ? `<small>Mostrando os 200 primeiros de ${l.length}.</small>` : ""}`
         }
+        // ---------- cupons de desconto (frete gratis, % ou R$); a regra vale no servidor (criar_pedido) ----------
+        async function loadCup() {
+            const [a, b] = await Promise.all([sb.from("cupons").select("*").order("criado_em", { ascending: false }), sb.from("cupom_usos").select("cupom_id,desconto").range(0, 4999)]);
+            if (a.error || !Array.isArray(a.data)) { CUP = null; CUPE = a.error ? a.error.message : ""; return }
+            const u = {}; (b.data || []).forEach(x => { const k = u[x.cupom_id] || (u[x.cupom_id] = { n: 0, v: 0 }); k.n++; k.v += +x.desconto || 0 });
+            CUP = a.data.map(c => ({ ...c, usos: (u[c.id] || { n: 0 }).n, dado: (u[c.id] || { v: 0 }).v })); CUPE = ""
+        }
+        document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.cf; if (k) CUPF[k] = e.target.type == "checkbox" ? e.target.checked : e.target.value });
+        document.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.cf; if (k) { CUPF[k] = e.target.type == "checkbox" ? e.target.checked : e.target.value; if (k == "tipo") render() } });
+        const cupTxt = c => (c.tipo == "frete" ? "Frete grátis" : c.tipo == "percentual" ? (+c.valor) + "% de desconto" : fm(c.valor) + " de desconto") + (+c.minimo ? " · pedido mín. " + fm(c.minimo) : "") + (c.validade ? " · até " + c.validade.split("-").reverse().join("/") : "") + (c.uma_por_cliente ? " · 1 uso por cliente" : "");
+        function vCup() {
+            if (CUP === null) return `<div class="box"><b>Não foi possível carregar os cupons.</b><br><small>Rode o arquivo cupons.sql no Supabase. ${E(CUPE)}</small></div>`;
+            const F = CUPF, fv = F.tipo != "frete";
+            const form = `<div class="box"><h3 class="ct" style="margin-top:0">Novo cupom</h3>
+<label>Código (o cliente digita isso)</label><input data-cf="codigo" placeholder="Ex.: FRETEGRATIS" autocapitalize="characters" value="${E(F.codigo)}">
+<label>Tipo</label><select data-cf="tipo"><option value="frete" ${F.tipo == "frete" ? "selected" : ""}>Frete grátis</option><option value="percentual" ${F.tipo == "percentual" ? "selected" : ""}>% de desconto no pedido</option><option value="valor" ${F.tipo == "valor" ? "selected" : ""}>R$ de desconto no pedido</option></select>
+${fv ? `<label>${F.tipo == "percentual" ? "Percentual (1 a 100)" : "Valor do desconto (R$)"}</label><input data-cf="valor" inputmode="decimal" placeholder="${F.tipo == "percentual" ? "10" : "5,00"}" value="${E(F.valor)}">` : ""}
+<label>Pedido mínimo (R$, opcional)</label><input data-cf="minimo" inputmode="decimal" placeholder="0" value="${E(F.minimo)}">
+<label>Vale até (opcional)</label><input type="date" data-cf="validade" value="${E(F.validade)}">
+<label>Limite de usos no total (opcional)</label><input data-cf="limite" inputmode="numeric" placeholder="Sem limite" value="${E(F.limite)}">
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-cf="uma" style="width:auto;margin:0" ${F.uma ? "checked" : ""}> Cada cliente só pode usar uma vez</label>
+<button class="b p" style="margin-top:12px" onclick="criaCupom()">Criar cupom</button></div>`;
+            const lista = CUP.map(c => `<div class="r"><span class="tx"><b>🎟️ ${E(c.codigo)}</b> ${c.ativo ? "" : '<small>(desligado)</small>'}<br><small>${E(cupTxt(c))}</small><br><small>${c.usos} ${c.usos == 1 ? "uso" : "usos"}${c.limite_usos ? " de " + c.limite_usos : ""} · ${fm(c.dado)} em descontos</small></span><span style="display:flex;gap:6px"><button class="b sm" onclick="cupAtivo(${c.id},${!c.ativo})">${c.ativo ? "Desligar" : "Ligar"}</button><button class="b sm" onclick="cupDel(${c.id})" aria-label="Excluir cupom ${E(c.codigo)}">🗑️</button></span></div>`).join("");
+            return `${form}<h3 class="ct">Seus cupons (${CUP.length})</h3>${lista || "<small>Nenhum cupom criado ainda.</small>"}<small class="rper">O desconto é conferido no servidor na hora do pedido. Pedido cancelado devolve o uso do cupom.</small>`
+        }
+        async function criaCupom() {
+            const F = CUPF, num = v => parseFloat(String(v || "").replace(/\s/g, "").replace(/\./g, "").replace(",", ".")), cod = (F.codigo || "").trim().toUpperCase().replace(/\s+/g, "");
+            if (!/^[A-Z0-9_-]{3,20}$/.test(cod)) { tst("Código: 3 a 20 letras ou números, sem espaço."); return }
+            const valor = F.tipo == "frete" ? 0 : num(F.valor); if (F.tipo != "frete" && !(valor > 0)) { tst("Informe o valor do desconto."); return }
+            if (F.tipo == "percentual" && valor > 100) { tst("O percentual vai de 1 a 100."); return }
+            const row = { codigo: cod, tipo: F.tipo, valor, minimo: num(F.minimo) || 0, validade: F.validade || null, limite_usos: parseInt(F.limite) > 0 ? parseInt(F.limite) : null, uma_por_cliente: !!F.uma };
+            const r = await sb.from("cupons").insert(row);
+            if (r.error) { tst(/duplicate|unique/i.test(r.error.message) ? "Já existe um cupom com esse código." : "Não salvou: " + r.error.message); return }
+            CUPF = { codigo: "", tipo: "frete", valor: "", minimo: "", validade: "", limite: "", uma: true }; tst("Cupom " + cod + " criado ✔"); loadRel()
+        }
+        async function cupAtivo(id, on) { const r = await sb.from("cupons").update({ ativo: on }).eq("id", id); if (r.error) { tst("Não salvou: " + r.error.message); return } tst(on ? "Cupom ligado ✔" : "Cupom desligado ✔"); loadRel() }
+        async function cupDel(id) { const c = CUP.find(x => x.id == id); if (!confirm("Excluir o cupom " + c.codigo + "? O histórico de usos dele também some. Para só pausar, use Desligar.")) return; const r = await sb.from("cupons").delete().eq("id", id); if (r.error) { tst("Não excluiu: " + r.error.message); return } tst("Cupom excluído"); loadRel() }
         function drawCharts() {
             Object.values(CH).forEach(c => c.destroy()); CH = {}; if (TAB != "r" || RLD) return;
             const ev = $("c-ev"), pc = $("c-pg"); if (!ev && !pc) return;
