@@ -839,10 +839,10 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         }
         // ---------- relatorios: categorias na lateral; o periodo so aparece depois de escolher uma
         let RSEC = null, RLD = 0, RTK = 0;
-        const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["cli", "👥", "Clientes"]];
+        const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["lu", "💰", "Lucro por produto"], ["cli", "👥", "Clientes"]];
         function rsel(k) { RSEC = k; loadRel() }
         function rback() { RSEC = null; render() }
-        let CNT = null, RD = { ini: "", fim: "" }, REPP = null, REX = null, RPER = null, CH = {};
+        let LUC = null, LUE = "", CNT = null, RD = { ini: "", fim: "" }, REPP = null, REX = null, RPER = null, CH = {};
         const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }), fm = v => BRL.format(+v || 0), pc1 = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
         const d0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x };
         const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), dm = d => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
@@ -861,6 +861,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             if (REL == "custom" && !RD.ini) REL = "hoje";
             const P = relPeriodo(), tk = ++RTK; RPER = P; RLD = 1; render();
             if (RSEC == "cli") { const t = await loadTop(P.ini, P.fim); if (tk != RTK) return; TOPC = t }
+            else if (RSEC == "lu") { const r = await sb.rpc("lucro_produtos", { p_ini: P.ini.toISOString(), p_fim: P.fim.toISOString() }); if (tk != RTK) return; LUC = r.error ? null : r.data; LUE = r.error ? r.error.message : "" }
             else {
                 const rp = (a, b) => sb.rpc("relatorio", { p_ini: a.toISOString(), p_fim: b.toISOString() });
                 const [c, p, x, n] = await Promise.all([rp(P.ini, P.fim), P.pi ? rp(P.pi, P.pf) : Promise.resolve({ data: null }), sb.rpc("relatorio_extra", { p_ini: P.ini.toISOString(), p_fim: P.fim.toISOString(), p_por: P.por }), sb.rpc("itens_vendidos_mes")]);
@@ -910,6 +911,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
                     const pg = pgL(), sp = pg.reduce((t, p) => t + p.total, 0) || 1;
                     c = pg.length ? `<div class="pay"><div class="cvd"><canvas id="c-pg" role="img" aria-label="Proporção por forma de pagamento"></canvas></div><div class="lgd">${pg.map(p => `<div class="lgr"><span class="dot" style="background:${p.cor}"></span><span class="tx">${p.ic} <b>${E(p.nome)}</b><small>${p.qtd} ${p.qtd == 1 ? "pedido" : "pedidos"} · ${Math.round(p.total / sp * 100)}%</small></span><b>${fm(p.total)}</b></div>`).join("")}</div></div>` : vazio
                 }
+                else if (RSEC == "lu") c = vLu();
                 else c = TOPC === null ? "<small>Não foi possível carregar os clientes.</small>" : TOPC.map((c, i) => `<div class="r"><span class="tx">${i + 1}. <b>${E(c.nome)}</b><br><small>${E(c.tel || "")} · ${c.qtd} ${c.qtd == 1 ? "pedido" : "pedidos"}</small></span><b>${R(c.total)}</b></div>`).join("") || vazio;
                 body = `<button class="b sm bk" onclick="rback()">← Relatórios</button><h3 class="ct" style="margin-top:0">${tit}</h3>${per}${c}`
             }
@@ -921,6 +923,45 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             const [a, m] = CNT.mes.split("-").map(Number), ult = new Date(a, m, 0).getDate(), nome = new Date(a, m - 1, 1).toLocaleDateString("pt-BR", { month: "long" }), f = v => (+v || 0).toLocaleString("pt-BR");
             return `<div class="cnt"><small>📦 Itens vendidos em ${nome}</small><b>${f(CNT.itens)}</b><small>De 1º a ${ult}/${String(m).padStart(2, "0")} · zera sozinho no dia 1º · mês anterior: ${f(CNT.itens_anterior)}</small></div>`
         }
+        // ---------- lucro por produto (custos vindos da calculadora) ----------
+        function vLu() {
+            if (!LUC) return `<div class="box"><b>Não foi possível carregar.</b><br><small>Rode o arquivo custos-produtos.sql no Supabase. ${E(LUE)}</small></div>`;
+            const com = LUC.filter(x => x.custo_unit != null), sem = LUC.map((x, i) => [x, i]).filter(([x]) => x.custo_unit == null);
+            const rec = com.reduce((t, x) => t + +x.receita, 0), cus = com.reduce((t, x) => t + x.qtd * x.custo_unit, 0), luc = rec - cus, recT = LUC.reduce((t, x) => t + +x.receita, 0), cob = recT ? rec / recT * 100 : 0;
+            const linhas = com.map(x => ({ ...x, lucro: x.receita - x.qtd * x.custo_unit })).sort((a, b) => b.lucro - a.lucro).map(x => { const mg = x.receita ? x.lucro / x.receita * 100 : 0; return `<div class="r"><span class="tx"><b>${E(x.nome)}</b><br><small>${x.qtd} vendidos · custo ${fm(x.custo_unit)} cada · vendas ${fm(x.receita)}</small></span><span style="text-align:right"><b style="color:${x.lucro < 0 ? "#DC2626" : "#16A34A"}">${fm(x.lucro)}</b><br><small>${pc1(mg)}</small></span></div>` }).join("");
+            const sm = sem.map(([x, i]) => `<div class="r"><span class="tx"><b>${E(x.nome)}</b><br><small>${x.qtd} vendidos · ${fm(x.receita)}</small></span><span style="display:flex;gap:6px"><input id="cu${i}" inputmode="decimal" placeholder="Custo R$" aria-label="Custo de ${E(x.nome)}" style="width:96px"><button class="b sm" onclick="salvaCusto(${i})">Salvar</button></span></div>`).join("");
+            return `<div class="rtop"><button class="pill ex" onclick="$('cimp').click()">⬆ Importar custos da calculadora</button><input type="file" id="cimp" accept=".json,application/json" data-imp hidden></div>
+<div class="kpis"><div class="kpi ok"><i>💰</i><small>Lucro bruto</small><b>${fm(luc)}</b></div><div class="kpi"><i>🧾</i><small>Vendas com custo</small><b>${fm(rec)}</b></div><div class="kpi"><i>🥩</i><small>Custo</small><b>${fm(cus)}</b></div><div class="kpi"><i>📈</i><small>Margem</small><b>${rec ? pc1(luc / rec * 100) : "—"}</b></div></div>
+<small class="rper">Lucro bruto = vendas menos o custo dos insumos e embalagens. Não desconta taxas de cartão nem custos fixos. Os itens com custo cobrem ${Math.round(cob)}% das vendas do período.</small>
+${linhas || "<small>Nenhum produto vendido tem custo cadastrado ainda. Importe o arquivo da calculadora.</small>"}${sem.length ? `<h3 class="ct">Sem custo cadastrado (${sem.length})</h3><small>O nome precisa ser igual ao do cardápio. Digite o custo de cada um ou importe de novo.</small>${sm}` : ""}`
+        }
+        // custo de um prato = soma dos insumos e embalagens da ficha, com perdas (mesma conta da calculadora)
+        function custoPrato(S, d) {
+            const U = { kg: ["m", 1000], g: ["m", 1], l: ["v", 1000], ml: ["v", 1], un: ["u", 1] }, seen = new Set(); let t = 0;
+            for (const c of d.comps || []) {
+                const g = (S.ingredients || []).find(i => i.id == c.ing); if (!g || !U[c.unit] || !U[g.unit]) continue;
+                const base = c.qty * U[c.unit][1] / U[g.unit][1] * g.price, key = String(c.key || "").trim().toLowerCase(), dup = !!(key && c.waste > 0 && seen.has(key));
+                const w = dup ? 0 : (c.wasteMode == "pct" ? base * c.waste / 100 : c.waste) || 0; if (key && c.waste > 0) seen.add(key); t += base + w
+            }
+            return t
+        }
+        async function impCustos(inp) {
+            const f = inp.files[0]; inp.value = ""; if (!f) return;
+            let S; try { S = JSON.parse(await f.text()); if (!Array.isArray(S.ingredients) || !Array.isArray(S.dishes)) throw 0 } catch (e) { tst("Arquivo não reconhecido. Use o JSON exportado pela calculadora."); return }
+            const rows = S.dishes.filter(d => d.name && (d.comps || []).length).map(d => ({ nome: String(d.name).trim(), custo: Math.round(custoPrato(S, d) * 10000) / 10000 })).filter(r => r.custo > 0);
+            if (!rows.length) { tst("Nenhum prato com ficha técnica no arquivo."); return }
+            const r = await sb.from("custos_produtos").upsert(rows, { onConflict: "nome" });
+            if (r.error) { tst("Não salvou: " + r.error.message + (/relation|custos_produtos/.test(r.error.message) ? " (rode o custos-produtos.sql)" : "")); return }
+            tst(rows.length + " custos importados ✔"); loadRel()
+        }
+        async function salvaCusto(i) {
+            const x = LUC[i], v = $("cu" + i).value.replace(/[R$\s]/g, "").replace(/\./g, "").replace(",", "."), n = parseFloat(v);
+            if (!(n >= 0)) { tst("Digite o custo, ex.: 12,50"); return }
+            const r = await sb.from("custos_produtos").upsert({ nome: x.nome.trim(), custo: n }, { onConflict: "nome" });
+            if (r.error) { tst("Não salvou: " + r.error.message); return }
+            tst("Custo salvo ✔"); loadRel()
+        }
+        document.addEventListener("change", e => { if (e.target.matches("[data-imp]")) impCustos(e.target) });
         function drawCharts() {
             Object.values(CH).forEach(c => c.destroy()); CH = {}; if (TAB != "r" || RLD) return;
             const ev = $("c-ev"), pc = $("c-pg"); if (!ev && !pc) return;
@@ -938,7 +979,8 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         // CSV com ; e BOM: abre certo no Excel em portugues
         function exportCSV() {
             const n = v => String(+v || 0).replace(".", ","), q = t => '"' + String(t ?? "").replace(/"/g, '""') + '"', L = [], x = REP;
-            if (RSEC == "cli") { if (!TOPC) { tst("Nada para exportar"); return } L.push(["Relatório de clientes", q(relRot())], [], ["Cliente", "Telefone", "Pedidos", "Total (R$)"]); TOPC.forEach(c => L.push([q(c.nome), q(c.tel), c.qtd, n(c.total)])) }
+            if (RSEC == "lu") { if (!LUC) { tst("Nada para exportar"); return } L.push(["Lucro por produto", q(relRot())], [], ["Produto", "Qtd", "Vendas (R$)", "Custo unit. (R$)", "Lucro (R$)"]); LUC.forEach(x => L.push([q(x.nome), x.qtd, n(x.receita), x.custo_unit == null ? "" : n(x.custo_unit), x.custo_unit == null ? "" : n(x.receita - x.qtd * x.custo_unit)])) }
+            else if (RSEC == "cli") { if (!TOPC) { tst("Nada para exportar"); return } L.push(["Relatório de clientes", q(relRot())], [], ["Cliente", "Telefone", "Pedidos", "Total (R$)"]); TOPC.forEach(c => L.push([q(c.nome), q(c.tel), c.qtd, n(c.total)])) }
             else {
                 if (!x) { tst("Nada para exportar"); return }
                 L.push(["Relatório", q(relRot())], [], ["Resumo"], ["Pedidos", x.pedidos], ["Vendas (R$)", n(x.total)], ["Ticket médio (R$)", n(x.ticket_medio)], ["Cancelados", x.cancelados], [], ["Forma de pagamento", "Pedidos", "Total (R$)"]);
