@@ -839,10 +839,10 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         }
         // ---------- relatorios: categorias na lateral; o periodo so aparece depois de escolher uma
         let RSEC = null, RLD = 0, RTK = 0;
-        const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["lu", "💰", "Lucro por produto"], ["cli", "👥", "Clientes"]];
+        const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["lu", "💰", "Lucro por produto"], ["ina", "💤", "Clientes inativos"], ["cli", "👥", "Clientes"]];
         function rsel(k) { RSEC = k; loadRel() }
         function rback() { RSEC = null; render() }
-        let LUC = null, LUE = "", CNT = null, RD = { ini: "", fim: "" }, REPP = null, REX = null, RPER = null, CH = {};
+        let INA = null, INAD = 30, INAM = 1, LUC = null, LUE = "", CNT = null, RD = { ini: "", fim: "" }, REPP = null, REX = null, RPER = null, CH = {};
         const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }), fm = v => BRL.format(+v || 0), pc1 = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
         const d0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x };
         const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), dm = d => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
@@ -861,6 +861,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
             if (REL == "custom" && !RD.ini) REL = "hoje";
             const P = relPeriodo(), tk = ++RTK; RPER = P; RLD = 1; render();
             if (RSEC == "cli") { const t = await loadTop(P.ini, P.fim); if (tk != RTK) return; TOPC = t }
+            else if (RSEC == "ina") { const t = await loadIna(); if (tk != RTK) return; INA = t }
             else if (RSEC == "lu") { const r = await sb.rpc("lucro_produtos", { p_ini: P.ini.toISOString(), p_fim: P.fim.toISOString() }); if (tk != RTK) return; LUC = r.error ? null : r.data; LUE = r.error ? r.error.message : "" }
             else {
                 const rp = (a, b) => sb.rpc("relatorio", { p_ini: a.toISOString(), p_fim: b.toISOString() });
@@ -912,8 +913,9 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
                     c = pg.length ? `<div class="pay"><div class="cvd"><canvas id="c-pg" role="img" aria-label="Proporção por forma de pagamento"></canvas></div><div class="lgd">${pg.map(p => `<div class="lgr"><span class="dot" style="background:${p.cor}"></span><span class="tx">${p.ic} <b>${E(p.nome)}</b><small>${p.qtd} ${p.qtd == 1 ? "pedido" : "pedidos"} · ${Math.round(p.total / sp * 100)}%</small></span><b>${fm(p.total)}</b></div>`).join("")}</div></div>` : vazio
                 }
                 else if (RSEC == "lu") c = vLu();
+                else if (RSEC == "ina") c = vIna();
                 else c = TOPC === null ? "<small>Não foi possível carregar os clientes.</small>" : TOPC.map((c, i) => `<div class="r"><span class="tx">${i + 1}. <b>${E(c.nome)}</b><br><small>${E(c.tel || "")} · ${c.qtd} ${c.qtd == 1 ? "pedido" : "pedidos"}</small></span><b>${R(c.total)}</b></div>`).join("") || vazio;
-                body = `<button class="b sm bk" onclick="rback()">← Relatórios</button><h3 class="ct" style="margin-top:0">${tit}</h3>${per}${c}`
+                body = `<button class="b sm bk" onclick="rback()">← Relatórios</button><h3 class="ct" style="margin-top:0">${tit}</h3>${RSEC == "ina" ? "" : per}${c}`
             }
             return `<div class="mg${RSEC ? " has" : ""}"><aside class="mgl">${lista}</aside><section class="mgr">${body}</section></div>`
         }
@@ -962,6 +964,45 @@ ${linhas || "<small>Nenhum produto vendido tem custo cadastrado ainda. Importe o
             tst("Custo salvo ✔"); loadRel()
         }
         document.addEventListener("change", e => { if (e.target.matches("[data-imp]")) impCustos(e.target) });
+        // ---------- clientes inativos: quem ja comprou e sumiu, para chamar de volta no WhatsApp ----------
+        async function loadIna() {
+            // caminho rapido: a funcao clientes_inativos() do banco; se ainda nao existir, cai no calculo pelo painel
+            const f = await sb.rpc("clientes_inativos");
+            if (!f.error && Array.isArray(f.data)) return f.data.map(c => ({ nome: c.nome, tel: c.tel, qtd: +c.qtd, total: +c.total, ult: +c.ult }));
+            let rows = [], from = 0;
+            for (; ;) {
+                const r = await sb.from("pedidos").select("nome,telefone,total,criado_em").neq("status", "cancelado").order("criado_em").range(from, from + 999);
+                if (r.error) { tst("Erro nos clientes: " + r.error.message); return null }
+                rows = rows.concat(r.data); if (r.data.length < 1000 || rows.length >= 30000) break; from += 1000
+            }
+            const m = {};
+            rows.forEach(o => {
+                const t = dg(o.telefone); if (t.length < 10 || /^0+$/.test(t) || /^mesa /i.test(o.nome || "")) return;
+                const c = m[t] || (m[t] = { nome: o.nome, tel: o.telefone, qtd: 0, total: 0, ult: 0 }); c.qtd++; c.total += +o.total || 0; c.nome = o.nome; c.ult = Math.max(c.ult, new Date(o.criado_em).getTime())
+            });
+            return Object.values(m)
+        }
+        const CHM = () => { try { return JSON.parse(localStorage.getItem("dfm_chamados") || "{}") } catch (e) { return {} } };
+        function inaSet(d) { INAD = d; render() }
+        function inaMin(n) { INAM = n; render() }
+        function inaLista() { const lim = Date.now() - INAD * 864e5; return (INA || []).filter(c => c.ult < lim && c.qtd >= INAM).sort((a, b) => b.total - a.total) }
+        function chamar(t) {
+            const c = (INA || []).find(x => dg(x.tel) == t); if (!c) return;
+            const nome = String(c.nome || "").trim().split(" ")[0] || "";
+            const msg = "Oi" + (nome ? " " + nome : "") + "! Aqui é do Deufome Lanches 🍔 Faz um tempo que você não pede com a gente e sentimos sua falta. Bateu vontade de um lanche hoje? É só responder aqui que a gente anota seu pedido!";
+            const ch = CHM(); ch[t] = Date.now(); try { localStorage.setItem("dfm_chamados", JSON.stringify(ch)) } catch (e) { }
+            window.open(waUrl(c.tel, msg), "_blank", "noopener"); render()
+        }
+        function vIna() {
+            if (INA === null) return "<small>Não foi possível carregar os clientes.</small>";
+            const l = inaLista(), ch = CHM(), lk = (v, t) => `<button class="${INAD == v ? "on" : ""}" onclick="inaSet(${v})">${t}</button>`, lm = (v, t) => `<button class="${INAM == v ? "on" : ""}" onclick="inaMin(${v})">${t}</button>`;
+            const dias = c => Math.floor((Date.now() - c.ult) / 864e5), pend = l.filter(c => !ch[dg(c.tel)]).length;
+            const linhas = l.slice(0, 200).map(c => { const t = dg(c.tel), feito = ch[t]; return `<div class="r"><span class="tx"><b>${E(c.nome)}</b><br><small>Último pedido há ${dias(c)} dias (${dm(new Date(c.ult))}) · ${c.qtd} ${c.qtd == 1 ? "pedido" : "pedidos"} · ${fm(c.total)} gastos</small>${feito ? `<br><small>✔ Chamado em ${dm(new Date(feito))}</small>` : ""}</span><button class="b sm${feito ? "" : " g"}" onclick="chamar('${t}')">${feito ? "Chamar de novo" : "💬 Chamar"}</button></div>` }).join("");
+            return `<div class="rtop"><div class="seg">${lk(15, "15 dias")}${lk(30, "30 dias")}${lk(60, "60 dias")}${lk(90, "90 dias")}</div><div class="seg">${lm(1, "Todos")}${lm(2, "2+ pedidos")}${lm(4, "4+ pedidos")}</div></div>
+<div class="kpis"><div class="kpi"><i>💤</i><small>Inativos há ${INAD}+ dias</small><b>${l.length}</b></div><div class="kpi ok"><i>💰</i><small>Já gastaram</small><b>${fm(l.reduce((t, c) => t + c.total, 0))}</b></div><div class="kpi"><i>📲</i><small>Ainda não chamados</small><b>${pend}</b></div></div>
+<small class="rper">Clientes com telefone que já compraram e não pedem há mais de ${INAD} dias. Pedidos de mesa e cancelados ficam de fora. Os maiores gastadores aparecem primeiro. Ao tocar em Chamar, o WhatsApp abre com a mensagem pronta (você revisa antes de enviar).</small>
+${linhas || "<small>Nenhum cliente inativo nesse filtro. 🎉</small>"}${l.length > 200 ? `<small>Mostrando os 200 primeiros de ${l.length}.</small>` : ""}`
+        }
         function drawCharts() {
             Object.values(CH).forEach(c => c.destroy()); CH = {}; if (TAB != "r" || RLD) return;
             const ev = $("c-ev"), pc = $("c-pg"); if (!ev && !pc) return;
@@ -979,7 +1020,8 @@ ${linhas || "<small>Nenhum produto vendido tem custo cadastrado ainda. Importe o
         // CSV com ; e BOM: abre certo no Excel em portugues
         function exportCSV() {
             const n = v => String(+v || 0).replace(".", ","), q = t => '"' + String(t ?? "").replace(/"/g, '""') + '"', L = [], x = REP;
-            if (RSEC == "lu") { if (!LUC) { tst("Nada para exportar"); return } L.push(["Lucro por produto", q(relRot())], [], ["Produto", "Qtd", "Vendas (R$)", "Custo unit. (R$)", "Lucro (R$)"]); LUC.forEach(x => L.push([q(x.nome), x.qtd, n(x.receita), x.custo_unit == null ? "" : n(x.custo_unit), x.custo_unit == null ? "" : n(x.receita - x.qtd * x.custo_unit)])) }
+            if (RSEC == "ina") { const l = inaLista(); L.push(["Clientes inativos há " + INAD + "+ dias"], [], ["Cliente", "Telefone", "Último pedido", "Pedidos", "Total gasto (R$)"]); l.forEach(c => L.push([q(c.nome), q(c.tel), ymd(new Date(c.ult)), c.qtd, n(c.total)])) }
+            else if (RSEC == "lu") { if (!LUC) { tst("Nada para exportar"); return } L.push(["Lucro por produto", q(relRot())], [], ["Produto", "Qtd", "Vendas (R$)", "Custo unit. (R$)", "Lucro (R$)"]); LUC.forEach(x => L.push([q(x.nome), x.qtd, n(x.receita), x.custo_unit == null ? "" : n(x.custo_unit), x.custo_unit == null ? "" : n(x.receita - x.qtd * x.custo_unit)])) }
             else if (RSEC == "cli") { if (!TOPC) { tst("Nada para exportar"); return } L.push(["Relatório de clientes", q(relRot())], [], ["Cliente", "Telefone", "Pedidos", "Total (R$)"]); TOPC.forEach(c => L.push([q(c.nome), q(c.tel), c.qtd, n(c.total)])) }
             else {
                 if (!x) { tst("Nada para exportar"); return }
