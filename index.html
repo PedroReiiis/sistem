@@ -5,8 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="index,follow">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    // Tema: claro por padrão (não segue o celular). Só muda se o cliente escolher no menu Aa.
+    (function () { var t = "light"; try { if (localStorage.getItem("dfm_theme") === "dark") t = "dark" } catch (e) { } document.documentElement.setAttribute("data-theme", t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t == "dark" ? "#1e1e1e" : "#ffffff") })()
+  </script>
   <link rel="icon" href="img/logo .png">
   <title>Cardápio</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -97,6 +100,21 @@
       --card: #000;
       --hd: #000;
       --pri: #ff6b78
+    }
+
+    /* Troca de tema: o novo tema se espalha a partir do botão */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal
+    }
+
+    ::view-transition-new(root) {
+      z-index: 2
+    }
+
+    ::view-transition-old(root) {
+      z-index: 1
     }
 
     /* ===== Base ===== */
@@ -2083,7 +2101,7 @@
         <button onclick="zm(-1)"><b>A−</b>Diminuir letra</button>
         <button onclick="zm(1)"><b>A+</b>Aumentar letra</button>
         <button onclick="ct()"><b>◑</b>Alto contraste</button>
-        <button onclick="th()"><b>🌓</b>Modo escuro / claro</button>
+        <button onclick="th(event)"><b>🌓</b>Modo escuro / claro</button>
       </div>
     </div>
   </header>
@@ -2508,7 +2526,15 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
     let SCn = 0, SCt; function sc() { SCn++; clearTimeout(SCt); SCt = setTimeout(() => { SCn = 0 }, 1000); if (SCn >= 3) { SCn = 0; location.href = "painel.html" } }
     let Z = 1; function zm(d) { Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z) }
     function ct() { const r = document.documentElement; r.dataset.c = r.dataset.c == "1" ? "0" : "1" }
-    function th() { const r = document.documentElement, c = r.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); r.dataset.theme = c == "dark" ? "light" : "dark" }
+    function th(ev) {
+      const r = document.documentElement, nx = r.dataset.theme == "dark" ? "light" : "dark";
+      const aplica = () => { r.dataset.theme = nx; try { localStorage.setItem("dfm_theme", nx) } catch (e) { } const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", nx == "dark" ? "#1e1e1e" : "#ffffff") };
+      if (!document.startViewTransition || RM()) return aplica();
+      const b = ev && ev.currentTarget ? ev.currentTarget.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : innerWidth - 40, y = b ? b.top + b.height / 2 : 40;
+      const raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const t = document.startViewTransition(aplica);
+      t.ready.then(() => r.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] }, { duration: 600, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => { })
+    }
     async function load() {
       const sel = t => sb.from(t).select("*");
       const [cf, ct, pr, op, gr, oc, gc, fx, ab] = await Promise.all([sel("config").eq("id", 1).single(), sel("categorias").order("ordem"), sel("produtos").order("ordem"), sel("produto_opcoes"), sel("grupos_complemento").order("ordem"), sel("opcoes_complemento").order("ordem"), sel("grupo_categorias"), sel("faixas_entrega").order("km_ate"), sb.rpc("loja_aberta")]);
