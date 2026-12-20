@@ -7,7 +7,7 @@
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#ffffff">
   <script>
-    // Tema: claro por padrão (não segue o celular). Só muda se o cliente escolher no menu Aa.
+    // Tema: claro por padrão (não segue o celular). Só muda se o cliente tocar no botão de lua/sol.
     (function () { var t = "light"; try { if (localStorage.getItem("dfm_theme") === "dark") t = "dark" } catch (e) { } document.documentElement.setAttribute("data-theme", t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t == "dark" ? "#1e1e1e" : "#ffffff") })()
   </script>
   <link rel="icon" href="img/logo .png">
@@ -1366,7 +1366,19 @@
 
     /* Menu Aa */
     .acc {
-      position: relative
+      position: relative;
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    #tb .i-sol,
+    :root[data-theme="dark"] #tb .i-lua {
+      display: none
+    }
+
+    :root[data-theme="dark"] #tb .i-sol {
+      display: inline
     }
 
     .mb {
@@ -2089,19 +2101,78 @@
         display: none
       }
     }
+
+    /* ===== Animações extras ===== */
+    /* foto do item dá um zoom suave */
+    .imw .im {
+      transition: opacity .4s ease, transform .6s var(--ease)
+    }
+
+    @media(hover:hover) {
+      #lista .r:hover .imw .im {
+        transform: scale(1.08)
+      }
+    }
+
+    @media(hover:none) {
+      #lista .r:active .imw .im {
+        transform: scale(1.05)
+      }
+    }
+
+    /* cartões que ainda não apareceram sobem ao entrar na tela */
+    .rv {
+      opacity: 0
+    }
+
+    .ri {
+      animation: rise .5s var(--ease) both
+    }
+
+    /* "Adicionado": botão da folha e selo de quantidade */
+    .b.adp {
+      background: var(--ok) !important;
+      border-color: var(--ok) !important;
+      color: #fff !important;
+      animation: popb .4s var(--ease)
+    }
+
+    .qb.pp {
+      animation: popb .55s var(--ease)
+    }
+
+    @keyframes popb {
+      0% {
+        transform: scale(.4)
+      }
+
+      60% {
+        transform: scale(1.3)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .rv {
+        opacity: 1
+      }
+    }
   </style>
 </head>
 
 <body>
   <header><b id="sec" onclick="sc()"
       style="user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default">Cardápio</b>
-    <div class="acc"><button class="ib mb" id="mb" onclick="mn(event)" aria-label="Letra, contraste e tema"
-        aria-haspopup="true" aria-expanded="false">Aa</button>
+    <div class="acc"><button class="ib mb" id="tb" onclick="th(event)" aria-label="Alternar modo claro e escuro"><span
+          class="i-lua">🌙</span><span class="i-sol">☀️</span></button><button class="ib mb" id="mb" onclick="mn(event)"
+        aria-label="Letra, contraste e tema" aria-haspopup="true" aria-expanded="false">Aa</button>
       <div class="pop" id="pop" hidden>
         <button onclick="zm(-1)"><b>A−</b>Diminuir letra</button>
         <button onclick="zm(1)"><b>A+</b>Aumentar letra</button>
         <button onclick="ct()"><b>◑</b>Alto contraste</button>
-        <button onclick="th(event)"><b>🌓</b>Modo escuro / claro</button>
       </div>
     </div>
   </header>
@@ -2195,7 +2266,7 @@
     const stp = x => {
       const n = qtyK(x.k), nm = E(x.n);
       if (simple(x) && n > 0) return `<span class="st sp" data-sp="${x.k}" data-v="1"><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},-1,this)" aria-label="Diminuir ${nm}">−</button><i aria-live="polite" data-roll="q${x.k}" data-v="${n}">${n}</i><button data-qk="${x.k}" onclick="event.stopPropagation();qa(${x.k},1,this)" aria-label="Aumentar ${nm}">+</button></span>`;
-      return `<span class="st"${simple(x) ? ` data-sp="${x.k}" data-v="0"` : ""}><button data-qk="${x.k}" onclick="event.stopPropagation();${simple(x) ? `qa(${x.k},1,this)` : `op(${x.k})`}" aria-label="Adicionar ${nm}">+${n ? `<i class="qb">${n}</i>` : ""}</button></span>`
+      return `<span class="st"${simple(x) ? ` data-sp="${x.k}" data-v="0"` : ""}><button data-qk="${x.k}" onclick="event.stopPropagation();${simple(x) ? `qa(${x.k},1,this)` : `op(${x.k})`}" aria-label="Adicionar ${nm}">+${n ? `<i class="qb${S.pp == x.k ? " pp" : ""}">${n}</i>` : ""}</button></span>`
     };
     // Card inteiro clicável: abre os detalhes (foto, observação). O "+" adiciona direto quando o item é simples.
     const row = (x, i) => `<div class="r" data-k="${x.k}" role="button" tabindex="0" aria-label="${E(x.n)}: ver detalhes" onclick="op(${x.k})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();op(${x.k})}" style="--i:${Math.min(i || 0, 10)}">${im(x, i)}<span class="tx">${x.dest ? `<small class="tag">🔥 Mais pedido</small>` : ""}<span class="nm">${E(x.n)}</span>${x.d ? `<small class="ds">${E(x.d)}</small>` : ""}<div class="pf"><b class="pc">${x.v && Object.keys(x.v).length > 1 ? "a partir de " : ""}${R(x.p)}</b>${stp(x)}</div></span></div>`;
@@ -2208,7 +2279,7 @@
       const q = nz(S.q.trim()); if (q) { const r = ORD.flatMap(c => C[c].filter(x => nz(x.n).includes(q) || nz(x.d).includes(q))); return r.length ? grid(r) : `<p class="mut">Nenhum item encontrado.</p>` }
       return ORD.map((c, i) => `<section class="cs" id="cat-${i}" data-c="${E(c)}"><h3>${E(c)}</h3>${(C[c] || []).length ? grid(C[c]) : `<p class="mut">Sem itens no momento.</p>`}</section>`).join("")
     };
-    function rq() { const l = document.getElementById("lista"); l.classList.remove("an"); l.innerHTML = lista(); const d = document.getElementById("dst"); if (d) d.innerHTML = dstH() }
+    function rq() { const l = document.getElementById("lista"); l.classList.remove("an"); l.innerHTML = lista(); const d = document.getElementById("dst"); if (d) d.innerHTML = dstH(); reveal() }
     // Marca a aba ativa sem redesenhar a página e centraliza a aba na barra
     function setCat(c) {
       if (S.cat === c) return; S.cat = c; const tb = document.querySelector(".tabs"); if (!tb) return;
@@ -2298,7 +2369,12 @@
     function op(k) { const x = all[k], ks = x.v ? Object.keys(x.v) : []; S.sh = { k, sel: {}, obs: "", q: 1, v: ks.length == 1 ? ks[0] : null }; const de = S.src; S.src = null; render(); hero(de) }
     function pk(gid, i) { const s = S.sh, g = S.cg.find(g => g.id == gid), a = s.sel[gid] || (s.sel[gid] = []), j = a.indexOf(i); if (j >= 0) a.splice(j, 1); else if (g.max == 1) { a.length = 0; a.push(i) } else if (a.length < g.max) a.push(i); render() }
     function sq(d) { S.sh.q = Math.max(1, Math.min(99, S.sh.q + d)); render() }
-    function addL(btn) { const s = S.sh, x = all[s.k]; if (!okSel(x, s)) return; const r0 = btn && btn.getBoundingClientRect(); S.lines.push({ k: s.k, v: s.v || null, sel: JSON.parse(JSON.stringify(s.sel)), obs: s.obs.trim(), q: s.q }); S.sh = null; render(); if (r0) fly(r0) }
+    function addL(btn) {
+      const s = S.sh, x = all[s.k]; if (!okSel(x, s) || (btn && btn.dataset.busy)) return; const r0 = btn && btn.getBoundingClientRect();
+      const fim = () => { S.lines.push({ k: s.k, v: s.v || null, sel: JSON.parse(JSON.stringify(s.sel)), obs: s.obs.trim(), q: s.q }); S.sh = null; S.pp = s.k; render(); if (r0) fly(r0); setTimeout(() => { S.pp = null }, 700) };
+      if (!btn || RM()) return fim();
+      btn.dataset.busy = 1; btn.classList.add("adp"); btn.textContent = "✔ Adicionado"; setTimeout(fim, 420)
+    }
     // "+" do card (produto simples): soma 1 na linha sem observação; "−" tira 1 (da última linha do produto, se não houver)
     function qa(k, d, btn) {
       const x = all[k]; if (!x || !simple(x)) return; const r0 = d > 0 && btn ? btn.getBoundingClientRect() : null;
@@ -2444,7 +2520,7 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       const y = scrollY, m0 = document.querySelector(".ckb") || document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, hb = !!document.querySelector(".bar"), ho = !!document.querySelector(".ov"); const tb0 = document.querySelector(".tabs"), tl0 = tb0 ? tb0.scrollLeft : 0; document.getElementById("app").innerHTML = vC();
       const k1 = cnt() + "|" + tot(), bar = document.querySelector(".bar"), ls = document.getElementById("lista"); if (S.an) { if (ls) ls.classList.add("an"); S.an = 0 }
       if (ho && !(S.done && !S.done.visto)) document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e => e.classList.add("noan")); if (bar && hb) { bar.classList.add("noan"); if (S._k !== k1) bar.classList.add("pls") } S._k = k1;
-      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; if (S.done) S.done.visto = 1; document.querySelectorAll(".ov .sh").forEach(e => e.insertAdjacentHTML("afterbegin", '<div class="gr" aria-hidden="true"></div>')); rola(); bagSave()
+      document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; if (S.done && !S.done.visto) confete(); if (S.done) S.done.visto = 1; document.querySelectorAll(".ov .sh").forEach(e => e.insertAdjacentHTML("afterbegin", '<div class="gr" aria-hidden="true"></div>')); rola(); bagSave(); reveal()
     }
     // compara com o desenho anterior: o número que mudou rola, e o "+" que virou "− n +" se abre
     function rola() {
@@ -2526,6 +2602,39 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
     let SCn = 0, SCt; function sc() { SCn++; clearTimeout(SCt); SCt = setTimeout(() => { SCn = 0 }, 1000); if (SCn >= 3) { SCn = 0; location.href = "painel.html" } }
     let Z = 1; function zm(d) { Z = Math.min(1.4, Math.max(.9, Z + d * .1)); document.documentElement.style.setProperty("--z", Z) }
     function ct() { const r = document.documentElement; r.dataset.c = r.dataset.c == "1" ? "0" : "1" }
+    // cartões abaixo da tela só aparecem (subindo) quando você chega neles; os que já apareceram não repetem
+    const VISTO = new Set(); let IOV = null;
+    function reveal() {
+      if (RM() || !("IntersectionObserver" in window)) return;
+      if (IOV) IOV.disconnect();
+      IOV = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; const el = e.target; IOV.unobserve(el); VISTO.add(el.dataset.k);
+        el.classList.remove("rv"); el.classList.add("ri"); el.addEventListener("animationend", () => el.classList.remove("ri"), { once: true })
+      }), { rootMargin: "0px 0px -40px 0px" });
+      document.querySelectorAll("#lista .r[data-k]").forEach(el => {
+        if (VISTO.has(el.dataset.k)) return;
+        if (el.getBoundingClientRect().top < innerHeight - 40) { VISTO.add(el.dataset.k); return }
+        el.classList.add("rv"); IOV.observe(el)
+      })
+    }
+    // rede de seguranca: quem ficou para tras (rolagem rapida) nunca fica escondido
+    (function () {
+      let t = 0;
+      const lim = () => { t = 0; document.querySelectorAll("#lista .r.rv").forEach(el => { if (el.getBoundingClientRect().top < innerHeight - 40) { VISTO.add(el.dataset.k); el.classList.remove("rv") } }) };
+      addEventListener("scroll", () => { if (!t) t = setTimeout(lim, 120) }, { passive: true });
+      setInterval(lim, 1500)
+    })();
+    // confete curto na tela de pedido confirmado
+    function confete() {
+      if (RM()) return; const c = document.createElement("div"); c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden";
+      const cores = ["#ea1d2c", "#ffc233", "#2e7d4f", "#1a73e8", "#ff8a5b"];
+      for (let i = 0; i < 46; i++) {
+        const p = document.createElement("i"), w = 6 + Math.random() * 6, a = Math.random() * Math.PI * 2, v = 140 + Math.random() * 220, dx = Math.cos(a) * v, dy = Math.sin(a) * v - 120, rot = Math.random() * 720 - 360;
+        p.style.cssText = `position:absolute;left:50%;top:38%;width:${w}px;height:${w * 1.6}px;background:${cores[i % 5]};border-radius:2px`; c.appendChild(p);
+        p.animate([{ transform: "translate(0,0) rotate(0deg)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot / 2}deg)`, opacity: 1, offset: .45 }, { transform: `translate(${dx * 1.15}px,${dy + 420}px) rotate(${rot}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 700, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" })
+      }
+      document.body.appendChild(c); setTimeout(() => c.remove(), 2400)
+    }
     function th(ev) {
       const r = document.documentElement, nx = r.dataset.theme == "dark" ? "light" : "dark";
       const aplica = () => { r.dataset.theme = nx; try { localStorage.setItem("dfm_theme", nx) } catch (e) { } const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", nx == "dark" ? "#1e1e1e" : "#ffffff") };
