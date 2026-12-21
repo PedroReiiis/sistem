@@ -438,6 +438,70 @@
         .cnt{background:var(--col);border:1px solid var(--line);border-left:4px solid #F59E0B;border-radius:12px;padding:16px;margin-bottom:16px}
         .cnt small{display:block;font-weight:700}
         .cnt b{display:block;font-size:34px;font-weight:800;margin:2px 0}
+
+        /* ================= Relatórios: Icon Rail retrátil ================= */
+        .rr{display:block}
+        .rail{--rl:68px;--rx:236px;position:fixed;left:0;top:calc(var(--hh,60px)/var(--z,1));bottom:0;z-index:7;width:var(--rl);padding:8px 12px 16px;background:var(--col);border-right:1px solid var(--line);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:width 220ms cubic-bezier(.22,1,.36,1),box-shadow 220ms cubic-bezier(.22,1,.36,1)}
+        .rail::-webkit-scrollbar{display:none}
+
+        /* topo com botão de fixar */
+        .rpr{display:flex;justify-content:flex-end;align-items:center;height:36px;margin-bottom:4px}
+        .rpb{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--mut);cursor:pointer;transition:background-color .2s,color .2s}
+        .rpb:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+        .rpb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;transform:rotate(45deg);transition:transform .2s}
+        .rpb[aria-pressed="true"]{color:#e5484d;background:rgba(229,72,77,.12)}
+        .rpb[aria-pressed="true"] svg{transform:none}
+
+        /* grupos */
+        .grp+.grp{margin-top:8px;border-top:1px solid var(--line)}
+        .glt{height:28px;display:flex;align-items:flex-end;padding:0 12px 4px;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;white-space:nowrap}
+
+        /* itens */
+        .rail .it{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:700 14px/1 Nunito,system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer;transition:background-color .2s,color .2s}
+        .rail .it svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+        .rail .it:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+        .rail .it.on{background:rgba(255,255,255,.06);color:#f1f3f5}
+        .rail .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+        .rail .bg{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;background:rgba(229,72,77,.18);color:#ff8589;font-size:11px;font-weight:800}
+        .rail .bg[hidden]{display:none}
+        :root[data-theme="light"] .rail .it:hover{background:rgba(0,0,0,.04)}
+        :root[data-theme="light"] .rail .it.on{background:rgba(0,0,0,.06);color:var(--tx)}
+        :root[data-theme="light"] .rail .bg{color:#b91c1c}
+
+        /* barra vermelha que desliza entre os itens */
+        .rail .ind{position:absolute;left:0;top:0;width:3px;height:0;border-radius:0 3px 3px 0;background:#e5484d;opacity:0;pointer-events:none}
+
+        /* recolhido: só ícones */
+        .rail .lb,.rail .bg,.rail .glt,.rail .rpr{opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity 160ms ease,transform 220ms cubic-bezier(.22,1,.36,1)}
+        .rr .bk{display:none !important}
+
+        @media(min-width:769px){
+            body.rel{--rw:68px}
+            body.rel.rpin{--rw:236px}
+            /* reserva o espaço do rail: o conteúdo nunca se desloca no hover */
+            body.rel #wrap{padding-left:calc(var(--rw)*var(--z,1));transition:padding-left 220ms cubic-bezier(.22,1,.36,1)}
+            /* expandido: hover, foco por teclado ou fixado */
+            .rail:is(:hover,:focus-within){width:var(--rx);z-index:40;box-shadow:12px 0 32px rgba(0,0,0,.45)}
+            :root[data-theme="light"] .rail:is(:hover,:focus-within){box-shadow:12px 0 32px rgba(0,0,0,.16)}
+            body.rpin .rail{width:var(--rx)}
+            body.rpin .rail:is(:hover,:focus-within){z-index:7;box-shadow:none}
+            .rail:is(:hover,:focus-within) :is(.lb,.bg,.glt,.rpr),
+            body.rpin .rail :is(.lb,.bg,.glt,.rpr){opacity:1;transform:none;pointer-events:auto}
+        }
+
+        /* celular: faixa horizontal abaixo do título */
+        @media(max-width:768px){
+            .rail{position:sticky;top:calc(var(--hh,60px)/var(--z,1));left:auto;bottom:auto;z-index:7;width:auto;display:flex;gap:6px;padding:8px 0;background:var(--bg);border:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+            .rpr,.glt,.rail .ind{display:none}
+            .grp{display:contents}
+            .grp+.grp{border:0;margin:0}
+            .rail .it{width:auto;flex:none;scroll-snap-align:start;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--col)}
+            .rail .it.on{box-shadow:inset 0 -3px 0 #e5484d}
+            .rail .lb,.rail .bg{opacity:1;transform:none;pointer-events:auto;flex:none;overflow:visible}
+        }
+
+        @media print{.rail{display:none !important}body.rel #wrap{padding-left:0 !important}}
+        @media(prefers-reduced-motion:reduce){.rail,.rail *,body.rel #wrap{transition:none !important;animation:none !important}.rail{scroll-behavior:auto}}
     </style>
 </head>
 
@@ -840,7 +904,53 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         // ---------- relatorios: categorias na lateral; o periodo so aparece depois de escolher uma
         let RSEC = null, RLD = 0, RTK = 0;
         const RSECS = [["res", "📊", "Resumo"], ["mv", "🏆", "Mais vendidos"], ["pg", "💳", "Forma de pagamento"], ["lu", "💰", "Lucro por produto"], ["ina", "💤", "Clientes inativos"], ["cup", "🎟️", "Cupons"], ["cli", "👥", "Clientes"]];
-        function rsel(k) { RSEC = k; loadRel() }
+        // ---------- menu lateral dos relatorios (Icon Rail retratil)
+        let RPIN = localStorage.getItem("dfm_rpin") == "1", RKB = false, RFK = null, RY = null;
+        addEventListener("pointerdown", () => RKB = false, true);
+        addEventListener("keydown", e => { if (["Tab", "Enter", " ", "ArrowUp", "ArrowDown"].includes(e.key)) RKB = true }, true);
+        function rsel(k) { RFK = RKB ? k : null; RSEC = k; loadRel() }
+        function rpin() { RPIN = !RPIN; try { localStorage.setItem("dfm_rpin", RPIN ? "1" : "0") } catch (e) { } render() }
+
+        const rsvg = d => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
+        const RICO = {
+            res: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+            pg: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+            lu: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+            mv: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+            cli: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6 6 0 0 1 3.5 5.3V20"/>',
+            ina: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a6 6 0 0 1 9.5-4.9"/><circle cx="18" cy="17" r="4"/><path d="M18 15v2l1.3 1"/>',
+            cup: '<path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/>',
+            pin: '<path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>'
+        };
+        const RGRP = [
+            ["Financeiro", [["res", "Resumo"], ["pg", "Forma de pagamento"], ["lu", "Lucro por produto"]]],
+            ["Vendas e clientes", [["mv", "Mais vendidos"], ["cli", "Clientes"], ["ina", "Clientes inativos"], ["cup", "Cupons"]]]
+        ];
+        function railH() {
+            // itens sem custo cadastrado: usa a mesma lista (LUC) da tela "Lucro por produto"
+            const sem = LUC ? LUC.filter(x => x.custo_unit == null).length : 0;
+            return `<nav class="rail" aria-label="Menu de relatórios"><i class="ind" aria-hidden="true"></i>`
+                + `<div class="rpr"><button type="button" class="rpb" aria-pressed="${RPIN}" title="${RPIN ? "Desafixar menu" : "Fixar menu aberto"}" aria-label="${RPIN ? "Desafixar menu" : "Fixar menu aberto"}" onclick="rpin()">${rsvg(RICO.pin)}</button></div>`
+                + RGRP.map(([g, its]) => `<div class="grp" role="group" aria-label="${g}"><div class="glt" aria-hidden="true">${g}</div>${its.map(([k, t]) => {
+                    const lab = t + (k == "lu" && sem ? `, ${sem} sem custo cadastrado` : "");
+                    return `<button type="button" class="it${RSEC == k ? " on" : ""}" data-k="${k}" title="${lab}" aria-label="${lab}"${RSEC == k ? ' aria-current="page"' : ""} onclick="rsel('${k}')">${rsvg(RICO[k])}<span class="lb">${t}</span>${k == "lu" ? `<span class="bg" id="rb-lu"${sem ? "" : " hidden"}>${sem}</span>` : ""}</button>`
+                }).join("")}</div>`).join("")
+                + `</nav>`
+        }
+        // barra vermelha desliza do item anterior para o novo (a tela é redesenhada a cada clique, então guardamos a posição antiga)
+        function railInd() {
+            const r = document.querySelector(".rail"); if (!r) return;
+            const i = r.querySelector(".ind"), a = r.querySelector(".it.on");
+            if (!a) { if (i) i.style.opacity = 0; RY = null; return }
+            if (innerWidth <= 768) { r.scrollTo({ left: Math.max(0, a.offsetLeft - 12), behavior: "instant" }) }
+            else if (i) {
+                const t = a.offsetTop; i.style.top = t + "px"; i.style.height = a.offsetHeight + "px"; i.style.opacity = 1;
+                if (RY !== null && RY !== t && !matchMedia("(prefers-reduced-motion:reduce)").matches) i.animate([{ transform: `translateY(${RY - t}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" });
+                RY = t
+            }
+            // quem navega por teclado não perde o foco no redesenho
+            if (RFK) { const b = r.querySelector(`.it[data-k="${RFK}"]`); if (b) b.focus({ preventScroll: true }); if (!RLD) RFK = null }
+        }
         function rback() { RSEC = null; render() }
         let CUP = null, CUPE = "", CUPF = { codigo: "", tipo: "frete", valor: "", minimo: "", validade: "", limite: "", uma: true }, INA = null, INAD = 15, INAM = 1, LUC = null, LUE = "", CNT = null, RD = { ini: "", fim: "" }, REPP = null, REX = null, RPER = null, CH = {};
         const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }), fm = v => BRL.format(+v || 0), pc1 = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
@@ -892,9 +1002,8 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
         const bdg = (c, p, inv) => { if (!REPP || REL == "tudo") return ""; c = +c || 0; p = +p || 0; if (!p) return c ? `<span class="bd">novo</span>` : ""; const v = (c - p) / p * 100, r = Math.round(v), bom = inv ? v < -.05 : v > .05, ruim = inv ? v > .05 : v < -.05; return `<span class="bd ${bom ? "up" : ruim ? "dn" : ""}" title="Em relação ao período anterior">${r > 0 ? "+" : ""}${r}%</span>` };
         function vR() {
             const x = REP || { pedidos: 0, total: 0, ticket_medio: 0, cancelados: 0, por_pagamento: [], mais_vendidos: [] }, b = REPP || {}, P = RPER || relPeriodo(), vazio = "<small>Sem vendas no período.</small>";
-            const lista = RSECS.map(([k, ic, t]) => `<div class="cit${RSEC == k ? " on" : ""}" onclick="rsel('${k}')"><span class="nm">${ic} ${t}</span></div>`).join("");
             let body;
-            if (!RSEC) body = `<div class="vz"><h3>Escolha um relatório</h3><small>Toque em uma opção ao lado para ver os números.</small></div>`;
+            if (!RSEC) body = `<div class="vz"><h3>Escolha um relatório</h3><small>Toque em uma opção no menu para ver os números.</small></div>`;
             else {
                 const tit = RSECS.find(s => s[0] == RSEC)[2], lk = (k, t) => `<button class="${REL == k ? "on" : ""}" onclick="relSet('${k}')">${t}</button>`, h = ymd(new Date());
                 const per = `<div class="rtop"><div class="seg">${lk("hoje", "Hoje")}${lk("7d", "7 dias")}${lk("30d", "30 dias")}${lk("tudo", "Tudo")}</div><span class="rdt"><input type="date" id="rdi" aria-label="Data inicial" max="${h}" value="${RD.ini}" data-rd><small>até</small><input type="date" id="rdf" aria-label="Data final" max="${h}" value="${RD.fim}" data-rd></span><button class="pill ex" onclick="exportCSV()">⬇ Exportar CSV</button><button class="pill ex" onclick="window.print()">🖨️ PDF</button></div><small class="rper">${RLD ? "Carregando…" : (REL == "tudo" ? "Todo o período" : "Período: " + relRot() + (RSEC != "cli" && P.pi ? " · comparado a " + (P.por == "hora" ? dm(P.pi) : dm(P.pi) + " a " + dm(addD(P.pf, -1))) : ""))}</small>`;
@@ -919,7 +1028,7 @@ ${+o.taxa_entrega ? ln("Taxa de entrega", R(o.taxa_entrega)) : ""}${+o.cashback_
                 else c = TOPC === null ? "<small>Não foi possível carregar os clientes.</small>" : TOPC.map((c, i) => `<div class="r"><span class="tx">${i + 1}. <b>${E(c.nome)}</b><br><small>${E(c.tel || "")} · ${c.qtd} ${c.qtd == 1 ? "pedido" : "pedidos"}</small></span><b>${R(c.total)}</b></div>`).join("") || vazio;
                 body = `<button class="b sm bk" onclick="rback()">← Relatórios</button><h3 class="ct" style="margin-top:0">${tit}</h3>${RSEC == "ina" || RSEC == "cup" ? "" : per}${c}`
             }
-            return `<div class="mg${RSEC ? " has" : ""}"><aside class="mgl">${lista}</aside><section class="mgr">${body}</section></div>`
+            return `<div class="rr${RSEC ? " has" : ""}">${railH()}<section class="mgr rbody">${body}</section></div>`
         }
         // contador do mes corrente: soma de TODOS os itens vendidos do dia 1 ao ultimo dia; zera sozinho no dia 1
         function cont() {
@@ -1178,13 +1287,14 @@ ${fv ? `<label>${F.tipo == "percentual" ? "Percentual (1 a 100)" : "Valor do des
             const fv = fk && fa.type != "file" && fa.type != "checkbox" ? fa.value : null, sujo = fv !== null && fa.tagName != "SELECT" && fv !== fa.defaultValue;
             const y = scrollY, m0 = document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, n = D.ped.filter(o => o.status == "recebido").length;
             document.body.classList.toggle("in", !!U);
+            document.body.classList.toggle("rel", !!U && TAB == "r"); document.body.classList.toggle("rpin", RPIN);
             $("nav").innerHTML = U ? NV.map(([k, t]) => `<button class="${TAB == k ? "on" : ""}" onclick="tab('${k}')">${t}${k == "p" && n ? ` <em>${n}</em>` : ""}</button>`).join("") + `<div class="sp"></div><a class="nl" href="motoboy.html" target="_blank" rel="noopener">🛵 Tela Motoboy</a><a class="nl" href="./#garcom" target="_blank" rel="noopener">🍽️ Modo Garçom</a><button class="${TAB == "e" ? "on" : ""}" onclick="tab('e')">Ajustes</button><button onclick="sair()">Sair</button>` : "";
             $("ttl").textContent = TT[TAB] || "";
             $("ctl").innerHTML = U ? ctlH() : "";
             $("app").innerHTML = U ? ({ p: vP, m: vM, g: vG, r: vR, e: vE })[TAB]() + mod() : loginH();
             document.documentElement.style.setProperty("--hh", $("hd").offsetHeight + "px");
             for (const id in BUSY) { const c = document.querySelector(`.card[data-id="${id}"]`); if (!c) continue; c.querySelectorAll(".ac button").forEach(b => { b.disabled = true; if (b.dataset.a == BUSY[id]) b.textContent = "Salvando…" }) }
-            scrollTo(0, y); const m1 = document.querySelector(".sh"); if (m1) m1.scrollTop = st0; document.title = (U && n ? "(" + n + ") " : "") + "Painel da loja"; anima(antes, nums); drawCharts()
+            scrollTo(0, y); const m1 = document.querySelector(".sh"); if (m1) m1.scrollTop = st0; document.title = (U && n ? "(" + n + ") " : "") + "Painel da loja"; anima(antes, nums); drawCharts(); railInd()
             cresce(); const ml2 = document.querySelector(".mgl"); if (ml2) ml2.scrollTop = mlt;
             const f2 = campo(fk); if (f2) {
                 f2.focus({ preventScroll: true });
