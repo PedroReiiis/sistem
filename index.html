@@ -2270,6 +2270,31 @@
         display: none
       }
     }
+    /* ===== Modal de detalhes do produto ===== */
+    @media(max-width:699px) { .gr::after { width: 36px; height: 4px; border-radius: 999px; background: #ccc } }
+    .pd .ph-w { position: relative; margin: -18px -18px 0 }
+    .pd .ph-w .sp { width: 100%; margin: 0; object-position: center }
+    .cap-f { position: absolute; left: 12px; bottom: 10px; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 12px; font-weight: 600; pointer-events: none }
+    .pd .ckb { padding-bottom: 32px }
+    .pd .sd { line-height: 1.5; margin-bottom: 10px }
+    .pd .gh { align-items: center; gap: 8px; margin: 20px 0 10px; scroll-margin-top: 16px }
+    .bdg { flex: none; padding: 3px 10px; border-radius: 999px; background: #ededed; color: #333; font-size: 12px; font-weight: 700 }
+    .pd label.r { border: 1.5px solid var(--line); border-radius: 12px; color: var(--tx); font-size: 15px; cursor: pointer }
+    .pd label.r.is-selected { border-color: var(--pri); background: color-mix(in srgb, var(--pri) 6%, var(--card)) }
+    .pd label.r input { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; padding: 0; border: 2px solid #bbb; border-radius: 50%; background: var(--card); cursor: pointer }
+    .pd label.r input[type="checkbox"] { border-radius: 6px }
+    .pd label.r input:checked { border-color: var(--pri); background: var(--pri); box-shadow: inset 0 0 0 3px var(--card) }
+    .obs-l { display: block; margin: 20px 0 6px }
+    .obs { position: relative }
+    .obs textarea { display: block; margin: 0; padding-bottom: 28px; min-height: 88px; border: 1.5px solid #c4c4c4; outline: none }
+    .obs textarea:focus { border-color: var(--pri); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pri) 15%, transparent) }
+    .obs small { position: absolute; right: 12px; bottom: 8px; color: var(--mut); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none }
+    .pd .st button { border-color: #bbb; color: var(--tx) }
+    .pd .st button:disabled { border-color: var(--line); color: #bbb; opacity: 1 }
+    @media(hover:hover) { .pd .st button:not(:disabled):hover { background: var(--bg); color: var(--tx) } }
+    .pd .gb2 .b { flex: 1; font-variant-numeric: tabular-nums }
+    .pd .gb2 .b[aria-disabled="true"] { opacity: .65 }
+    .pd:focus { outline: none }
   </style>
 </head>
 
@@ -2471,20 +2496,41 @@
       const mn = S.min - tot();
       return `<h3>Sua sacola</h3>${bag()}<div class="r"><span class="tx">Subtotal</span><b data-roll="sub" data-v="${tot()}">${R(tot())}</b></div>${mn > 0 ? `<small>Faltam ${R(mn)} para o pedido mínimo de ${R(S.min)}.</small><br>` : ""}<button class="x" style="min-height:44px" onclick="S.lines=[];render()">Esvaziar sacola</button>${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : mn > 0 ? `<button class="b" disabled>Pedido mínimo: ${R(S.min)}</button>` : `<button class="b p" style="height:46px" onclick="S.ck=1;render()">Finalizar pedido · ${R(tot())}</button>`}`
     };
+    // Só muda o que aparece na tela; o nome original continua indo para o carrinho
+    const GRAFIA = { pene: "Penne", penne: "Penne", espaguete: "Espaguete", spaguetti: "Espaguete", espaguethe: "Espaguete", rigatone: "Rigatoni", rigatoni: "Rigatoni" };
+    const rotulo = n => GRAFIA[nz(n).trim()] || n;
+    // Índice do penne quando a foto do prato é de penne (nome/descrição não citam outra massa); senão -1
+    const penne = (x, g) => !x.img || !/massa/.test(nz(g.n)) || /espaguete|spaghet|rigaton|talharim|fettuc|fetuc|parafuso|fusil|nhoque|lasanha|ravioli/.test(nz(x.n + " " + x.d)) ? -1 : g.ops.findIndex(o => o.a && rotulo(o.n) === "Penne");
     const sheet = () => {
-      const s = S.sh, x = all[s.k], ov = `<div class="ov" onclick="if(event.target==this){S.sh=null;render()}"><div class="sh ckw" role="dialog" aria-modal="true" aria-label="${E(x.n)}"><button class="xc" onclick="S.sh=null;render()" aria-label="Fechar">${ic("x")}</button>`, ph = x.img ? `<img class="sp" src="${E(x.img)}" alt="${E(x.n)}">` : `<div class="sp ph" aria-hidden="true">${emj(x.c)}</div>`;
+      const s = S.sh, x = all[s.k], ov = `<div class="ov" onclick="if(event.target==this){S.sh=null;render()}"><div class="sh ckw pd" role="dialog" aria-modal="true" aria-label="${E(x.n)}" tabindex="-1"><button class="xc" onclick="S.sh=null;render()" aria-label="Fechar">${ic("x")}</button>`, foto = gs(x).some(g => penne(x, g) >= 0), ph = x.img ? `<div class="ph-w"><img class="sp" src="${E(x.img)}" alt="${E(x.n)}">${foto ? `<span class="cap-f">Foto ilustrativa: massa penne</span>` : ""}</div>` : `<div class="sp ph" aria-hidden="true">${emj(x.c)}</div>`;
       if (x.v && !s.v) return ov + `<div class="ckb">${ph}<h3 class="sn">${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<h4 style="margin:12px 0 8px">Como você prefere?</h4><div class="seg">${Object.keys(x.v).map(o => `<button onclick="S.sh.v='${o}';render()">${E(o)}<br><small>${R(x.v[o])}</small></button>`).join("")}</div></div></div></div>`;
-      const u = (x.v ? x.v[s.v] : x.p) + selP(x, s.sel), ok = okSel(x, s);
-      return ov + `<div class="ckb">${ph}<h3 class="sn">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<b class="sp2">${R(x.v ? x.v[s.v] : x.p)}</b>${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" style="min-height:44px" onclick="S.sh.v=null;render()">${ic("back")} trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh"><b>${E(g.n)}</b><small>${g.req ? "Obrigatório" : "Opcional"} · ${g.max == 1 ? "escolha 1" : "até " + g.max}</small></div>${g.ops.map((o, i) => o.a ? `<label class="r"><span class="tx">${E(o.n)}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" style="width:auto;margin:0" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label style="display:block;margin-top:12px">Alguma observação? (ex.: tirar cebola)</label><textarea rows="2" oninput="S.sh.obs=this.value">${E(s.obs)}</textarea></div><div class="ckf"><div class="gb2"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade">−</button><i data-roll="sq" data-v="${s.q}">${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${ok ? `<button class="b p" onclick="addL(this)">Adicionar · ${R(u * s.q)}</button>` : `<button class="b" disabled>Escolha as opções obrigatórias</button>`}</div></div></div></div>`
+      const u = (x.v ? x.v[s.v] : x.p) + selP(x, s.sel), falta = gs(x).find(g => (s.sel[g.id] || []).length < need(g)), n = falta ? need(falta) - (s.sel[falta.id] || []).length : 0;
+      return ov + `<div class="ckb">${ph}<h3 class="sn">${x.v ? E(s.v) + " de " : ""}${E(x.n)}</h3>${x.d ? `<p class="sd">${E(x.d)}</p>` : ""}<b class="sp2">${R(x.v ? x.v[s.v] : x.p)}</b>${x.v && Object.keys(x.v).length > 1 ? `<br><button class="x" style="min-height:44px" onclick="S.sh.v=null;render()">${ic("back")} trocar de opção</button>` : ""}${gs(x).map(g => { const sl = s.sel[g.id] || []; return `<div class="gh" id="g${g.id}"><b>${E(g.n)}</b><span class="bdg">${need(g) ? "Obrigatório" : "Opcional"}${g.max > 1 ? " · até " + g.max : ""}</span></div>${g.ops.map((o, i) => o.a ? `<label class="r${sl.includes(i) ? " is-selected" : ""}"><span class="tx">${E(rotulo(o.n))}</span><b>${o.p ? "+ " + R(o.p) : ""}</b><input type="${g.max == 1 ? "radio" : "checkbox"}" ${sl.includes(i) ? "checked" : ""} onchange="pk(${g.id},${i})"></label>` : "").join("")}` }).join("")}<label class="obs-l" for="obs">Alguma observação?</label><div class="obs"><textarea id="obs" rows="3" maxlength="140" placeholder="Ex.: tirar cebola, pouco sal..." aria-label="Alguma observação?" oninput="S.sh.obs=this.value;this.nextElementSibling.textContent=this.value.length+'/140'">${E(s.obs)}</textarea><small>${s.obs.length}/140</small></div></div><div class="ckf"><div class="gb2"><span class="st"><button onclick="sq(-1)" aria-label="Diminuir quantidade" ${s.q <= 1 ? "disabled" : ""}>−</button><i data-roll="sq" data-v="${s.q}">${s.q}</i><button onclick="sq(1)" aria-label="Aumentar quantidade">+</button></span>${falta ? `<button class="b" aria-disabled="true" onclick="irPara(${falta.id})">Escolha ${n} ${n == 1 ? "opção" : "opções"}</button>` : `<button class="b p" onclick="addL(this)">Adicionar · ${R(u * s.q)}</button>`}</div></div></div></div>`
     };
-    function op(k) { const x = all[k], ks = x.v ? Object.keys(x.v) : []; S.sh = { k, sel: {}, obs: "", q: 1, v: ks.length == 1 ? ks[0] : null }; const de = S.src; S.src = null; render(); hero(de) }
+    function op(k) { const x = all[k], ks = x.v ? Object.keys(x.v) : []; S.sh = { k, sel: {}, obs: "", q: 1, v: ks.length == 1 ? ks[0] : null }; const de = S.src; S.src = null;
+      gs(x).forEach(g => { const i = penne(x, g); if (i >= 0) S.sh.sel[g.id] = [i] });
+      const el = document.activeElement;
+      voltar = el && el.closest(".dc") ? `.dc[onclick="op(${k})"]` : el && el.matches("[data-qk]") ? `[data-qk="${k}"]` : `.r[data-k="${k}"]`;
+      render(); const d = document.querySelector(".pd"); if (d) d.focus({ preventScroll: true }); hero(de)
+    }
+    let voltar = null;
+    function irPara(id) { const e = document.getElementById("g" + id); if (!e) return; e.scrollIntoView({ behavior: RM() ? "auto" : "smooth", block: "start" }); const i = e.nextElementSibling && e.nextElementSibling.querySelector("input"); if (i) i.focus({ preventScroll: true }) }
+    // Esc fecha e Tab fica preso dentro do modal do produto
+    document.addEventListener("keydown", e => {
+      const d = document.querySelector(".pd"); if (!d || !S.sh) return;
+      if (e.key == "Escape") { e.preventDefault(); S.sh = null; return render() }
+      if (e.key != "Tab") return;
+      const f = [...d.querySelectorAll("button:not(:disabled),input,textarea")], a = f[0], z = f[f.length - 1], at = document.activeElement;
+      if (e.shiftKey && (at === a || !f.includes(at))) { e.preventDefault(); z.focus() }
+      else if (!e.shiftKey && (at === z || !d.contains(at))) { e.preventDefault(); a.focus() }
+    });
     function pk(gid, i) { const s = S.sh, g = S.cg.find(g => g.id == gid), a = s.sel[gid] || (s.sel[gid] = []), j = a.indexOf(i); if (j >= 0) a.splice(j, 1); else if (g.max == 1) { a.length = 0; a.push(i) } else if (a.length < g.max) a.push(i); render() }
     function sq(d) { S.sh.q = Math.max(1, Math.min(99, S.sh.q + d)); render() }
     function addL(btn) {
       const s = S.sh, x = all[s.k]; if (!okSel(x, s) || (btn && btn.dataset.busy)) return; const r0 = btn && btn.getBoundingClientRect();
       const fim = () => { S.lines.push({ k: s.k, v: s.v || null, sel: JSON.parse(JSON.stringify(s.sel)), obs: s.obs.trim(), q: s.q }); S.sh = null; S.pp = s.k; render(); if (r0) fly(r0); setTimeout(() => { S.pp = null }, 700) };
       if (!btn || RM()) return fim();
-      btn.dataset.busy = 1; btn.classList.add("adp"); btn.innerHTML = ic("check") + " Adicionado"; setTimeout(fim, 420)
+      btn.dataset.busy = 1; btn.classList.add("adp"); btn.innerHTML = ic("check") + " Adicionado"; setTimeout(() => { if (S.sh === s) fim() }, 600)
     }
     // "+" do card (produto simples): soma 1 na linha sem observação; "−" tira 1 (da última linha do produto, se não houver)
     function qa(k, d, btn) {
@@ -2628,10 +2674,15 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       return h + (S.sh ? sheet() : "") + (S.bg && !S.ck ? bagV() : "") + (S.ck ? (GARCOM ? ckG() : ck()) : "") + (S.done ? doneV() : "")
     }
     function render() {
+      const af = document.activeElement, dentro = af && af.closest(".pd"), tinha = !!document.querySelector(".pd");
+      const at = dentro && ["onchange", "onclick", "aria-label"].find(a => af.hasAttribute(a)), alvo = at ? `.pd [${at}="${CSS.escape(af.getAttribute(at))}"]` : null;
       const y = scrollY, m0 = document.querySelector(".ckb") || document.querySelector(".sh"), st0 = m0 ? m0.scrollTop : 0, hb = !!document.querySelector(".bar"), ho = !!document.querySelector(".ov"); const tb0 = document.querySelector(".tabs"), tl0 = tb0 ? tb0.scrollLeft : 0; document.getElementById("app").innerHTML = vC();
       const k1 = cnt() + "|" + tot(), bar = document.querySelector(".bar"), ls = document.getElementById("lista"); if (S.an) { if (ls) ls.classList.add("an"); S.an = 0 }
       if (ho && !(S.done && !S.done.visto)) document.querySelectorAll(".ov,.ov .sh,.ov .dm").forEach(e => e.classList.add("noan")); if (bar && hb) { bar.classList.add("noan"); if (S._k !== k1) bar.classList.add("pls") } S._k = k1;
       document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); const tbh = document.querySelector(".tabs"); if (tbh) document.documentElement.style.setProperty("--th", tbh.offsetHeight + "px"); scrollTo(0, y); const m1 = document.querySelector(".ckb") || document.querySelector(".sh"); if (m1) m1.scrollTop = st0; const tb1 = document.querySelector(".tabs"); if (tb1) tb1.scrollLeft = tl0; if (S.done && !S.done.visto) confete(); if (S.done) S.done.visto = 1; document.querySelectorAll(".ov .sh").forEach(e => e.insertAdjacentHTML("afterbegin", '<div class="gr" aria-hidden="true"></div>')); rola(); bagSave(); reveal()
+      const d = document.querySelector(".pd");
+      if (d && dentro) { const el = alvo && document.querySelector(alvo); (el && !el.disabled ? el : d).focus({ preventScroll: true }) }
+      else if (!d && tinha && voltar) { const el = document.querySelector(voltar); if (el) el.focus({ preventScroll: true }); voltar = null }
     }
     // compara com o desenho anterior: o número que mudou rola, e o "+" que virou "− n +" se abre
     function rola() {
