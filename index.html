@@ -12,7 +12,7 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Deufome Lanches | Peça online 🍔">
   <meta property="og:description" content="Lanches, dogs, prensados, Lasanha, Parmegiana e Muito mais .">
-  <meta property="og:url" content="https://https://pedroreiiis.github.io/sistem/">
+  <meta property="og:url" content="https://pedroreiiis.github.io/sistem/">
   <meta property="og:image" content="https://pedroreiiis.github.io/sistem/img/capa-link-apetite.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -483,7 +483,7 @@
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      background: linear-gradient(to top, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, .15) 60%, transparent 100%)
+      background: linear-gradient(to top, rgba(0, 0, 0, .3), transparent 55%)
     }
 
     .lj {
@@ -873,64 +873,27 @@
       }
     }
 
-    /* Liquid glass: pílulas de informação sobre a capa */
+    /* Informações da loja: abaixo da capa, sem cobrir a foto */
     .gl {
-      position: absolute;
-      z-index: 1;
-      left: 108px;
-      right: 12px;
-      bottom: 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px
+      gap: 6px;
+      margin: 0 0 14px
     }
 
     .gc {
-      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 6px 12px;
-      border: 1px solid rgba(255, 255, 255, .35);
+      border: 1px solid var(--line);
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07));
-      -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.08);
-      backdrop-filter: blur(14px) saturate(180%) brightness(1.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .28);
-      color: #fff;
+      background: var(--card);
+      color: var(--tx);
       font-size: 12.5px;
       font-weight: 700;
       line-height: 1.2;
-      white-space: nowrap;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, .4)
-    }
-
-    .gc::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: radial-gradient(120% 160% at 0% 0%, rgba(255, 255, 255, .5), transparent 45%)
-    }
-
-    :root[data-c="1"] .gc {
-      background: rgba(0, 0, 0, .8);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      border-color: #fff;
-      box-shadow: none
-    }
-
-    :root[data-c="1"] .gc::before {
-      display: none
-    }
-
-    @media(max-width:360px) {
-      .gl {
-        left: 12px;
-        bottom: 40px
-      }
+      white-space: nowrap
     }
 
     /* ===== Barra do carrinho ===== */
@@ -2316,7 +2279,7 @@
     }
     addEventListener("scroll", spy, { passive: true }); addEventListener("scrollend", () => { S.lock = 0; spy() });
     const tabs = () => `<div class="tabs">${ORD.map((c, i) => { const n = (C[c] || []).reduce((s, x) => s + S.lines.filter(l => l.k == x.k).reduce((a, l) => a + l.q, 0), 0); return `<button data-c="${E(c)}" class="${S.cat == c ? "on" : ""}" onclick="cs(${i})">${E(c)}${n ? ` <i>${n}</i>` : ""}</button>` }).join("")}</div>`;
-    const hdr = () => `<div class="cap"${CFG.capa_url ? ` style="background-image:url(${E(CFG.capa_url)})"` : ""}><div class="gl"><span class="gc">🛵 Delivery ${E(S.tempo.delivery)}</span><span class="gc">🏪 Retirada ${E(S.tempo.retirada)}</span><span class="gc">💰 Mínimo ${R(S.min)}</span></div></div><div class="lj">${CFG.logo_url ? `<img class="lg" src="${E(CFG.logo_url)}" alt="Logo" width="72" height="72" decoding="async">` : `<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open ? " pg" : ""}">${S.open ? "Aberta" : "Fechada"}</span></h1></div></div>${me() ? `<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome || "")}! Seu cashback: <b>${R(me().saldo)}</b></div>` : ""}`;
+    const hdr = () => `<div class="cap"${CFG.capa_url ? ` style="background-image:url(${E(CFG.capa_url)})"` : ""}></div><div class="lj">${CFG.logo_url ? `<img class="lg" src="${E(CFG.logo_url)}" alt="Logo" width="72" height="72" decoding="async">` : `<span class="lg">🍔</span>`}<div><h1>${E(CFG.nome_loja)} <span class="tag${S.open ? " pg" : ""}">${S.open ? "Aberta" : "Fechada"}</span></h1></div></div><div class="gl"><span class="gc">🛵 Delivery ${E(S.tempo.delivery)}</span><span class="gc">🏪 Retirada ${E(S.tempo.retirada)}</span><span class="gc">💰 Mínimo ${R(S.min)}</span></div>${me() ? `<div class="box" style="margin:0 0 10px">Olá, ${E(me().nome || "")}! Seu cashback: <b>${R(me().saldo)}</b></div>` : ""}`;
     const ST = { recebido: "Recebido", preparo: "Em preparo", saiu: "Saiu para entrega", concluido: "Concluído" };
     const tlH = o => { const r = o.tipo == "retirada", L = ["recebido", "preparo", "saiu", "concluido"], i = L.indexOf(o.status); return `<div class="tl">${L.map((s, j) => `<span class="${j <= i ? "on" : ""}">${s == "saiu" && r ? "Pronto" : ST[s].replace("Saiu para entrega", "Saiu")}</span>`).join("")}</div>` };
     const TK = () => { try { return JSON.parse(localStorage.getItem("dfm_t") || "[]") } catch (e) { return [] } };
@@ -2515,7 +2478,8 @@ ${!S.open ? `<button class="b" disabled>Loja fechada no momento</button>` : tot(
       const r = await sb.rpc("criar_pedido", { p: payload }); S.busy = 0;
       if (r.error) { S.lm = errMsg(r.error.message); return render() }
       const o = r.data; try { const a = TK(); a.push({ t: o.token, n: o.numero }); localStorage.setItem("dfm_t", JSON.stringify(a.slice(-10))) } catch (e) { }
-      if (f.aniv && /^\d\d\/\d\d$/.test(f.aniv)) { const { error } = await sb.rpc("salvar_aniversario", { p_token: o.token, p_data: f.aniv }); if (!error) try { localStorage.setItem("dfm_aniv", "1") } catch (e) { } }      S.last = { numero: o.numero, total: o.total, payload: { ...payload, pagto: f.pay }, itens: resumo };
+      if (f.aniv && /^\d\d\/\d\d$/.test(f.aniv)) { const { error } = await sb.rpc("salvar_aniversario", { p_token: o.token, p_data: f.aniv }); if (!error) try { localStorage.setItem("dfm_aniv", "1") } catch (e) { } }
+      S.last = { numero: o.numero, total: o.total, payload: { ...payload, pagto: f.pay }, itens: resumo };
       if (CFG.loja_whatsapp) wa(CFG.loja_whatsapp, msgL(S.last));
       S.msg = "Pedido #" + o.numero + " confirmado! Acompanhe o andamento logo abaixo." + (CFG.loja_whatsapp ? " Se o WhatsApp abriu, toque em enviar para a loja receber o resumo também." : "");
       S.cpv = null; S.cp = ""; S.cpe = ""; S.lines = []; bagSave(); S.f = { pay: "Pix", tipo: "delivery", tel: S.cli ? S.cli.tel : "", nome: S.cli ? S.cli.nome || "" : "" }; S.lm = ""; S.ck = 0;
